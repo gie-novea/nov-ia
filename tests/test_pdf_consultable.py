@@ -96,7 +96,8 @@ def test_statuts_et_origines(jeu, parametres):
                 "pdf/06_tableaux.pdf": "natif", "pdf/06b_tableaux_scannes.pdf": "ocrise",
                 "pdf/18_ligatures.pdf": "ocrise", "pdf/19_mention_plateforme.pdf": "ocrise",
                 "pdf/20_couche_saine.pdf": "couche_expediteur", "images/10_trois_trames.tiff": "ocrise",
-                "erreurs/13b_tronque_recuperable.pdf": "douteux", "erreurs/13_tronque.pdf": "erreur"}
+                "erreurs/13b_tronque_recuperable.pdf": "douteux", "erreurs/13_tronque.pdf": "erreur",
+                "erreurs/13c_arbre_des_pages_detruit.pdf": "douteux", "pdf/26_formulaire_sans_nom.pdf": "natif"}
     for chemin, statut in attendus.items():
         assert l[chemin].statut == statut, chemin
         f = par_chemin(m, chemin)

@@ -106,14 +106,51 @@ def _marquer_tableaux_ocr(texte: str) -> str:
 
 
 # ------------------------------------------------------------------------------ conversion
+PREFIXE_CHAMP_SANS_NOM = "ocr_md_champ_sans_nom_"
+
+
+def champs_sans_nom_nommes(chemin_pdf: str, pages: list[int]):
+    """Copie en mémoire du PDF dont les champs de formulaire sans nom (/T absent) des pages
+    tournées reçoivent un nom provisoire ; None s'il n'y a rien à corriger.
+
+    La bibliothèque remet chaque page tournée à l'endroit (`remove_rotation`), ce qui réécrit
+    chaque champ de la page et le valide : un champ sans nom lève alors « field name missing »
+    et le fichier entier tombait en erreur (recette rc2 du 28/11/2026). Le nom provisoire ne
+    sert qu'à la conversion : le PDF consultable n'est pas modifié."""
+    doc = pymupdf.open(chemin_pdf)
+    nommes = 0
+    try:
+        if doc.is_form_pdf:
+            for index in pages:
+                page = doc[index]
+                if not page.rotation:
+                    continue
+                for champ in page.widgets():
+                    if not champ.field_name:
+                        doc.xref_set_key(champ.xref, "T", pymupdf.get_pdf_str(f"{PREFIXE_CHAMP_SANS_NOM}{champ.xref}"))
+                        nommes += 1
+    except Exception:
+        nommes = 0  # lecture des champs impossible : conversion du fichier tel quel
+    if not nommes:
+        doc.close()
+        return None
+    return doc
+
+
 def _to_markdown(chemin_pdf: str, pages: list[int], adaptateur, **options) -> list[str]:
     import pymupdf4llm
     correctifs.appliquer()  # idempotent ; normalement déjà fait au lancement du lot
     silence = io.StringIO()
-    with contextlib.redirect_stdout(silence), contextlib.redirect_stderr(silence):
-        morceaux = pymupdf4llm.to_markdown(
-            chemin_pdf, pages=pages, page_chunks=True, ocr_function=adaptateur, ocr_language="fra",
-            header=True, footer=True, write_images=False, embed_images=False, show_progress=False, **options)
+    copie = champs_sans_nom_nommes(chemin_pdf, pages)
+    try:
+        with contextlib.redirect_stdout(silence), contextlib.redirect_stderr(silence):
+            morceaux = pymupdf4llm.to_markdown(
+                copie if copie is not None else chemin_pdf, pages=pages, page_chunks=True,
+                ocr_function=adaptateur, ocr_language="fra", header=True, footer=True, write_images=False,
+                embed_images=False, show_progress=False, **options)
+    finally:
+        if copie is not None:
+            copie.close()
     return [m["text"] for m in morceaux]
 
 
@@ -201,6 +238,12 @@ def convertir(chemin_pdf: str, *, tableaux: str = "auto", pages_ocr=(), pages_do
                         pages_repli.append(numero)
                 else:
                     texte = _marquer_tableaux_ocr(texte)
+            elif not texte and _mots(doc[index].get_text()):
+                # Page native dont la bibliothèque ne rend rien alors qu'elle porte du texte
+                # (texte couché d'une page tournée, recette rc2 du 28/11/2026) : repli de PV-05.
+                texte = texte_simple(doc[index])
+                if pages_repli is not None:
+                    pages_repli.append(numero)
             elif tableaux != "md" and _blocs_tableaux(texte.split("\n")):
                 texte = _rendre_tableaux_natifs(doc[index], texte, tableaux, chemin_pdf, index, adaptateur)
             sortie.append(repere_page(numero, numero in pages_douteuses, (images_mediocres or {}).get(numero),

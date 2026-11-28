@@ -50,7 +50,7 @@ def test_manifeste_coherent_avec_les_fichiers(jeu_de_test):
         if f.get("id_images"):
             assert len(f["id_images"]) == f["pages"]
             ids_references |= {i for i in f["id_images"] if i is not None}
-        if f["type"] == "pdf" and f["statut"] != "erreur":
+        if f["type"] == "pdf" and f["statut"] != "erreur" and not f.get("arbre_detruit"):  # 13c : 0 page pour MuPDF
             assert pymupdf.open(chemin).page_count == f["pages"]
         assert all(1 <= p <= (f["pages"] or 0) for p in f["pages_douteuses"])
     assert ids_references == {int(k) for k in m["ocr_factice"]}
@@ -173,7 +173,7 @@ def test_reproductible(jeu_de_test, tmp_path):
     assert json.dumps(m, sort_keys=True) == json.dumps(m2, sort_keys=True)
     for f in m["fichiers"]:
         a, b = racine / f["chemin"], tmp_path / "bis" / f["chemin"]
-        if f["type"] == "pdf" and f["statut"] != "erreur":
+        if f["type"] == "pdf" and f["statut"] != "erreur" and not f.get("arbre_detruit"):  # 13c : 0 page pour MuPDF
             assert [p.get_text() for p in pymupdf.open(a)] == [p.get_text() for p in pymupdf.open(b)]
         elif f["type"] in ("docx", "xlsx", "pptx"):
             assert texte_office(a) == texte_office(b)

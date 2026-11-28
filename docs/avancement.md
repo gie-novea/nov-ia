@@ -525,3 +525,24 @@ Reste à faire : mesure de PV-16 sous Apple Vision ; retraitement local du lot d
 - Choix confirmés par le commanditaire : seuil d'orientation (15 mots connus, 2 % de pixels sombres) ; repère « texte issu d'OCR » aussi sur les couches d'expéditeur jugées bonnes.
 - PV-16, essai complémentaire du lissage (flou gaussien de 1 pixel) : défavorable (moins 5,3 points en moyenne, jusqu'à moins 32 points sur les petits corps), non retenu.
 - CI du Mac Intel (run 46148540429) : annulation non due à un réglage `concurrency` (le workflow n'en a pas) ni à l'envoi suivant (la passe réduite du même commit est verte sur ce Mac) ; cause non visible dans le journal (« The operation was canceled. » juste après le test PV-14), sans doute du côté de l'exécuteur GitHub. Aucun changement de la CI.
+
+### Retraitement de la rc2 (règles 4) : corrections (28/11/2026)
+
+Retour du commanditaire : 162 pages douteuses sur 796 pages OCR (contre 610 sur 700), 514 doublons écartés, 83 pages redressées. Trois points traités ; aucun nom ni chemin réel n'est repris dans le dépôt.
+
+Fait :
+- champ de formulaire sans nom : cause établie sur un PDF synthétique. Ce n'est pas la lecture des signatures : PyMuPDF4LLM remet chaque page tournée à l'endroit (`remove_rotation`), ce qui réécrit et valide chaque champ de la page ; un champ AcroForm sans `/T` lève « field name missing ». Avant la conversion, ces champs reçoivent un nom provisoire dans une copie en mémoire (PDF consultable inchangé). Constaté au passage : une page native au texte couché était rendue vide par la bibliothèque ; elle est reprise en texte simple. Fichier 26 du jeu de test ;
+- PDF endommagé : essai isolé (`essais/recuperation/`, détail dans `docs/verifications.md`) sur huit endommagements synthétiques. La reconstruction de l'arbre des pages (objets page rattachés à un nouvel arbre, MuPDF seul) fait au moins aussi bien que MuPDF, pypdf et pikepdf partout, et seule elle récupère un catalogue ou un arbre des pages détruit. Codée, sans dépendance nouvelle ; tentée avec pypdf, la meilleure est gardée. Fichier 13c du jeu de test. Le fichier réel n'a pas été examiné : s'il reste en erreur, son endommagement est d'une autre nature (objets page perdus, par exemple) ;
+- doublons des fichiers en erreur : empreinte calculée avant l'ouverture (et après un contrôle de signature en échec), inscrite au rapport ; un fichier en erreur est retenu, sa copie identique est un doublon ;
+- texte partiel : mesure seulement (part d'encre de l'image reconnue, caractères reconnus par cm² d'encre), journalisée par page et relue par `tests/recalibrage.py`, qui en donne la répartition par jugement. Aucun verdict n'en dépend ;
+- version des règles 5 ; `tests/test_recette_rc2.py` ; cahier (EX-21, EX-35, EX-40, EX-84, section 7.1), guide administrateur, CHANGELOG.
+
+Points tranchés par Claude Code, à confirmer par le commanditaire :
+- pikepdf non ajouté (aucun gain à l'essai) ;
+- ordre des pages reconstruites : celui des numéros d'objet (ordre non garanti, dit dans le message) ;
+- un fichier en erreur n'est retenu que si son empreinte a été calculée : pas pour un fichier non disponible localement ou illisible ;
+- mesure du texte partiel : caractères reconnus par cm² d'encre (pixels sous 128 de l'image en niveaux de gris rapportés à la surface de la page). Sur une page mixte, l'encre du texte natif compte alors que ses mots sont écartés : le rendement y est sous-estimé.
+
+Reste à faire : vérité terrain des formulaires redressés, puis seuil et motif `texte_partiel` ; recalibrage ; étiquette `v1.0.0-rc2`.
+
+Écarts au cahier des charges : aucun (cahier mis à jour).

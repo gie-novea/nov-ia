@@ -1,0 +1,148 @@
+{
+ "versions": {
+  "python": "3.12.10",
+  "pymupdf": "1.28.2",
+  "pypdf": "7.2.0",
+  "pikepdf": "10.18.3",
+  "qpdf": "12.4.2"
+ },
+ "pages": 6,
+ "resultats": {
+  "arbre_des_pages_detruit": {
+   "mupdf": [],
+   "pypdf": [],
+   "pikepdf": "échec : PdfError",
+   "reconstruction": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "catalogue_detruit": {
+   "mupdf": [],
+   "pypdf": "échec : PdfReadError",
+   "pikepdf": "échec : PdfError",
+   "reconstruction": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "noeud_intermediaire_detruit": {
+   "mupdf": "échec : FzErrorFormat",
+   "pypdf": [
+    4,
+    5,
+    6,
+    4,
+    5,
+    6
+   ],
+   "pikepdf": [
+    4,
+    5,
+    6
+   ],
+   "reconstruction": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "catalogue_et_arbre_detruits": {
+   "mupdf": [],
+   "pypdf": "échec : PdfReadError",
+   "pikepdf": "échec : PdfError",
+   "reconstruction": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "zone_mise_a_zero_10_pourcent": {
+   "mupdf": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "pypdf": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "pikepdf": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "reconstruction": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "tronque_60_pourcent": {
+   "mupdf": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "pypdf": "échec : PdfStreamError",
+   "pikepdf": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "reconstruction": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  "flux_objets_table_xref_tronquee": {
+   "mupdf": [
+    1,
+    2
+   ],
+   "pypdf": "échec : PdfStreamError",
+   "pikepdf": "échec : PdfError",
+   "reconstruction": [
+    1,
+    2
+   ]
+  },
+  "flux_objets_tronque_60_pourcent": {
+   "mupdf": [],
+   "pypdf": "échec : PdfStreamError",
+   "pikepdf": "échec : PdfError",
+   "reconstruction": []
+  }
+ }
+}

@@ -412,6 +412,39 @@ class Generateur:
                          id_images=[ident], mention_native=mention, titre_natif=titre,
                          mots_natifs=["MOTTITRENATIF", "MOTMENTIONNATIVE"])
 
+    def f26_formulaire_sans_nom(self):
+        """Fichier 26 (recette rc2 du 28/11/2026) : formulaire natif. Page 1 à l'italienne par
+        rotation (/Rotate 90, texte droit à l'affichage) portant un champ de saisie AcroForm
+        sans nom (/T absent) : la bibliothèque de conversion levait « field name missing » en
+        remettant la page à l'endroit. Page 2 : texte natif couché (page tournée sans
+        redressement du texte), que la bibliothèque ne restituait pas."""
+        doc = pymupdf.open()
+        page = doc.new_page()
+        page.set_rotation(90)
+        m = page.derotation_matrix
+        lignes = ["Formulaire de candidature MOTFORMULAIRE01", "Raison sociale du candidat :",
+                  "Le candidat certifie l'exactitude des renseignements fournis."]
+        for k, ligne in enumerate(lignes):
+            page.insert_text(pymupdf.Point(72, 100 + 40 * k) * m, ligne, fontname="helv", fontsize=12, rotate=90)
+        champ = pymupdf.Widget()
+        champ.field_type = pymupdf.PDF_WIDGET_TYPE_TEXT
+        champ.field_name = "provisoire"
+        champ.field_value = "Societe exemple"
+        champ.rect = pymupdf.Rect(300, 125, 560, 145) * m
+        page.add_widget(champ)
+        doc.xref_set_key(next(page.widgets()).xref, "T", "null")
+        couchee = doc.new_page()
+        couchee.insert_text((72, 100), "Attestation sur page couchee MOTFORMULAIRE02", fontname="helv", fontsize=12)
+        couchee.insert_text((72, 130), "Le texte de cette page se lit apres rotation.", fontname="helv", fontsize=12)
+        couchee.set_rotation(90)
+        rel = "pdf/26_formulaire_sans_nom.pdf"
+        self.enregistrer_pdf(doc, self.chemin(rel))
+        verif = pymupdf.open(self.chemin(rel))
+        assert verif.is_form_pdf and not next(verif[0].widgets()).field_name, "champ sans nom absent"
+        self.enregistrer(numero="26", chemin=rel, type="pdf", pages=2, statut="natif", origine=ORIGINE["natif"],
+                         categories=["native"] * 2, texte_reference=None,
+                         mots_uniques=["MOTFORMULAIRE01", "MOTFORMULAIRE02"])
+
     # -------------------------------------------------------------- Office
     def f07_docx(self):
         """Mémoire .docx : titres, listes, tableau fusionné, note de bas de page, commentaire,
@@ -866,6 +899,29 @@ class Generateur:
                          pages_recuperees=recuperees,
                          message_attendu=f"PDF endommagé et réparé : {recuperees} pages sur {repare.page_count} "
                                          "récupérées, contenu possiblement incomplet")
+        # 13c (recette rc2 du 28/11/2026) : arbre des pages détruit, objets page intacts.
+        # MuPDF et pypdf n'y voient aucune page ; la reconstruction de l'arbre les retrouve.
+        arbre = pymupdf.open()
+        for i in range(1, 4):
+            p = arbre.new_page()
+            p.insert_text((72, 100), f"MOTARBRE{i:02d} Memoire technique, page {i}", fontname="helv", fontsize=12)
+            for k in range(20):
+                p.insert_text((72, 130 + k * 20), f"Ligne {k} de la page {i} : contenu de controle.",
+                              fontname="helv", fontsize=11)
+        octets = arbre.tobytes(garbage=4, deflate=True, no_new_id=True)
+        debut = next(m.start() for m in re.finditer(rb"\d+ 0 obj", octets)
+                     if b"/Type/Pages" in octets[m.start():octets.index(b"endobj", m.end())])
+        fin = octets.index(b"endobj", debut) + 6
+        detruit = octets[:debut] + b"%" * (fin - debut) + octets[fin:]
+        assert pymupdf.open("pdf", detruit).page_count == 0, "arbre des pages 13c encore lisible"
+        rel = "erreurs/13c_arbre_des_pages_detruit.pdf"
+        self.chemin(rel).write_bytes(detruit)
+        self.enregistrer(numero="13c", chemin=rel, type="pdf", pages=3, statut="douteux",
+                         pages_douteuses=[1, 2, 3], motifs=["pdf_repare"], pages_recuperees=3, arbre_detruit=True,
+                         mots_uniques=[f"MOTARBRE{i:02d}" for i in range(1, 4)],
+                         message_attendu="PDF endommagé et réparé : 3 pages sur 3 récupérées par reconstruction "
+                                         "de l'arbre des pages (ordre des pages non garanti), contenu possiblement "
+                                         "incomplet")
         rel = "erreurs/14_substitut_1ko.pdf"
         self.chemin(rel).write_bytes(b"\0" * 1024)
         self.enregistrer(numero="14", chemin=rel, type="pdf", pages=None, statut="erreur",
@@ -950,7 +1006,7 @@ class Generateur:
                   self.f11_non_pris_en_charge, self.f12_chemins_accentues, self.f13_f14_erreurs, self.f15_lot,
                   self.f18_ligatures, self.f19_mention_plateforme, self.f20_couche_saine,
                   self.f21_moyennement_degrade, self.f22_archives, self.f23_doublons, self.f24_page_tournee,
-                  self.f25_page_mixte):
+                  self.f25_page_mixte, self.f26_formulaire_sans_nom):
             f()
         if chemin_long:
             self.f16_chemin_long()

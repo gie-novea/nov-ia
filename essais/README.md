@@ -19,5 +19,6 @@ uv pip install --python .venv pymupdf==2.2 pymupdf4llm==2.2 (essais du jalon 0 ;
 | `pv11/` | tkinter (Python géré par uv) | `pythonw essai_pv11.py` |
 | `pv13/` | cellules fusionnées | `../.venv/Scripts/python essai_pv13.py` |
 | `pv16/` | seconde passe à 400 et 600 dpi (recette du 28/11/2026) | `uv run python essais/pv16/essai_pv16.py`, depuis la racine du dépôt, avec l'environnement du projet |
+| `recuperation/` | PDF endommagés : MuPDF, pypdf, pikepdf, reconstruction de l'arbre des pages (28/11/2026) | `uv run --with pikepdf python essais/recuperation/essai_recuperation.py`, depuis la racine du dépôt |
 
 Les sorties volumineuses (`*/sortie/`) ne sont pas versionnées, à l'exception des résultats `resultat_*.json`.

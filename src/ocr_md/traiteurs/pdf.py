@@ -42,18 +42,128 @@ class InfoPdf:
     repare: bool
     pages_avec_contenu: int
     par_pypdf: bool = False  # MuPDF n'a pas su l'ouvrir : pages récupérées par pypdf
+    par_reconstruction: bool = False  # pages rattachées à un arbre des pages reconstruit
 
     @property
     def partiellement_recupere(self) -> bool:
         """PDF réparé à l'ouverture dont une partie seulement des pages a un contenu, ou PDF
-        dont les pages ont été récupérées par pypdf (toujours signalé)."""
-        return self.repare and (self.par_pypdf or self.pages_avec_contenu < self.pages)
+        dont les pages ont été récupérées par pypdf ou par reconstruction (toujours signalé)."""
+        return self.repare and (self.par_pypdf or self.par_reconstruction or self.pages_avec_contenu < self.pages)
 
 
 def message_repare(info: "InfoPdf") -> str:
     par = " par pypdf" if info.par_pypdf else ""
+    if info.par_reconstruction:
+        par = " par reconstruction de l'arbre des pages (ordre des pages non garanti)"
     return (f"PDF endommagé et réparé : {info.pages_avec_contenu} pages sur {info.pages} récupérées{par}, "
             "contenu possiblement incomplet")
+
+
+# Attributs de page hérités de l'arbre des pages (ISO 32000, 7.7.3.4) : recopiés sur la page
+# avant son rattachement au nouvel arbre.
+ATTRIBUTS_HERITES = ("Resources", "MediaBox", "CropBox", "Rotate")
+
+
+def _herite(doc, xref: int, cle: str):
+    """Valeur de l'attribut sur la page ou, à défaut, sur le premier ancêtre lisible qui le porte."""
+    vus = set()
+    while xref and xref not in vus:
+        vus.add(xref)
+        type_, valeur = doc.xref_get_key(xref, cle)
+        if type_ != "null":
+            return valeur
+        type_, parent = doc.xref_get_key(xref, "Parent")
+        xref = int(parent.split()[0]) if type_ == "xref" else 0
+    return None
+
+
+def recuperer_par_reconstruction(chemin: pathlib.Path):
+    """Dernier recours (recette rc2 du 28/11/2026, essai `essais/recuperation/`) : quand le
+    catalogue ou l'arbre des pages est détruit, MuPDF et pypdf ne voient aucune page, ou une
+    partie seulement, alors que les objets page restent lisibles. Les objets /Type /Page du
+    fichier réparé par MuPDF sont rattachés, dans l'ordre de leurs numéros d'objet (ordre des
+    pages non garanti), à un nouvel arbre des pages et à un nouveau catalogue. Aucune
+    dépendance nouvelle : pikepdf (qpdf) n'a récupéré aucune page de plus à l'essai.
+    Renvoie (document, InfoPdf) ou None si rien n'est récupérable."""
+    try:
+        with open(chemin_systeme(chemin), "rb") as f:
+            doc = pymupdf.open(stream=f.read(), filetype="pdf")
+    except Exception:
+        return None
+    try:
+        if doc.needs_pass:
+            return None
+        pages = []
+        for xref in range(1, doc.xref_length()):
+            try:
+                if doc.xref_get_key(xref, "Type") == ("name", "/Page"):
+                    pages.append(xref)
+            except Exception:
+                continue
+        if not pages:
+            return None
+        for xref in pages:
+            for cle in ATTRIBUTS_HERITES:
+                try:
+                    valeur = _herite(doc, xref, cle)
+                except Exception:
+                    valeur = None
+                if valeur is not None and doc.xref_get_key(xref, cle)[0] == "null":
+                    doc.xref_set_key(xref, cle, valeur)
+            if doc.xref_get_key(xref, "MediaBox")[0] == "null":
+                doc.xref_set_key(xref, "MediaBox", "[0 0 595 842]")
+        arbre = doc.get_new_xref()
+        doc.update_object(arbre, f"<</Type/Pages/Count {len(pages)}/Kids[{' '.join(f'{x} 0 R' for x in pages)}]>>")
+        for xref in pages:
+            doc.xref_set_key(xref, "Parent", f"{arbre} 0 R")
+        catalogue = doc.get_new_xref()
+        doc.update_object(catalogue, f"<</Type/Catalog/Pages {arbre} 0 R>>")
+        doc.xref_set_key(-1, "Root", f"{catalogue} 0 R")
+        octets = None
+        for nettoyage in (0, 1):  # 1 : objets non référencés, illisibles compris, laissés de côté
+            try:
+                octets = doc.tobytes(garbage=nettoyage)
+                break
+            except Exception:
+                continue
+    except Exception:
+        return None
+    finally:
+        doc.close()
+    if octets is None:
+        return None
+    try:
+        neuf = pymupdf.open(stream=octets, filetype="pdf")
+        avec_contenu = sum(1 for page in neuf if not _page_vide(page))
+    except Exception:
+        return None
+    if not avec_contenu:
+        neuf.close()
+        return None
+    return neuf, InfoPdf(neuf.page_count, False, True, avec_contenu, par_reconstruction=True)
+
+
+def _par(info: InfoPdf) -> str:
+    return "par reconstruction de l'arbre des pages" if info.par_reconstruction else "par pypdf"
+
+
+def meilleure_recuperation(chemin: pathlib.Path, info: "InfoPdf | None" = None):
+    """Récupération par pypdf puis par reconstruction de l'arbre des pages ; garde celle qui
+    rend le plus de pages avec contenu, et seulement si elle fait mieux que `info` (ouverture
+    par MuPDF, s'il y en a une). Renvoie (document, InfoPdf) ou None."""
+    meilleure = None
+    plancher = info.pages_avec_contenu if info is not None else 0
+    for methode in (recuperer_par_pypdf, recuperer_par_reconstruction):
+        candidat = methode(chemin)
+        if candidat is None:
+            continue
+        if candidat[1].pages_avec_contenu > max(plancher, meilleure[1].pages_avec_contenu if meilleure else 0):
+            if meilleure is not None:
+                meilleure[0].close()
+            meilleure = candidat
+        else:
+            candidat[0].close()
+    return meilleure
 
 
 def recuperer_par_pypdf(chemin: pathlib.Path):
@@ -214,9 +324,11 @@ class ResumeOcr:
     angle_texte: float | None = None
     ecart_type: float | None = None          # niveaux de gris de l'image (page non blanche ?)
     qualite_image: object | None = None      # qualite.QualiteImage, mesurée avant l'OCR
+    encre: float | None = None               # part des pixels sombres de l'image reconnue
 
 
-def resumer(resultat, confiance_basse: float, ecart_type: float | None = None, qualite_image=None) -> ResumeOcr:
+def resumer(resultat, confiance_basse: float, ecart_type: float | None = None, qualite_image=None,
+            encre: float | None = None) -> ResumeOcr:
     total = pondere = bas = 0
     avec_confiance = False
     for ligne in resultat.lignes:
@@ -229,9 +341,9 @@ def resumer(resultat, confiance_basse: float, ecart_type: float | None = None, q
                 pondere += confiance * n
                 bas += n if confiance < confiance_basse else 0
     if not avec_confiance or not total:
-        return ResumeOcr(resultat.texte, total, None, None, resultat.angle_texte, ecart_type, qualite_image)
+        return ResumeOcr(resultat.texte, total, None, None, resultat.angle_texte, ecart_type, qualite_image, encre)
     return ResumeOcr(resultat.texte, total, pondere / total, bas / total, resultat.angle_texte, ecart_type,
-                     qualite_image)
+                     qualite_image, encre)
 
 
 def resolution_effective(page) -> int | None:
@@ -324,7 +436,29 @@ def evaluer_page(page, texte: str, ctx, lexique, resume: ResumeOcr | None = None
         f"inconnus {ind.taux_mots_inconnus:.3f}, aberrants {ind.taux_caracteres_aberrants:.3f}, "
         f"fragmentés {ind.taux_mots_fragmentes:.3f}, mélanges {ind.taux_melange_chiffres_lettres:.3f}, "
         f"densité {ind.densite:.3f}{confiance} : {'douteuse (' + ' '.join(motifs) + ')' if motifs else 'bonne'}")
+    if resume is not None and resume.encre is not None:
+        journaliser_texte_partiel(ctx, page.number + 1, resume.caracteres, resume.encre, surface)
     return motifs
+
+
+def rendement_encre(caracteres: int, encre: float, surface_cm2: float) -> float | None:
+    """Caractères reconnus par cm² d'encre de la page (pixels sombres de l'image reconnue
+    rapportés à la surface de la page) ; None si la page est sans encre."""
+    aire = encre * surface_cm2
+    return caracteres / aire if aire > 0 else None
+
+
+def journaliser_texte_partiel(ctx, numero: int, caracteres: int, encre: float, surface_cm2: float) -> None:
+    """Mesure préparatoire de l'indicateur « texte_partiel » (recette rc2 du 28/11/2026) : une
+    page dense dont le moteur ne lit qu'une petite partie (formulaire riche en manuscrit)
+    peut passer pour bonne, ses rares mots étant tous connus. Le rendement de l'encre en
+    caractères reconnus la distingue d'une page de texte imprimé. Mesure seulement journalisée,
+    sans effet sur le verdict tant que le seuil n'est pas calibré sur la vérité terrain.
+    Format relu par tests/recalibrage.py : ne pas le modifier sans adapter le script."""
+    rendement = rendement_encre(caracteres, encre, surface_cm2)
+    ctx.journal.info(f"{ctx.element.relatif} : page {numero} : texte partiel (mesure non appliquée) : encre "
+                     f"{encre:.4f}, caractères {caracteres}, caractères par cm² d'encre "
+                     + ("None" if rendement is None else f"{rendement:.2f}"))
 
 
 # ------------------------------------------------------------------------------ orientation, seconde passe
@@ -477,6 +611,7 @@ def reconnaitre_pages(doc, ctx) -> Traitement:
         t0 = time.perf_counter()
         image, dpi = rendre_page(page, p.ocr_dpi, moteur.dimension_max(), ctx.journal)
         ecart = ImageStat.Stat(image).stddev[0]
+        encre = part_encre(image)
         mesure_image = qualite.mesurer_image(image, resolution)
         t1 = time.perf_counter()
         resultat = moteur.reconnaitre(image)
@@ -505,7 +640,7 @@ def reconnaitre_pages(doc, ctx) -> Traitement:
         durees["rendu"] += t1 - t0
         durees["ocr"] += t2 - t1
         durees["calque"] += t3 - t2
-        resume = resumer(resultat, p.confiance_basse, ecart, mesure_image)
+        resume = resumer(resultat, p.confiance_basse, ecart, mesure_image, encre)
         del resultat
         m = evaluer_page(page, resume.texte, ctx, lexique, resume, verdicts_image)
         if m:
@@ -558,12 +693,22 @@ class TraiteurPdf(Traiteur):
         except ErreurFichier as e:
             if str(e) != MESSAGE_ENDOMMAGE:
                 raise
-            recupere = recuperer_par_pypdf(ctx.element.source)
+            recupere = meilleure_recuperation(ctx.element.source)
             if recupere is None:
                 raise
             ctx.journal.info(f"{ctx.element.relatif} : PDF illisible par MuPDF, {recupere[1].pages_avec_contenu} "
-                             f"page(s) sur {recupere[1].pages} récupérée(s) par pypdf")
+                             f"page(s) sur {recupere[1].pages} récupérée(s) {_par(recupere[1])}")
             return recupere
+        if info.repare and info.pages_avec_contenu < info.pages:
+            # Réparé avec pages perdues : un arbre des pages en partie détruit laisse des
+            # objets page hors de l'arbre, qu'une reconstruction peut rattacher.
+            recupere = meilleure_recuperation(ctx.element.source, info)
+            if recupere is not None:
+                doc.close()
+                ctx.journal.info(f"{ctx.element.relatif} : PDF réparé à l'ouverture ({info.pages_avec_contenu} "
+                                 f"page(s) sur {info.pages}), {recupere[1].pages_avec_contenu} page(s) sur "
+                                 f"{recupere[1].pages} récupérée(s) {_par(recupere[1])}")
+                return recupere
         if info.repare:
             sain = reconstruire(doc, ctx.parametres.ocr_dpi)
             doc.close()

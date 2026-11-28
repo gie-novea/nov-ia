@@ -328,3 +328,27 @@ Essai complémentaire demandé par le commanditaire (28/11/2026) : lissage avant
 - Durée : 0,42 s par page contre 0,33 s.
 
 Conclusion : pas de lissage. Il nuit justement aux petits corps visés ; le léger gain sur le grain ne justifie ni le risque, ni un réglage de plus. Rien n'est ajouté à l'outil.
+
+## Récupération des PDF endommagés : pikepdf ou reconstruction de l'arbre des pages (28/11/2026)
+
+Contexte : au retraitement de la rc2, un PDF reste en erreur alors qu'un autre outil en extrait des pages. Le commanditaire demande une seconde tentative (pikepdf, s'il existe en roues, ou reconstruction page par page). Essai isolé : `essais/recuperation/essai_recuperation.py` (`uv run --with pikepdf python essais/recuperation/essai_recuperation.py`), résultat dans `essais/recuperation/resultat.json`.
+
+Versions : Python 3.12.10, PyMuPDF 1.28.2, pypdf 7.2.0, pikepdf 10.18.3 (qpdf 12.4.2, roue Windows disponible). Documents synthétiques de 6 pages, chacune marquée d'un mot unique ; nombre de pages dont le mot est retrouvé :
+
+| Endommagement | MuPDF | pypdf | pikepdf | reconstruction |
+|---|---|---|---|---|
+| arbre des pages détruit | 0 | 0 | échec | 6 |
+| catalogue détruit | 0 | échec | échec | 6 |
+| nœud intermédiaire de l'arbre détruit | échec | 6 | 3 | 6 |
+| catalogue et arbre détruits | 0 | échec | échec | 6 |
+| 10 % du fichier mis à zéro | 6 | 6 | 6 | 6 |
+| tronqué à 60 % | 4 | échec | 4 | 4 |
+| flux d'objets, table xref tronquée | 2 | échec | échec | 2 |
+| flux d'objets, tronqué à 60 % | 0 | échec | échec | 0 |
+
+Constats :
+- la reconstruction (objets `/Type /Page` du fichier réparé par MuPDF rattachés à un nouvel arbre des pages) fait au moins aussi bien que les trois autres méthodes dans tous les cas, et seule elle récupère les pages quand le catalogue ou l'arbre des pages est détruit ;
+- pikepdf ne récupère jamais plus de pages que la reconstruction, et échoue dès que le catalogue ou l'arbre des pages manque ;
+- quand les objets page eux-mêmes sont perdus (flux d'objets tronqués), aucune méthode ne les retrouve.
+
+Décision : reconstruction de l'arbre des pages codée avec MuPDF seul (aucune dépendance nouvelle), tentée avec pypdf quand MuPDF ne voit aucune page lisible ou perd des pages en réparant ; la méthode qui rend le plus de pages avec contenu est gardée. pikepdf n'est pas ajouté aux dépendances. Le cas réel n'a pas été examiné (données réelles hors de portée) : s'il reste en erreur, le message de l'autre outil ou la nature de l'endommagement permettront un nouvel essai.

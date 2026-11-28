@@ -60,6 +60,11 @@ _TEXTE = re.compile(r"^(?P<rel>.+) : page (?P<page>\d+) : mots (?P<mots>\d+), é
                     r"(?:, confiance (?P<confiance>[\d.]+))? : (?P<verdict>bonne|douteuse)")
 
 
+_PARTIEL = re.compile(r"^(?P<rel>.+) : page (?P<page>\d+) : texte partiel \(mesure non appliquée\) : encre "
+                      r"(?P<encre>[\d.]+), caractères (?P<caracteres>\d+), caractères par cm² d'encre "
+                      r"(?P<rendement>\S+)$")
+
+
 def _nombre(texte: str):
     return None if texte in ("None", "") else float(texte)
 
@@ -73,6 +78,7 @@ class Page:
     confiance: float | None
     image: qualite.QualiteImage | None
     verdict_journal: str
+    rendement_encre: float | None = None  # caractères reconnus par cm² d'encre (texte_partiel, à calibrer)
 
 
 def nom_moteur(description: str) -> str:
@@ -116,6 +122,8 @@ def lire_journal(dossier_ocr: pathlib.Path) -> dict[tuple[str, int], Page]:
                     taux_melange_chiffres_lettres=float(m["melanges"]), densite=float(m["densite"]))
                 origine = moteurs.get(cle[0], "factice") if image is not None else qualite.ORIGINE_COUCHE
                 pages[cle] = Page(cle[0], cle[1], origine, ind, _nombre(m["confiance"] or ""), image, m["verdict"])
+            elif (m := _PARTIEL.match(message)) and (m["rel"], int(m["page"])) in pages:
+                pages[(m["rel"], int(m["page"]))].rendement_encre = _nombre(m["rendement"])
     return pages
 
 
@@ -373,8 +381,8 @@ def commande_calibrer(o) -> int:
         return 1
     propose = recalibrer(jugees, p, o.poids_oubli)
     print("| fichier | page | origine | inconnus | résolution | gris | contraste | bruit | confiance | "
-          "jugement | verdict actuel | verdict proposé | image proposée |")
-    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+          "car./cm² d'encre | jugement | verdict actuel | verdict proposé | image proposée |")
+    print("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for page, attendu in jugees:
         i = page.image
         actuel, _ = verdict(page, p)
@@ -382,7 +390,10 @@ def commande_calibrer(o) -> int:
         print(f"| {page.fichier} | {page.page} | {page.origine} | {page.indicateurs.taux_mots_inconnus:.3f} | "
               f"{'' if i is None else i.resolution_dpi} | {'' if i is None else i.part_gris} | "
               f"{'' if i is None else i.contraste} | {'' if i is None else i.bruit} | "
-              f"{'' if page.confiance is None else page.confiance} | {attendu} | {actuel} | {nouveau} | {niveau} |")
+              f"{'' if page.confiance is None else page.confiance} | "
+              f"{'' if page.rendement_encre is None else page.rendement_encre} | {attendu} | {actuel} | {nouveau} | "
+              f"{niveau} |")
+    afficher_rendement(jugees)
     erreurs_avant = sum(verdict(pg, p)[0] != a for pg, a in jugees)
     erreurs_apres = sum(verdict(pg, propose)[0] != a for pg, a in jugees)
     print(f"\n{len(jugees)} page(s) jugée(s) ; erreurs de verdict : {erreurs_avant} avec les seuils en vigueur, "
@@ -395,6 +406,22 @@ def commande_calibrer(o) -> int:
     else:
         print("\nSeuils en vigueur conservés : aucun changement ne réduit les erreurs.")
     return 0
+
+
+def afficher_rendement(jugees) -> None:
+    """Répartition du rendement de l'encre selon le jugement, pour fixer le seuil de
+    l'indicateur texte_partiel (non appliqué par l'outil tant qu'il n'est pas calibré)."""
+    par_jugement: dict[str, list[float]] = {}
+    for page, attendu in jugees:
+        if page.rendement_encre is not None:
+            par_jugement.setdefault(attendu, []).append(page.rendement_encre)
+    if not par_jugement:
+        return
+    print("\nTexte partiel, caractères reconnus par cm² d'encre (mesure non appliquée) :")
+    for attendu, valeurs in sorted(par_jugement.items()):
+        valeurs.sort()
+        print(f"- {attendu} : {len(valeurs)} page(s), min {valeurs[0]:.2f}, médiane "
+              f"{valeurs[len(valeurs) // 2]:.2f}, max {valeurs[-1]:.2f}")
 
 
 def main(arguments=None) -> int:

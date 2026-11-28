@@ -29,7 +29,12 @@ SUCCES, ERREUR_FICHIER, PREREQUIS_MANQUANT = 0, 1, 3
 MESSAGE_PDF_OFFICE = "pas de PDF consultable pour ce format : utiliser Convertir en Markdown"
 MESSAGE_INTROUVABLE = "fichier ou dossier introuvable"
 MESSAGE_ANNULE = "traitement annulé avant la fin de ce fichier"
-STATUTS_NON_RETENUS = ("erreur", "non_pris_en_charge", rapport.STATUT_DOUBLON)  # jamais « fichier conservé »
+# Jamais « fichier conservé ». Un fichier en erreur l'est (recette rc2 du 28/11/2026) : une
+# copie identique d'un fichier endommagé n'est pas retraitée pour retomber dans la même erreur.
+STATUTS_NON_RETENUS = ("non_pris_en_charge", rapport.STATUT_DOUBLON)
+# Erreurs des contrôles préalables qui tiennent au contenu du fichier (et non à sa
+# disponibilité) : l'empreinte est alors calculée pour la détection des doublons.
+ERREURS_DE_CONTENU = (inventaire.MESSAGE_SIGNATURE, inventaire.MESSAGE_OFFICE_PROTEGE)
 
 
 def message_doublon(conserve: str) -> str:
@@ -383,7 +388,14 @@ def _ligne_precedente_ou_nouvelle(element, precedente):
     return rapport.LigneRapport(element.relatif, element.type)
 
 
-def _ligne_erreur(element, precedente, prevues, message, debut):
+def _empreinte_ou_rien(element) -> str | None:
+    try:
+        return inventaire.empreinte(element.source)
+    except OSError:
+        return None
+
+
+def _ligne_erreur(element, precedente, prevues, message, debut, cle=None):
     """Ligne d'un fichier en erreur. Sorties d'un traitement précédent : supprimées si la
     source est plus récente qu'elles, conservées et signalées sinon (EX-52)."""
     existantes = {k: p for k, p in prevues.items() if os.path.exists(sorties.chemin_systeme(p))}
@@ -396,7 +408,7 @@ def _ligne_erreur(element, precedente, prevues, message, debut):
             date = precedente.date_traitement if precedente and precedente.date_traitement else                 sorties.date_sorties(existantes)
             message = f"{message} ; sorties précédentes conservées (traitement du {date})"
     return rapport.LigneRapport(element.relatif, element.type, statut="erreur", message=message, sorties=noms,
-                                duree_s=time.perf_counter() - debut, date_traitement=_maintenant())
+                                duree_s=time.perf_counter() - debut, date_traitement=_maintenant(), sha256=cle or "")
 
 
 def _ligne_doublon(element, precedente, prevues, conserve, cle, journal, debut):
@@ -449,6 +461,7 @@ def _traiter_element(element, precedente, options, parametres, traiteurs, arret,
     ecrivain = sorties.Ecrivain(parametres.tentatives_ecriture, parametres.intervalle_tentatives_s)
     contexte = Contexte(element, prevues, options, parametres, ecrivain, journal, arret, moteur, suivi)
     debut = time.perf_counter()
+    cle = None
     try:
         inventaire.controler(element, parametres.delai_hydratation_s)
         cle = inventaire.empreinte(element.source)
@@ -466,8 +479,15 @@ def _traiter_element(element, precedente, options, parametres, traiteurs, arret,
         return ligne
     except ErreurFichier as e:
         ecrivain.abandonner()
+        if cle is None and str(e) in ERREURS_DE_CONTENU:
+            cle = _empreinte_ou_rien(element)
+            conserve = _conserve_ailleurs(empreintes, cle, element.relatif)
+            if conserve is not None:
+                return _ligne_doublon(element, precedente, prevues, conserve, cle, journal, debut)
+        if cle:
+            empreintes.setdefault(cle, element.relatif)
         journal.info(f"{element.relatif} : erreur : {e}")
-        return _ligne_erreur(element, precedente, prevues, str(e), debut)
+        return _ligne_erreur(element, precedente, prevues, str(e), debut, cle)
     except Exception as e:  # EX-60 : jamais d'arrêt du lot
         ecrivain.abandonner()
         journal.erreur(element.relatif, e)
