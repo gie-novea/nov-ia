@@ -24,7 +24,7 @@ Au premier traitement d'un dossier, macOS peut demander l'autorisation d'y accé
 
 [CAPTURE : fenêtre de fin avec des fichiers signalés et le bouton « Ouvrir le dossier »]
 
-**Lire `_AVERTISSEMENTS.md` en premier** (à la racine de `_OCR`). Il liste les **pièces douteuses** (texte de certaines pages peut-être faux : ne citer aucun montant, aucune date ni aucun nom de ces pages sans vérifier l'original), les **pièces non converties** (à enregistrer en .docx, .xlsx ou PDF, puis relancer) et les **pièces en erreur** (suivre la consigne indiquée, puis relancer).
+**Lire `_AVERTISSEMENTS.md` en premier** (à la racine de `_OCR`). Il liste les **pièces douteuses** (texte de certaines pages peut-être faux : ne citer aucun montant, aucune date ni aucun nom de ces pages sans vérifier l'original), les **pièces non converties** (à enregistrer en .docx, .xlsx ou PDF, puis relancer), les **pièces en erreur** (suivre la consigne indiquée, puis relancer) et les **doublons** (fichiers identiques à une autre pièce du lot, par exemple un .zip qui reproduit un dossier : convertis une seule fois, le résultat est celui de la pièce indiquée en regard).
 
 [CAPTURE : fichier `_AVERTISSEMENTS.md` ouvert dans Aperçu ou TextEdit, rubrique « Pièces dont le texte est douteux »]
 

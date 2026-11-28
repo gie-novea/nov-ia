@@ -239,7 +239,7 @@ Afin que les trois entrées restent groupées et identifiables dans des menus qu
 
 ### 4.2 Retour visuel
 
-**EX-16. Fenêtre de fin.** À la fin de chaque lancement par raccourci, l'outil doit afficher une fenêtre (ou, à défaut, une notification du système) indiquant : le nombre de fichiers traités, le nombre de fichiers signalés (douteux ou non pris en charge), le nombre de fichiers en erreur, le nombre de fichiers ignorés car à jour, et l'emplacement du ou des dossiers `_OCR`, avec un bouton « Ouvrir le dossier ». La fenêtre de fin ne se ferme pas seule lorsqu'il existe des fichiers signalés ou en erreur. Les fichiers signalés et en erreur sont comptés d'après le statut de leur ligne du rapport, y compris les fichiers ignorés car à jour, dont la ligne garde le statut du traitement précédent : une relance ne fait pas disparaître du bilan un fichier douteux ; le bilan du journal est calculé de la même façon (décision du commanditaire, recette du 27/11/2026).
+**EX-16. Fenêtre de fin.** À la fin de chaque lancement par raccourci, l'outil doit afficher une fenêtre (ou, à défaut, une notification du système) indiquant : le nombre de fichiers traités, le nombre de fichiers signalés (douteux ou non pris en charge), le nombre de fichiers en erreur, le nombre de fichiers ignorés car à jour, le nombre de doublons non retraités lorsqu'il y en a (EX-84, décision du commanditaire, recette du 28/11/2026), et l'emplacement du ou des dossiers `_OCR`, avec un bouton « Ouvrir le dossier ». La fenêtre de fin ne se ferme pas seule lorsqu'il existe des fichiers signalés ou en erreur. Les fichiers signalés et en erreur sont comptés d'après le statut de leur ligne du rapport, y compris les fichiers ignorés car à jour, dont la ligne garde le statut du traitement précédent : une relance ne fait pas disparaître du bilan un fichier douteux ; le bilan du journal est calculé de la même façon (décision du commanditaire, recette du 27/11/2026).
 - CA : test manuel TM-03 ; les nombres affichés sont égaux à ceux calculés depuis `ocr_rapport.csv`, y compris à la relance d'un dossier dont des fichiers douteux sont à jour.
 
 **EX-17. Progression.** Pendant le traitement, l'outil doit afficher la progression : fichier en cours, rang du fichier sur le total, page en cours pendant l'OCR. Un bouton « Annuler » arrête proprement le lot après la page en cours : les sorties achevées sont conservées, aucune sortie partielle ne subsiste (EX-53), le rapport mentionne les fichiers non traités.
@@ -290,6 +290,11 @@ Aucun fichier d'une archive n'est exécuté. Une archive extraite n'a pas de lig
 **Relance d'une archive inchangée** (décision du commanditaire du 27/11/2026). L'outil garde, dans un fichier caché du dossier `_OCR` (`.ocr-md-archives.json`), la taille, la date de modification et la version des règles de chaque archive extraite, avec la liste des lignes du rapport de son contenu. À la relance, une archive de même taille, même date et même version des règles est ignorée en bloc, sans réextraction, si chaque fichier de son contenu a sa ligne (ni en erreur, ni annulée, à la version des règles en vigueur) et des sorties demandées plus récentes que l'archive : les lignes passent à `ignore_a_jour`. Sinon (archive modifiée, autre sortie demandée, `--forcer`, `--refaire-ocr`), elle est extraite et son contenu examiné fichier par fichier selon EX-52.
 - CA : test automatisé sur le fichier 22 du jeu de test : source inchangée octet pour octet, sorties et lignes attendues, nom cp850 restitué, remontée et `__MACOSX` écartés, archive chiffrée, fichier chiffré et troisième niveau `non_pris_en_charge`, faux .zip en `erreur`, dossier de travail supprimé ; relance d'une archive inchangée sans extraction, puis extraction après changement de la sortie demandée, de la date ou de la taille ; archive dépassant la taille maximale ; archive mentant sur ses tailles.
 
+**EX-84. Doublons d'un lot** (décision du commanditaire, recette du 28/11/2026). Au sein d'un lot, un fichier pris en charge dont le contenu est identique, octet pour octet, à celui d'un fichier déjà retenu ne doit pas être retraité. L'identité est établie par l'empreinte SHA-256 de la source, calculée à chaque traitement et inscrite au rapport (colonne `sha256`). Le fichier retenu est le premier rencontré dans l'ordre suivant : d'abord les fichiers hors archive, dans l'ordre du parcours, puis le contenu des archives .zip (EX-83) ; ainsi, quand une archive reproduit un dossier du lot (`Candidatures.zip` et `Candidatures/`), les fichiers du dossier sont convertis et ceux de l'archive sont des doublons. Un fichier en erreur, non pris en charge ou lui-même doublon n'est jamais retenu : sa copie est traitée normalement. La ligne du rapport d'un doublon porte le statut `doublon`, le chemin relatif du fichier retenu (colonne `doublon_de`), le message « contenu identique à CHEMIN : non retraité », et aucune sortie ; les sorties d'un traitement précédent du doublon sont supprimées, celles du fichier retenu faisant foi. Le doublon figure dans la rubrique « Doublons » de `_AVERTISSEMENTS.md` (section 11.5) et dans la fenêtre de fin ; il n'est ni signalé ni en erreur et ne change pas le code de retour. Le lot s'entend ici des fichiers d'un même dossier `_OCR` (EX-50), qui partagent un rapport.
+
+À la relance (EX-52), un fichier à jour dont l'empreinte inscrite au rapport est déjà retenue pour un autre fichier du lot devient un doublon ; un doublon est relu et son empreinte recalculée : il reste doublon (`ignore_a_jour`) tant que son fichier retenu existe avec la même empreinte, sinon il est traité. Une archive inchangée (EX-83) reste ignorée en bloc si chacun de ses doublons garde son fichier retenu et si aucun de ses fichiers retenus n'est devenu le doublon d'un fichier hors archive ; sinon elle est extraite. `--forcer` et `--refaire-ocr` ne retraitent pas un doublon. Le recalibrage des seuils (EX-76) compte une seule fois un fichier et ses doublons, reconnus par le rapport (statut, empreinte) ou, pour un journal antérieur à la détection, par des mesures identiques sur toutes leurs pages.
+- CA : test automatisé sur le fichier 23 du jeu de test : statut `doublon` et fichier retenu attendus pour la copie du dossier et les deux fichiers de l'archive, aucune sortie pour eux, empreintes égales à celle du fichier retenu, rubrique « Doublons » et nombre de la fenêtre de fin ; relance sans retraitement ni extraction ; disparition du fichier retenu, sa copie traitée et le membre de l'archive rattaché à elle ; archive traitée seule puis avec son dossier frère, sorties de ses doublons supprimées ; `--forcer` sans effet sur un doublon ; recalibrage comptant une fois un fichier et ses doublons.
+
 ### 4.4 Analyse des PDF page par page
 
 **EX-22. Classification des pages.** Chaque page de PDF doit être classée dans l'une des catégories suivantes, à partir de paramètres réglables :
@@ -307,7 +312,7 @@ Une page `native` qui contient en outre une grande image (tampon, plan, photogra
 - CA complémentaire : sur ce PDF de test, chaque page est classée `image`, reconnue par l'outil, et la mention d'horodatage figure une seule fois dans le Markdown de la page.
 - CA : sur le jeu de test, la classification de chaque page est égale à la vérité terrain du manifeste (section 7.1) ; les trois seuils sont modifiables par le fichier de configuration et un test le démontre.
 
-**EX-23. Statut du document.** Le statut du fichier dans le rapport doit être déduit des pages : `natif` (aucune page reconnue par l'outil), `ocrise` (toutes les pages non vides ont été reconnues par l'outil), `mixte` (une partie seulement), `couche_expediteur` (au moins une page dont le texte provient d'une couche OCR fournie par l'expéditeur et conservée, quelles que soient les autres pages ; ce statut prime sur `natif`, `ocrise` et `mixte`), `douteux` (au moins une page douteuse, quel que soit le reste, y compris un PDF réparé à l'ouverture, voir EX-21 ; ce statut prime sur les quatre précédents). Justification (décision du commanditaire du 26/11/2026) : l'heuristique lexicale ne détecte pas les erreurs sur les chiffres, une couche OCR d'expéditeur n'a donc jamais la fiabilité d'un texte natif ; une telle couche jugée bonne ne donne pas lieu à bloc d'avertissement. Les fichiers Office convertis ont le statut `natif`.
+**EX-23. Statut du document.** Le statut du fichier dans le rapport doit être déduit des pages : `natif` (aucune page reconnue par l'outil), `ocrise` (toutes les pages non vides ont été reconnues par l'outil), `mixte` (une partie seulement), `couche_expediteur` (au moins une page dont le texte provient d'une couche OCR fournie par l'expéditeur et conservée, quelles que soient les autres pages ; ce statut prime sur `natif`, `ocrise` et `mixte`), `douteux` (au moins une page douteuse, quel que soit le reste, y compris un PDF réparé à l'ouverture, voir EX-21 ; ce statut prime sur les quatre précédents). Un fichier non retraité parce qu'il est identique à un fichier retenu du lot a le statut `doublon` (EX-84, décision du commanditaire, recette du 28/11/2026). Justification (décision du commanditaire du 26/11/2026) : l'heuristique lexicale ne détecte pas les erreurs sur les chiffres, une couche OCR d'expéditeur n'a donc jamais la fiabilité d'un texte natif ; une telle couche jugée bonne ne donne pas lieu à bloc d'avertissement. Les fichiers Office convertis ont le statut `natif`.
 - CA : tests automatisés sur les sept statuts (`natif`, `ocrise`, `mixte`, `couche_expediteur`, `douteux`, `non_pris_en_charge`, `erreur`).
 
 ### 4.5 OCR natif
@@ -435,8 +440,8 @@ La spécification complète (schéma, valeurs, exemples) est en section 11. Les 
 **EX-47. Avertissement en tête des Markdown douteux.** Lorsqu'un document comporte au moins une page douteuse, le front matter doit être suivi du bloc d'avertissement en prose à l'impératif défini en section 11.3, adapté à l'origine du texte et listant les pages concernées.
 - CA : sur les documents douteux du jeu de test, le bloc est présent immédiatement après le front matter, cite exactement les pages de `pages_douteuses`, et son texte est celui du modèle correspondant à `origine_texte` ; il est absent des documents sains.
 
-**EX-48. Fichier `_AVERTISSEMENTS.md`.** L'outil doit maintenir, à la racine de chaque dossier `_OCR`, un fichier `_AVERTISSEMENTS.md` conforme à la section 11.5, rédigé pour être compris par une IA sans autre contexte : consigne générale, liste des pièces douteuses avec leurs pages et le motif, liste des pièces non converties, liste des pièces en erreur. Le fichier est régénéré à chaque traitement à partir de `ocr_rapport.csv` ; il existe même s'il n'y a rien à signaler (il l'indique alors explicitement), afin que son absence ne soit jamais interprétée comme une absence de problème.
-- CA : après traitement du jeu de test, le fichier liste exactement les pièces dont le statut est `douteux`, `non_pris_en_charge` ou `erreur` dans le rapport ; après traitement d'un dossier ne contenant que des documents sains, il contient la phrase « Aucune pièce de ce dossier n'est signalée. ».
+**EX-48. Fichier `_AVERTISSEMENTS.md`.** L'outil doit maintenir, à la racine de chaque dossier `_OCR`, un fichier `_AVERTISSEMENTS.md` conforme à la section 11.5, rédigé pour être compris par une IA sans autre contexte : consigne générale, liste des pièces douteuses avec leurs pages et le motif, liste des pièces non converties, liste des pièces en erreur, liste des doublons avec la pièce retenue (EX-84, décision du commanditaire, recette du 28/11/2026). Le fichier est régénéré à chaque traitement à partir de `ocr_rapport.csv` ; il existe même s'il n'y a rien à signaler (il l'indique alors explicitement), afin que son absence ne soit jamais interprétée comme une absence de problème.
+- CA : après traitement du jeu de test, le fichier liste exactement les pièces dont le statut est `douteux`, `non_pris_en_charge`, `erreur` ou `doublon` dans le rapport ; après traitement d'un dossier ne contenant que des documents sains, il contient la phrase « Aucune pièce de ce dossier n'est signalée. ».
 
 **EX-49. Cohérence des trois niveaux.** Pour un même document, la liste des pages douteuses doit être identique dans le front matter, dans le bloc d'avertissement, dans les repères de page, dans les métadonnées du PDF consultable, dans `_AVERTISSEMENTS.md` et dans `ocr_rapport.csv`.
 - CA : un test automatisé extrait la liste de ces six emplacements pour chaque document douteux du jeu de test et vérifie leur égalité.
@@ -457,7 +462,7 @@ Les éléments d'une même sélection qui ont des parents différents donnent ch
 
 **EX-52. Règle de relance.** Lors d'une relance, un fichier source doit être **ignoré** si toutes les sorties demandées existent et sont plus récentes que la source (date de modification), sauf si `--forcer` ou `--refaire-ocr` le concerne. Sinon, il est retraité et ses sorties sont écrasées. Justification : sur un lot de 50 à 100 plis, la relance après interruption ou après ajout de pièces ne doit retraiter que le nécessaire ; l'écrasement systématique gaspille le temps d'OCR, et le suffixage multiplie des versions concurrentes que les skills d'analyse ne sauraient départager. Un fichier ignoré conserve sa ligne dans le rapport, avec la colonne `action` à `ignore_a_jour`. Une sortie dont la source a disparu n'est pas supprimée ; elle est mentionnée dans le journal.
 
-**Version des règles** (décision du commanditaire du 27/11/2026). L'outil porte une constante entière, la version des règles, incrémentée à chaque changement de verdict (seuils par défaut, indicateurs, règle de qualité) ou de format de sortie (front matter, repères, colonnes du rapport). Elle est inscrite dans le rapport (colonne `version_regles`) et dans le front matter (champ `version_regles`). Un fichier dont la ligne du rapport porte une autre version des règles, ou n'en porte pas (rapport d'une version antérieure, relu avec ses colonnes connues), est retraité automatiquement, même si ses sorties sont plus récentes que lui ; un changement de version de l'outil sans changement des règles ne déclenche aucun retraitement. Version 1 : 1.0.0rc1 ; version 2 : 1.0.0rc2.
+**Version des règles** (décision du commanditaire du 27/11/2026). L'outil porte une constante entière, la version des règles, incrémentée à chaque changement de verdict (seuils par défaut, indicateurs, règle de qualité) ou de format de sortie (front matter, repères, colonnes du rapport). Elle est inscrite dans le rapport (colonne `version_regles`) et dans le front matter (champ `version_regles`). Un fichier dont la ligne du rapport porte une autre version des règles, ou n'en porte pas (rapport d'une version antérieure, relu avec ses colonnes connues), est retraité automatiquement, même si ses sorties sont plus récentes que lui ; un changement de version de l'outil sans changement des règles ne déclenche aucun retraitement. Version 1 : 1.0.0rc1 ; version 2 : 1.0.0rc2 avant la détection des doublons ; version 3 : 1.0.0rc2 avec la détection des doublons (EX-84).
 - CA : test automatisé : ligne à version de l'outil différente et mêmes règles, ignorée ; ligne à version des règles différente, retraitée ; rapport sans la colonne, relu et ses fichiers retraités.
 
 **Relance d'un fichier qui passe en erreur** (décision du commanditaire du 26/11/2026). Si le retraitement d'un fichier échoue alors que des sorties d'un traitement précédent existent : elles sont supprimées si la source est plus récente qu'elles (elles ne correspondent plus à la source) ; sinon elles sont conservées, la ligne du rapport porte le statut `erreur`, la colonne `sorties` les énumère et le message se termine par « ; sorties précédentes conservées (traitement du AAAA-MM-JJ HH:MM:SS) ».
@@ -619,6 +624,7 @@ Lorsque le moteur OCR manque, l'outil ne bloque pas tout : il traite les fichier
 | 17 | PDF volumineux | 1 000 pages scannées simulées (généré à la demande, hors dépôt) | test de mémoire |
 | 18 | PDF scanné riche en ligatures, 2 pages | texte courant dense en « maître d'œuvre », « l'œuvre », « cœur », « sœur », « vœu », « Lætitia », « ex æquo », avec apostrophes typographiques | `ocrise`, aucune page douteuse, sous Apple Vision comme sous `Windows.Media.Ocr` |
 | 22 | Archives .zip (recette du 27/11/2026) | archive contenant deux PDF natifs (dont un nom codé en cp850 sans indicateur UTF-8), un .doc, un fichier chiffré, une remontée « ../ », des métadonnées `__MACOSX`, et une archive imbriquée contenant un PDF et une archive de troisième niveau ; archive entièrement chiffrée ; faux .zip | contenu traité dans `_OCR/…/nom.zip/…` ; chiffrés et troisième niveau `non_pris_en_charge` ; faux .zip en `erreur` |
+| 23 | Doublons (recette du 28/11/2026) | dossier `Candidatures` (deux PDF natifs, plus une copie de l'un dans un autre sous-dossier) et archive `Candidatures.zip` reproduisant les deux PDF et en ajoutant un troisième | copie du dossier et deux fichiers de l'archive en `doublon`, rattachés aux fichiers du dossier ; troisième fichier de l'archive `natif` |
 | 21 | PDF de 3 pages moyennement dégradées, lisibles en partie, avec montants : scan à 150 dpi légèrement flou, tampon superposé au texte, photocopie de photocopie (ajout du commanditaire du 27/11/2026, pour mesurer l'écart réel entre pages saines et dégradées de chaque moteur, EX-76) | `douteux`, pages 1 à 3 douteuses |
 
 - CA : `python tests/donnees/generer.py` produit le jeu complet et son manifeste sur les trois systèmes ; deux exécutions donnent des fichiers de même contenu textuel ; aucun document réel ni donnée personnelle dans le dépôt.
@@ -631,7 +637,7 @@ Lorsque le moteur OCR manque, l'outil ne bloque pas tout : il traite les fichier
 3. **tests d'installation** scriptés autant que possible (installation dans un profil temporaire, création et suppression des raccourcis).
 - CA : `uv run pytest` réussit sur macOS et sur Windows (niveaux 1 et 2) et sur Linux (niveau 1) ; `tests/TRACABILITE.md` ne laisse aucune exigence automatisable sans test ; les exigences vérifiées seulement par test manuel y sont marquées comme telles.
 
-**EX-76. Calibrage des seuils.** Claude Code doit fournir un script `tests/calibrage.py` qui calcule les indicateurs de EX-35 et EX-36 sur le jeu de test et produit un tableau (par page : indicateurs, verdict, vérité terrain). Les valeurs par défaut des seuils livrés doivent être celles qui donnent zéro erreur de verdict sur le jeu de test, avec la marge la plus large ; elles sont documentées dans le guide administrateur avec ce tableau. Le script doit pouvoir être relancé sur un dossier de documents réels par le référent, en local, pour ajuster les seuils en recette. En complément (recette du 27/11/2026), le script `tests/recalibrage.py` prépare un gabarit CSV de vérité terrain (fichier relatif, page, verdict du référent : « correct », « erreurs ponctuelles » ou « mauvais ») à partir du journal d'un dossier `_OCR`, puis recalcule les seuils de l'image et du texte qui minimisent les erreurs de verdict par rapport à ce gabarit, et les propose sous forme d'extrait de fichier de configuration.
+**EX-76. Calibrage des seuils.** Claude Code doit fournir un script `tests/calibrage.py` qui calcule les indicateurs de EX-35 et EX-36 sur le jeu de test et produit un tableau (par page : indicateurs, verdict, vérité terrain). Les valeurs par défaut des seuils livrés doivent être celles qui donnent zéro erreur de verdict sur le jeu de test, avec la marge la plus large ; elles sont documentées dans le guide administrateur avec ce tableau. Le script doit pouvoir être relancé sur un dossier de documents réels par le référent, en local, pour ajuster les seuils en recette. En complément (recette du 27/11/2026), le script `tests/recalibrage.py` prépare un gabarit CSV de vérité terrain (fichier relatif, page, verdict du référent : « correct », « erreurs ponctuelles » ou « mauvais ») à partir du journal d'un dossier `_OCR`, puis recalcule les seuils de l'image et du texte qui minimisent les erreurs de verdict par rapport à ce gabarit, et les propose sous forme d'extrait de fichier de configuration. Les doublons (EX-84) sont exclus de l'échantillon et ne comptent qu'une fois.
 - CA : tableau de calibrage présent dans le guide administrateur ; le script s'exécute sur un dossier arbitraire et n'écrit que des nombres (aucun texte de document) dans sa sortie.
 
 ### 7.3 Critères d'acceptation globaux
@@ -665,7 +671,7 @@ Claude Code doit livrer ces tests sous forme de fiches à cocher (`docs/recette-
 
 ### 8.1 Version 1.0
 
-**Contenu** : toutes les exigences EX-01 à EX-83 (EX-83 ajoutée à la recette du 27/11/2026), à l'exception de EX-54, EX-55 et EX-56 ; moteur Markdown PyMuPDF4LLM ; OCR natif ; PDF consultable ; Markdown ; front matter et avertissements ; rapport ; installation, mise à jour, désinstallation.
+**Contenu** : toutes les exigences EX-01 à EX-84 (EX-83 ajoutée à la recette du 27/11/2026, EX-84 à celle du 28/11/2026), à l'exception de EX-54, EX-55 et EX-56 ; moteur Markdown PyMuPDF4LLM ; OCR natif ; PDF consultable ; Markdown ; front matter et avertissements ; rapport ; installation, mise à jour, désinstallation.
 
 L'option `--qualite` existe dès la v1 dans l'interface, et renvoie le message « mode qualité disponible à partir de la version 1.1 » (code de retour 2).
 
@@ -989,6 +995,7 @@ pieces_total: 42
 pieces_douteuses: 2
 pieces_non_converties: 3
 pieces_en_erreur: 1
+pieces_doublons: 1
 ---
 
 # Avertissements sur les pièces de ce dossier
@@ -1005,6 +1012,9 @@ pieces_en_erreur: 1
 >    dans un pli sans consulter ces listes.
 > 3. Toute page obtenue par reconnaissance de caractères, même non signalée, peut
 >    comporter des erreurs ponctuelles : en cas d'enjeu, vérifier sur l'original.
+> 4. Les pièces listées comme doublons ont un contenu identique, octet pour octet,
+>    à la pièce indiquée en regard : leur texte est celui de cette pièce, convertie
+>    une seule fois.
 
 ## Pièces dont le texte est douteux
 
@@ -1026,9 +1036,15 @@ Pour refaire la reconnaissance des pages douteuses d'une pièce :
 | Pièce | Erreur |
 |---|---|
 | Lot 1/Candidat C/Offre.pdf | PDF protégé par mot de passe |
+
+## Doublons
+
+| Pièce | Identique à |
+|---|---|
+| Lot 1/Candidatures.zip/Candidat A/DC1.pdf | Lot 1/Candidat A/DC1.pdf |
 ```
 
-Lorsqu'une rubrique est vide, son tableau est remplacé par la phrase « Aucune. ». Lorsque les trois rubriques sont vides, le corps du fichier, après l'encadré, contient la phrase « Aucune pièce de ce dossier n'est signalée. ».
+La rubrique « Doublons », l'élément 4 de l'encadré et le champ `pieces_doublons` sont ajoutés par la décision du commanditaire, recette du 28/11/2026 (EX-84). Lorsqu'une rubrique est vide, son tableau est remplacé par la phrase « Aucune. ». Lorsque les quatre rubriques sont vides, le corps du fichier, après l'encadré, contient la phrase « Aucune pièce de ce dossier n'est signalée. ».
 
 ### 11.6 Rapport `ocr_rapport.csv`
 
@@ -1039,7 +1055,7 @@ Lorsqu'une rubrique est vide, son tableau est remplacé par la phrase « Aucune.
 | `chemin_relatif` | identique au champ `source` ; pour un fichier contenu dans une archive, chemin de l'archive suivi du chemin dans l'archive (`Lot 1/pli.zip/DC1.pdf`, EX-83) |
 | `type` | `pdf`, `image`, `docx`, `xlsx`, `pptx`, `zip` (archive non extraite : en erreur ou non prise en charge), `autre` |
 | `pages` | nombre de pages, vide si sans objet |
-| `statut` | `natif`, `ocrise`, `mixte`, `couche_expediteur`, `douteux`, `non_pris_en_charge`, `erreur` |
+| `statut` | `natif`, `ocrise`, `mixte`, `couche_expediteur`, `douteux`, `non_pris_en_charge`, `erreur`, `doublon` (EX-84) |
 | `pages_ocr` | liste des pages reconnues par l'outil |
 | `pages_douteuses` | liste des pages douteuses |
 | `motif_douteux` | indicateurs déclencheurs, séparés par des espaces |
@@ -1054,9 +1070,11 @@ Lorsqu'une rubrique est vide, son tableau est remplacé par la phrase « Aucune.
 | `message` | message d'erreur ou d'information, en français, sur une seule ligne |
 | `version_outil` | version de l'outil ayant produit les sorties |
 | `version_regles` | version des règles ayant produit les sorties (EX-52, décision du commanditaire du 27/11/2026) |
+| `doublon_de` | statut `doublon` : chemin relatif du fichier retenu dont il est la copie ; vide sinon (EX-84, décision du commanditaire, recette du 28/11/2026) |
+| `sha256` | empreinte SHA-256 de la source, en hexadécimal, si elle a été lue ; vide sinon (EX-84, décision du commanditaire, recette du 28/11/2026) |
 
 Lors d'une relance portant sur une partie seulement des éléments d'un dossier parent, les lignes des fichiers non concernés sont conservées ; les lignes des fichiers concernés sont remplacées.
-- CA : le fichier s'ouvre par double-clic dans Excel en français avec les colonnes séparées et les accents corrects (TM-03) ; relu par le module `csv` de Python avec `delimiter=";"` et `encoding="utf-8-sig"`, il donne les 18 colonnes attendues ; un nom de fichier contenant un point-virgule et un guillemet est restitué intact ; les nombres de la fenêtre de fin se recalculent à partir de ses lignes.
+- CA : le fichier s'ouvre par double-clic dans Excel en français avec les colonnes séparées et les accents corrects (TM-03) ; relu par le module `csv` de Python avec `delimiter=";"` et `encoding="utf-8-sig"`, il donne les 20 colonnes attendues ; un nom de fichier contenant un point-virgule et un guillemet est restitué intact ; les nombres de la fenêtre de fin se recalculent à partir de ses lignes.
 
 ### 11.7 Exemples complets
 

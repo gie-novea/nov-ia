@@ -470,3 +470,26 @@ Reste à faire :
 - Archive inchangée (EX-83) : état des archives extraites dans `_OCR/.ocr-md-archives.json` (taille, date, version des règles, lignes du contenu) ; archive de même taille, même date et mêmes règles, dont le contenu est à jour pour la sortie demandée : ignorée en bloc, sans extraction.
 - Détection des tableaux sans le modèle de mise en page : acceptée par le commanditaire, à vérifier sur un lot d'offres réel.
 - Correction trouvée en passant : `ocr-md --version` affichait « Code source : à définir » ; il affiche https://github.com/gie-novea/ocr-md (EX-78).
+
+### Doublons d'un lot (28/11/2026)
+
+Défaut constaté en recette : une archive .zip qui reproduit un dossier du lot faisait tout traiter deux fois.
+
+Fait :
+- nouvelle exigence EX-84 : empreinte SHA-256 de chaque fichier pris en charge, calculée après les contrôles préalables ; un fichier identique à un fichier déjà retenu du même dossier `_OCR` n'est pas retraité. Statut `doublon`, colonne `doublon_de` (chemin du fichier retenu) et colonne `sha256` du rapport (20 colonnes), message « contenu identique à CHEMIN : non retraité », aucune sortie (celles d'un traitement précédent sont supprimées) ;
+- ordre de rétention : les fichiers hors archive passent avant le contenu des archives, de sorte que les fichiers du dossier sont convertis et ceux de l'archive sont les doublons. Un fichier en erreur, non pris en charge ou doublon n'est jamais retenu ;
+- relance : un fichier à jour dont l'empreinte (lue au rapport, sans relire la source) est déjà retenue devient doublon ; un doublon est relu et reste `ignore_a_jour` tant que son fichier retenu existe avec la même empreinte. Une archive inchangée reste ignorée en bloc si ses doublons et ses fichiers retenus restent valables ;
+- `_AVERTISSEMENTS.md` : rubrique « Doublons » (pièce, pièce identique), champ `pieces_doublons`, quatrième élément de l'encadré ; fenêtre de fin : ligne « Fichiers en double dans le lot, non retraités » ; bilan du journal : nombre `doublons` ;
+- `tests/recalibrage.py` : doublons exclus de l'échantillon du gabarit ; au calcul, jugement d'une copie reporté sur le fichier retenu et compté une fois. Reconnaissance par le rapport (statut, empreinte) et, pour un journal antérieur à la détection (cas du lot de recette traité par la rc2), par des mesures identiques sur toutes les pages ;
+- version des règles 3 : un dossier traité par la rc2 est retraité à la relance, ce qui y détecte les doublons ;
+- fichier 23 du jeu de test (dossier `Candidatures`, copie interne, archive `Candidatures.zip`) et `tests/test_doublons.py` ; cahier (EX-16, EX-23, EX-48, EX-52, EX-76, EX-82, EX-84, sections 7.1, 8.1 et 11.5), guides, TM-08, CHANGELOG.
+
+Points tranchés par Claude Code, à confirmer par le commanditaire :
+- périmètre du lot : les fichiers d'un même dossier `_OCR` (un rapport commun). Deux éléments de parents différents, sélectionnés ensemble, ne sont pas comparés entre eux : le chemin du fichier retenu serait relatif à un autre rapport ;
+- fichier retenu : le premier hors archive dans l'ordre alphabétique des chemins, puis le premier des archives. Dans un même dossier, « Offre - copie.pdf » précède « Offre.pdf » et serait donc retenu ;
+- une archive .zip identique à une autre n'est pas elle-même marquée doublon : elle est extraite et chacun de ses fichiers devient doublon (coût d'extraction seul, aucun retraitement) ;
+- le gabarit de vérité terrain en cours de remplissage reste utilisable : un jugement porté sur une copie est reporté sur le fichier retenu.
+
+Reste à faire : inchangé (vérité terrain, recalibrage, étiquette `v1.0.0-rc2`).
+
+Écarts au cahier des charges : aucun (cahier mis à jour).

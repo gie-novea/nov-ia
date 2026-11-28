@@ -61,7 +61,9 @@ def parametres(tmp_path):
     return config.charger(f, fichier_utilisateur=tmp_path / "absent.toml")
 
 
-def pdf_natif(chemin, mot="MOTESSAI"):
+def pdf_natif(chemin, mot=None):
+    # Mot propre au fichier par défaut : deux PDF identiques seraient des doublons (EX-84).
+    mot = mot or "MOTESSAI" + hashlib.sha256(str(chemin).encode("utf-8")).hexdigest()[:8].upper()
     chemin.parent.mkdir(parents=True, exist_ok=True)
     doc = pymupdf.open()
     fab.page_native(doc, fab.LIGNES_REFERENCE, mot_unique=mot)
@@ -480,7 +482,7 @@ def test_format_du_rapport(tmp_path, parametres):
     brut = (tmp_path / "P" / "_OCR" / rapport.NOM_RAPPORT).read_bytes()
     assert brut.startswith(b"\xef\xbb\xbf") and b"\r\n" in brut and b"\n" not in brut.replace(b"\r\n", b"")
     lignes = lignes_csv(tmp_path / "P" / "_OCR")
-    assert list(lignes[0].keys()) == list(rapport.COLONNES) and len(rapport.COLONNES) == 18
+    assert list(lignes[0].keys()) == list(rapport.COLONNES) and len(rapport.COLONNES) == 20
     assert lignes[0]["chemin_relatif"] == "D/Offre; « finale ».pdf"
     assert "," in lignes[0]["duree_s"] or lignes[0]["duree_s"] == "0,0"
     assert lignes[1]["sorties"] == "Simple.pdf | Simple.pdf.md"
@@ -539,7 +541,8 @@ def test_bilan_de_relance_compte_les_fichiers_a_jour_selon_leur_statut():
               rapport.LigneRapport("b.pdf", "pdf", statut="natif", action="ignore_a_jour", sorties=("b.pdf",)),
               rapport.LigneRapport("c.doc", "autre", statut="non_pris_en_charge"),
               rapport.LigneRapport("d.pdf", "pdf", statut="ocrise", sorties=("d.pdf",))]
-    assert rapport.bilan(lignes) == {"traites": 1, "signales": 2, "erreurs": 0, "ignores_a_jour": 2, "annules": 0}
+    assert rapport.bilan(lignes) == {"traites": 1, "signales": 2, "erreurs": 0, "doublons": 0,
+                                     "ignores_a_jour": 2, "annules": 0}
 
 
 @pytest.mark.exigence("EX-52")
@@ -562,7 +565,7 @@ def test_version_des_regles(tmp_path, parametres, monkeypatch):
     assert bilan.lignes[0].action == "traite"
     # rapport d'une version sans la colonne : lu, et le fichier est retraité
     texte = (ocr / rapport.NOM_RAPPORT).read_text(encoding="utf-8-sig").splitlines()
-    ancien = [";".join(l.split(";")[:-1]) for l in texte]
+    ancien = [";".join(l.split(";")[:-3]) for l in texte]  # sans version_regles, doublon_de, sha256
     (ocr / rapport.NOM_RAPPORT).write_text("\r\n".join(ancien) + "\r\n", encoding="utf-8-sig")
     assert rapport.lire(ocr)["D/a.pdf"].version_regles == ""
     _, _, bilan = lancer(parametres, d)

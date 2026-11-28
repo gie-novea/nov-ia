@@ -139,6 +139,7 @@ pieces_total: 42
 pieces_douteuses: 2
 pieces_non_converties: 3
 pieces_en_erreur: 1
+pieces_doublons: 1
 ---
 
 # Avertissements sur les pièces de ce dossier
@@ -155,3 +156,6 @@ pieces_en_erreur: 1
 >    dans un pli sans consulter ces listes.
 > 3. Toute page obtenue par reconnaissance de caractères, même non signalée, peut
 >    comporter des erreurs ponctuelles : en cas d'enjeu, vérifier sur l'original.
+> 4. Les pièces listées comme doublons ont un contenu identique, octet pour octet,
+>    à la pièce indiquée en regard : leur texte est celui de cette pièce, convertie
+>    une seule fois.

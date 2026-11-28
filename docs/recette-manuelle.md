@@ -103,6 +103,7 @@ Plateformes : toutes. Lot anonymisé ou non confidentiel.
 7. ☐ Calibrage complémentaire : `uv run python tests/calibrage.py DOSSIER --moteur systeme` sur un dossier local des pages relues.
 8. ☐ Relance du lot sans modification : la fenêtre de fin compte les fichiers douteux déjà à jour parmi les signalés.
 9. ☐ Un pli fourni en archive .zip : contenu traité dans `_OCR/…/nom.zip/…`, rien d'écrit à côté de l'archive ; pour un PDF natif de 30 pages ou plus riche en tableaux, durée relevée et ventilée par `uv run python tests/perf/ventiler.py FICHIER.pdf` (aucun texte affiché).
+10. ☐ Un lot où une archive .zip reproduit un dossier du lot : les fichiers du dossier sont convertis, ceux de l'archive ont le statut `doublon` (colonne `doublon_de` renseignée), sans sortie, et figurent dans la rubrique « Doublons » de `_AVERTISSEMENTS.md` ; la fenêtre de fin compte les doublons ; nombre de doublons relevé.
 
 Constat : …………………………………………… Date : ………… Visa : …………
 

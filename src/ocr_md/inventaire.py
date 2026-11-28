@@ -8,6 +8,7 @@ Aucune écriture : les fichiers sources ne sont ouverts qu'en lecture.
 
 import concurrent.futures
 import dataclasses
+import hashlib
 import os
 import pathlib
 import stat
@@ -198,6 +199,12 @@ def signature_conforme(type_: str, debut: bytes, chemin: pathlib.Path) -> bool:
             return False
         return "[Content_Types].xml" in noms and any(n.startswith(dossier) for n in noms)
     return True
+
+
+def empreinte(chemin: pathlib.Path) -> str:
+    """Empreinte SHA-256 du contenu d'un fichier, pour la détection des doublons (EX-84)."""
+    with open(chemin_systeme(chemin), "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def controler(element: Element, delai_hydratation_s: float, lecteur=None) -> None:

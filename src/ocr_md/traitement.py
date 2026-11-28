@@ -2,8 +2,10 @@
 
 Pour chaque dossier parent des éléments passés en entrée : création du dossier `_OCR`,
 nettoyage des temporaires d'une exécution interrompue, journal, puis pour chaque fichier :
-règle de relance, contrôles préalables, traitement par le traiteur du type, écriture
-atomique des sorties et réécriture du rapport après chaque fichier (EX-61). Un fichier en
+règle de relance, contrôles préalables, détection des doublons (EX-84), traitement par le
+traiteur du type, écriture atomique des sorties et réécriture du rapport après chaque fichier
+(EX-61). Les fichiers hors archive passent avant le contenu des archives, pour qu'un fichier
+présent à la fois dans un dossier et dans une archive soit conservé dans le dossier. Un fichier en
 erreur n'arrête jamais le lot (EX-60) ; un arrêt demandé laisse les fichiers restants en
 « annule » (EX-17).
 """
@@ -27,6 +29,11 @@ SUCCES, ERREUR_FICHIER, PREREQUIS_MANQUANT = 0, 1, 3
 MESSAGE_PDF_OFFICE = "pas de PDF consultable pour ce format : utiliser Convertir en Markdown"
 MESSAGE_INTROUVABLE = "fichier ou dossier introuvable"
 MESSAGE_ANNULE = "traitement annulé avant la fin de ce fichier"
+STATUTS_NON_RETENUS = ("erreur", "non_pris_en_charge", rapport.STATUT_DOUBLON)  # jamais « fichier conservé »
+
+
+def message_doublon(conserve: str) -> str:
+    return f"contenu identique à {conserve} : non retraité"
 
 
 def _maintenant() -> str:
@@ -178,6 +185,7 @@ def _traiter_groupe(groupe, options, parametres, traiteurs, arret, moteur, bilan
         etat = {"rang": rang, "total": total}
         etat_archives = lire_etat_archives(dossier_ocr)
         presents: set[str] = set()
+        empreintes: dict[str, str] = {}  # EX-84 : empreinte SHA-256 -> fichier conservé du lot
 
         def enregistrer(ligne):
             for avertissement in bilan.avertissements:
@@ -192,11 +200,12 @@ def _traiter_groupe(groupe, options, parametres, traiteurs, arret, moteur, bilan
             presents.add(element.relatif)
             if element.type != "zip":
                 enregistrer(_traiter_element(element, lignes.get(element.relatif), options, parametres, traiteurs,
-                                             arret, moteur, journal, suivi=suivi))
+                                             arret, moteur, journal, suivi=suivi, empreintes=empreintes))
                 return
             inchangees = None
             if not options.forcer and options.refaire_ocr is None and not arret.is_set():
-                inchangees = archive_a_jour(element, lignes, etat_archives.get(element.relatif), options)
+                inchangees = archive_a_jour(element, lignes, etat_archives.get(element.relatif), options,
+                                            empreintes)
             if inchangees is not None:  # EX-83 : archive inchangée, ignorée en bloc sans extraction
                 journal.info(f"{element.relatif} : archive inchangée, ignorée sans extraction "
                               f"({len(inchangees)} fichier(s) à jour)")
@@ -229,7 +238,8 @@ def _traiter_groupe(groupe, options, parametres, traiteurs, arret, moteur, bilan
                     "membres": sorted(r for r in presents if r.startswith(prefixe) and r in lignes)}
                 ecrire_etat_archives(dossier_ocr, etat_archives, parametres)
 
-        for element in groupe.elements:
+        # Fichiers hors archive d'abord (EX-84), dans l'ordre du parcours ; puis les archives.
+        for element in sorted(groupe.elements, key=lambda e: e.type == "zip"):
             traiter(element)
         rang, total = etat["rang"], etat["total"]
         _signaler_sources_disparues(groupe, lignes, journal, presents)
@@ -311,11 +321,15 @@ def ecrire_etat_archives(dossier_ocr, etat: dict, parametres) -> None:
                             parametres.intervalle_tentatives_s)
 
 
-def archive_a_jour(element, lignes: dict, entree: dict | None, options):
+def archive_a_jour(element, lignes: dict, entree: dict | None, options, empreintes: dict | None = None):
     """Lignes « ignore_a_jour » du contenu d'une archive inchangée depuis son dernier
     traitement (même taille, même date, même version des règles), dont chaque fichier a sa
     ligne, sans erreur ni annulation, et des sorties demandées plus récentes que l'archive ;
-    None si l'archive doit être extraite et son contenu examiné (EX-83)."""
+    None si l'archive doit être extraite et son contenu examiné (EX-83). Doublons (EX-84) :
+    un doublon reste à jour si son fichier conservé l'est encore avec la même empreinte ; un
+    fichier conservé dont l'empreinte est déjà retenue ailleurs dans le lot rend l'archive à
+    examiner. Les empreintes des fichiers conservés de l'archive sont alors retenues."""
+    empreintes = {} if empreintes is None else empreintes
     if not entree or entree.get("version_regles") != VERSION_REGLES or not entree.get("membres"):
         return None
     try:
@@ -324,12 +338,19 @@ def archive_a_jour(element, lignes: dict, entree: dict | None, options):
         return None
     if entree.get("taille") != st.st_size or entree.get("date") != st.st_mtime:
         return None
-    resultat = []
+    resultat, retenues = [], {}
     for relatif in entree["membres"]:
         ligne = lignes.get(relatif)
         if ligne is None or ligne.action == "annule" or ligne.statut == "erreur" or not regles_a_jour(ligne):
             return None
-        if ligne.statut != "non_pris_en_charge":
+        conserve = empreintes.get(ligne.sha256) or retenues.get(ligne.sha256)
+        if ligne.statut == rapport.STATUT_DOUBLON:
+            if not ligne.sha256 or conserve != ligne.doublon_de:
+                return None
+        elif ligne.statut != "non_pris_en_charge":
+            if not ligne.sha256 or conserve not in (None, relatif):
+                return None
+            retenues[ligne.sha256] = relatif
             contenu = inventaire.Element(element.parent / pathlib.PurePosixPath(relatif).name, element.parent,
                                          relatif, ligne.type)
             prevues = sorties.sorties_prevues(contenu, options.sortie)
@@ -341,6 +362,8 @@ def archive_a_jour(element, lignes: dict, entree: dict | None, options):
             except OSError:
                 return None
         resultat.append(dataclasses.replace(ligne, action="ignore_a_jour", duree_s=None))
+    for cle, relatif in retenues.items():
+        empreintes.setdefault(cle, relatif)
     return resultat
 
 
@@ -372,7 +395,32 @@ def _ligne_erreur(element, precedente, prevues, message, debut):
                                 duree_s=time.perf_counter() - debut, date_traitement=_maintenant())
 
 
-def _traiter_element(element, precedente, options, parametres, traiteurs, arret, moteur, journal, suivi=None):
+def _ligne_doublon(element, precedente, prevues, conserve, cle, journal, debut):
+    """Ligne d'un fichier identique, octet pour octet, à un fichier déjà retenu dans le lot
+    (EX-84) : non retraité ; les sorties d'un traitement précédent sont supprimées, celles du
+    fichier conservé faisant foi."""
+    existantes = {k: p for k, p in prevues.items() if os.path.exists(sorties.chemin_systeme(p))}
+    if existantes:
+        sorties.supprimer_sorties(existantes)
+        journal.info(f"{element.relatif} : sorties précédentes supprimées (doublon)")
+    journal.info(f"{element.relatif} : doublon de {conserve}, non retraité")
+    if (precedente is not None and precedente.statut == rapport.STATUT_DOUBLON and regles_a_jour(precedente)
+            and precedente.doublon_de == conserve and precedente.sha256 == cle):
+        return dataclasses.replace(precedente, action="ignore_a_jour", duree_s=None, sorties=())
+    return rapport.LigneRapport(element.relatif, element.type, statut=rapport.STATUT_DOUBLON,
+                                message=message_doublon(conserve), doublon_de=conserve, sha256=cle,
+                                duree_s=time.perf_counter() - debut, date_traitement=_maintenant())
+
+
+def _conserve_ailleurs(empreintes, cle: str, relatif: str) -> str | None:
+    """Fichier conservé du lot ayant la même empreinte, s'il est autre que `relatif`."""
+    conserve = empreintes.get(cle) if cle else None
+    return conserve if conserve not in (None, relatif) else None
+
+
+def _traiter_element(element, precedente, options, parametres, traiteurs, arret, moteur, journal, suivi=None,
+                     empreintes=None):
+    empreintes = {} if empreintes is None else empreintes
     if not element.pris_en_charge:
         journal.info(f"{element.relatif} : non pris en charge")
         return rapport.LigneRapport(element.relatif, "autre", statut="non_pris_en_charge", message=element.message,
@@ -386,8 +434,12 @@ def _traiter_element(element, precedente, options, parametres, traiteurs, arret,
         return rapport.LigneRapport(element.relatif, element.type, statut="natif", message=MESSAGE_PDF_OFFICE,
                                     origine_texte="texte natif du document", date_traitement=_maintenant())
     concerne = options.forcer or (options.refaire_ocr is not None and element.type in ("pdf", "image"))
-    if not concerne and regles_a_jour(precedente) and sorties.a_jour(element, prevues):
+    if (not concerne and regles_a_jour(precedente) and precedente.statut != rapport.STATUT_DOUBLON
+            and not _conserve_ailleurs(empreintes, precedente.sha256, element.relatif)
+            and sorties.a_jour(element, prevues)):
         ligne = dataclasses.replace(precedente, action="ignore_a_jour", duree_s=None)
+        if ligne.sha256 and ligne.statut not in STATUTS_NON_RETENUS:
+            empreintes.setdefault(ligne.sha256, element.relatif)
         journal.info(f"{element.relatif} : sorties à jour, ignoré")
         return ligne
     ecrivain = sorties.Ecrivain(parametres.tentatives_ecriture, parametres.intervalle_tentatives_s)
@@ -395,6 +447,11 @@ def _traiter_element(element, precedente, options, parametres, traiteurs, arret,
     debut = time.perf_counter()
     try:
         inventaire.controler(element, parametres.delai_hydratation_s)
+        cle = inventaire.empreinte(element.source)
+        conserve = _conserve_ailleurs(empreintes, cle, element.relatif)
+        if conserve is not None:
+            ecrivain.abandonner()
+            return _ligne_doublon(element, precedente, prevues, conserve, cle, journal, debut)
         resultat = traiteurs[element.type].traiter(contexte)
         noms = ecrivain.valider()
     except Annulation:
@@ -415,6 +472,8 @@ def _traiter_element(element, precedente, options, parametres, traiteurs, arret,
     finally:
         ecrivain.abandonner()
     duree = time.perf_counter() - debut
+    if resultat.statut not in STATUTS_NON_RETENUS:
+        empreintes.setdefault(cle, element.relatif)
     journal.info(f"{element.relatif} : {resultat.statut}, {resultat.pages} page(s), "
                  f"OCR {list(resultat.pages_ocr)}, douteuses {list(resultat.pages_douteuses)}, {duree:.1f} s")
     return rapport.LigneRapport(
@@ -422,4 +481,4 @@ def _traiter_element(element, precedente, options, parametres, traiteurs, arret,
         pages_douteuses=resultat.pages_douteuses, motif_douteux=resultat.motifs, qualite_image=resultat.qualite_image,
         pages_texte_simple=resultat.pages_texte_simple,
         revisions_commentaires=resultat.revisions_commentaires, origine_texte=resultat.origine,
-        sorties=tuple(noms), duree_s=duree, date_traitement=_maintenant(), message=resultat.message)
+        sorties=tuple(noms), duree_s=duree, date_traitement=_maintenant(), message=resultat.message, sha256=cle)

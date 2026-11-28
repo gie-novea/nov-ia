@@ -19,6 +19,13 @@ ponctuelles », neutre par défaut (ni bonne ni douteuse attendue : la page ne c
 Le script s'exécute en local ; il lit des noms de fichiers et des nombres, jamais le texte des
 documents. Ses sorties contiennent des noms de fichiers : ne pas les versionner.
 
+Doublons (EX-84) : un fichier identique à un autre du lot ne compte qu'une fois, dans le
+gabarit comme dans le recalibrage. Ils sont reconnus par le rapport du dossier `_OCR`
+(statut « doublon », ou même empreinte SHA-256) et, pour un journal antérieur à la détection
+des doublons, par des mesures identiques sur toutes leurs pages. Le fichier retenu est celui
+hors archive, puis le premier par chemin ; le jugement porté sur un doublon est reporté sur
+lui.
+
 Approximations (le journal ne garde pas tout) : la part de texte peu sûr d'Apple Vision n'est
 pas journalisée, seule la confiance moyenne est recalculée ; une page est supposée non blanche
 pour l'indicateur de densité.
@@ -37,7 +44,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from ocr_md import config, qualite  # noqa: E402
+from ocr_md import config, qualite, rapport  # noqa: E402
 
 NOM_JOURNAL = "ocr_journal.log"
 COLONNES_GABARIT = ("fichier", "page", "verdict")
@@ -120,6 +127,36 @@ def verdict(page: Page, p) -> tuple[str, str]:
     if v is not None and v.douteuse:
         motifs.append(qualite.MOTIF_IMAGE)
     return ("douteuse" if motifs else "bonne"), ("" if v is None else v.niveau)
+
+
+# ------------------------------------------------------------------------------ doublons
+def _ordre(fichier: str):
+    """Fichiers hors archive d'abord, puis par chemin : le même ordre que l'outil (EX-84)."""
+    return (".zip/" in fichier.casefold(), fichier.casefold())
+
+
+def doublons(dossier_ocr: pathlib.Path, pages: dict) -> dict[str, str]:
+    """Fichier écarté -> fichier retenu, pour les doublons du lot (EX-84)."""
+    lignes = rapport.lire(dossier_ocr)
+    ecartes = {rel: l.doublon_de for rel, l in lignes.items() if l.statut == rapport.STATUT_DOUBLON and l.doublon_de}
+    mesures: dict[str, list] = {}
+    for page in pages.values():
+        mesures.setdefault(page.fichier, []).append(page)
+    retenus: dict[tuple, str] = {}
+    for fichier in sorted(mesures, key=_ordre):
+        if fichier in ecartes:
+            continue
+        ligne = lignes.get(fichier)
+        if ligne is not None and ligne.sha256:
+            cle = ("sha256", ligne.sha256)
+        else:  # journal antérieur à la détection des doublons : mêmes mesures sur toutes les pages
+            cle = ("mesures", repr([(p.page, p.origine, p.indicateurs, p.confiance, p.image)
+                                    for p in sorted(mesures[fichier], key=lambda x: x.page)]))
+        if cle in retenus:
+            ecartes[fichier] = retenus[cle]
+        else:
+            retenus[cle] = fichier
+    return ecartes
 
 
 # ------------------------------------------------------------------------------ gabarit
@@ -297,7 +334,10 @@ def commande_gabarit(o) -> int:
     if not pages:
         print(f"aucune page évaluée dans le journal de {o.dossier_ocr}", file=sys.stderr)
         return 1
-    retenues = echantillon(pages, o.nombre)
+    ecartes = doublons(pathlib.Path(o.dossier_ocr), pages)
+    if ecartes:
+        print(f"{len(ecartes)} doublon(s) écarté(s) de l'échantillon")
+    retenues = echantillon({k: v for k, v in pages.items() if k[0] not in ecartes}, o.nombre)
     sortie = pathlib.Path(o.sortie)
     ecrire_gabarit(sortie, retenues)
     print(f"{len(retenues)} page(s) à juger dans {sortie} (verdict : correct, erreurs ponctuelles ou mauvais)")
@@ -308,11 +348,19 @@ def commande_calibrer(o) -> int:
     p = config.charger(o.config)
     pages = lire_journal(pathlib.Path(o.dossier_ocr))
     verites = lire_gabarit(pathlib.Path(o.gabarit))
-    jugees, absentes = [], []
-    for cle, v in sorted(verites.items()):
-        if cle not in pages:
+    ecartes = doublons(pathlib.Path(o.dossier_ocr), pages)
+    jugees, absentes, vues = [], [], set()
+    for cle, v in sorted(verites.items(), key=lambda x: (_ordre(x[0][0]), x[0][1])):
+        if cle not in pages and (ecartes.get(cle[0]), cle[1]) not in pages:
             absentes.append(cle)
             continue
+        if cle[0] in ecartes:  # EX-84 : jugement d'un doublon, reporté sur le fichier retenu
+            retenu = (ecartes[cle[0]], cle[1])
+            if retenu in vues or retenu in verites:
+                print(f"doublon de {retenu[0]}, compté une fois : {cle[0]} page {cle[1]}")
+                continue
+            cle = retenu if retenu in pages else cle
+        vues.add(cle)
         if v == "ponctuelles":
             if o.ponctuelles == "neutre":
                 continue

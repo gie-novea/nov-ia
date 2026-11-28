@@ -52,6 +52,8 @@ Une nouvelle version candidate (`v1.0.0-rc2`, version `1.0.0rc2`) suit les même
 
 **Version des règles et retraitement.** Chaque version de l'outil porte une version des règles (colonne `version_regles` du rapport, champ du front matter), incrémentée à chaque changement de verdict ou de format de sortie. Après une mise à jour qui la change, la relance d'un dossier déjà traité retraite tous ses fichiers, sans `--forcer` ; une mise à jour qui ne la change pas ne retraite rien. Les archives .zip inchangées (même taille, même date) sont ignorées en bloc à la relance, sans réextraction.
 
+**Doublons** (EX-84). Dans un même dossier `_OCR`, un fichier identique octet pour octet à un autre (empreinte SHA-256, colonne `sha256` du rapport) n'est converti qu'une fois. Le fichier retenu est le premier hors archive, dans l'ordre alphabétique des chemins, puis le premier des archives : quand `Candidatures.zip` reproduit le dossier `Candidatures`, ce sont les fichiers du dossier qui sont convertis. Les copies ont le statut `doublon`, la colonne `doublon_de` désigne le fichier retenu ; elles n'ont aucune sortie et figurent dans la rubrique « Doublons » de `_AVERTISSEMENTS.md`. Le passage de la version des règles 2 à 3 (détection des doublons) retraite un dossier déjà traité par la rc2 ; les sorties des fichiers devenus doublons sont supprimées.
+
 ## 5. Désinstallation
 
 `installation\desinstaller-windows.cmd` ou `installation/desinstaller-macos.command` : retrait des trois raccourcis, désinstallation de l'outil (`uv tool uninstall`), suppression du dossier temporaire ; suppression du fichier de configuration après confirmation ; désinstallation de `uv` et de ses Pythons proposée, jamais imposée (d'autres outils peuvent en dépendre). Les dossiers `_OCR` produits ne sont jamais touchés (EX-73).
@@ -168,6 +170,8 @@ uv run python tests/calibrage.py DOSSIER --moteur systeme
    ```
    Le script affiche, page par page, les mesures, le jugement, le verdict actuel et le verdict proposé, le nombre d'erreurs avant et après, et un extrait de fichier de configuration TOML à reporter dans `config.toml` (section 8). « Erreurs ponctuelles » ne compte pas par défaut (`--ponctuelles bonne` ou `--ponctuelles douteuse` pour lui donner un sens) ; une page « mauvais » jugée bonne coûte deux fois une fausse alerte (`--poids-oubli`).
 
+Les doublons ne comptent qu'une fois, dans le gabarit comme dans le calcul : ils sont reconnus par le rapport et, pour un journal antérieur à leur détection, par des mesures identiques sur toutes leurs pages ; le jugement porté sur une copie est reporté sur le fichier retenu.
+
 Le journal et le gabarit rempli contiennent des noms de fichiers réels : ils restent sur le poste, hors du dépôt. Le journal ne garde pas la part de texte peu sûr d'Apple Vision : le recalibrage de la confiance s'appuie sur la seule confiance moyenne.
 
 ## 10. Diagnostic
@@ -203,6 +207,7 @@ Chaque message du rapport, de la fenêtre de fin ou de la ligne de commande, ave
 - « archive chiffrée par mot de passe : l'extraire avec son mot de passe, puis traiter le dossier extrait ». Cause : archive .zip dont tous les fichiers sont chiffrés. Remède : celui du message.
 - « fichier chiffré par mot de passe dans l'archive : l'extraire avec son mot de passe, puis le traiter ». Cause : un fichier chiffré dans une archive par ailleurs lisible. Remède : celui du message.
 - « archive .zip endommagée ». Cause : archive tronquée, corrompue, ou qui annonce des tailles fausses (garde-fou contre les archives piégées). Remède : demander une nouvelle copie.
+- « contenu identique à CHEMIN : non retraité ». Cause : le fichier est, octet pour octet, une copie d'un autre fichier du lot (statut `doublon`, EX-84), par exemple dans une archive .zip qui reproduit un dossier. Remède : aucun ; exploiter les sorties du fichier désigné.
 - « archive trop volumineuse une fois décompressée (… Mo, maximum … Mo) : l'extraire, puis traiter le dossier extrait ». Cause : contenu au-delà de `archive_taille_max_mo`. Remède : celui du message, ou relever le paramètre (section 8).
 - « archive contenue dans une archive elle-même contenue dans une archive : l'extraire, puis traiter le dossier extrait ». Cause : troisième niveau d'archive (un seul niveau d'imbrication est extrait). Remède : celui du message.
 - « archive compressée par une méthode non prise en charge : l'extraire, puis traiter le dossier extrait ». Cause : méthode de compression que Python ne lit pas (Deflate64, par exemple). Remède : celui du message.

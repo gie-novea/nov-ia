@@ -24,7 +24,8 @@ TAILLE_MAX_JOURNAL = 5 * 1024 * 1024
 
 COLONNES = ("chemin_relatif", "type", "pages", "statut", "pages_ocr", "pages_douteuses", "motif_douteux",
             "qualite_image", "pages_texte_simple", "revisions_commentaires", "origine_texte", "sorties", "action",
-            "duree_s", "date_traitement", "message", "version_outil", "version_regles")
+            "duree_s", "date_traitement", "message", "version_outil", "version_regles", "doublon_de", "sha256")
+STATUT_DOUBLON = "doublon"  # EX-84 : contenu identique à un fichier déjà retenu dans le lot
 
 
 @dataclasses.dataclass
@@ -47,6 +48,8 @@ class LigneRapport:
     message: str = ""
     version_outil: str = __version__
     version_regles: str = str(VERSION_REGLES)  # vide pour une ligne d'un rapport antérieur à la colonne
+    doublon_de: str = ""  # statut « doublon » : chemin relatif du fichier conservé (EX-84)
+    sha256: str = ""  # empreinte de la source lue, vide si elle n'a pas été lue (EX-84)
 
     def vers_csv(self) -> list[str]:
         return [
@@ -56,6 +59,7 @@ class LigneRapport:
             self.revisions_commentaires, self.origine_texte, " | ".join(self.sorties), self.action,
             "" if self.duree_s is None else f"{self.duree_s:.1f}".replace(".", ","),
             self.date_traitement, " ".join(self.message.split()), self.version_outil, self.version_regles,
+            self.doublon_de, self.sha256,
         ]
 
     @classmethod
@@ -75,7 +79,8 @@ class LigneRapport:
             sorties=tuple(s for s in valeurs["sorties"].split(" | ") if s), action=valeurs["action"],
             duree_s=float(valeurs["duree_s"].replace(",", ".")) if valeurs["duree_s"] else None,
             date_traitement=valeurs["date_traitement"], message=valeurs["message"],
-            version_outil=valeurs["version_outil"], version_regles=valeurs["version_regles"])
+            version_outil=valeurs["version_outil"], version_regles=valeurs["version_regles"],
+            doublon_de=valeurs["doublon_de"], sha256=valeurs["sha256"])
 
 
 def chemin_rapport(dossier_ocr: pathlib.Path) -> pathlib.Path:
@@ -118,15 +123,16 @@ def bilan(lignes) -> dict[str, int]:
     fichiers du lancement (EX-16). Les fichiers signalés et en erreur sont comptés d'après le
     statut de leur ligne, y compris pour les fichiers ignorés car à jour, dont la ligne garde
     le statut du traitement précédent (recette du 27/11/2026) : une relance ne fait pas
-    disparaître un fichier douteux du bilan."""
+    disparaître un fichier douteux du bilan. Les doublons (EX-84) sont comptés à part."""
     lignes = list(lignes)
     traitees = [l for l in lignes if l.action == "traite"]
     comptees = [l for l in lignes if l.action in ("traite", "ignore_a_jour")]
     return {
-        "traites": sum(1 for l in traitees if l.statut not in ("erreur", "non_pris_en_charge")),
+        "traites": sum(1 for l in traitees if l.statut not in ("erreur", "non_pris_en_charge", STATUT_DOUBLON)),
         "signales": sum(1 for l in comptees if l.statut in ("douteux", "non_pris_en_charge")
                         or (l.statut == "natif" and not l.sorties and l.message)),
         "erreurs": sum(1 for l in comptees if l.statut == "erreur"),
+        "doublons": sum(1 for l in comptees if l.statut == STATUT_DOUBLON),
         "ignores_a_jour": sum(1 for l in lignes if l.action == "ignore_a_jour"),
         "annules": sum(1 for l in lignes if l.action == "annule"),
     }
@@ -163,5 +169,6 @@ class Journal:
         self._gestionnaire.close()
 
 
-__all__ = ["COLONNES", "Journal", "LigneRapport", "NOM_DOSSIER_OCR", "NOM_JOURNAL", "NOM_RAPPORT", "bilan",
+__all__ = ["COLONNES", "Journal", "LigneRapport", "NOM_DOSSIER_OCR", "NOM_JOURNAL", "NOM_RAPPORT", "STATUT_DOUBLON",
+           "bilan",
            "chemin_rapport", "ecrire", "lire"]

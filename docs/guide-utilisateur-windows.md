@@ -24,7 +24,8 @@ Une fenêtre montre le fichier et la page en cours ; « Annuler » arrête propr
 
 - les **pièces douteuses** : le texte de certaines pages peut être faux (scan de mauvaise qualité, tampon, photocopie). Ne citer aucun montant, aucune date ni aucun nom de ces pages sans le vérifier sur l'original ;
 - les **pièces non converties** (ancien format Word ou Excel, courriel…) : les ouvrir et les enregistrer en .docx, .xlsx ou PDF, puis relancer ;
-- les **pièces en erreur** (PDF protégé par mot de passe, fichier endommagé, fichier kDrive non synchronisé…) : suivre la consigne indiquée, puis relancer.
+- les **pièces en erreur** (PDF protégé par mot de passe, fichier endommagé, fichier kDrive non synchronisé…) : suivre la consigne indiquée, puis relancer ;
+- les **doublons** : fichiers identiques à une autre pièce du lot (par exemple un .zip qui reproduit un dossier), convertis une seule fois ; le résultat est celui de la pièce indiquée en regard.
 
 [CAPTURE : fichier `_AVERTISSEMENTS.md` ouvert, rubrique « Pièces dont le texte est douteux »]
 

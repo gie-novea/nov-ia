@@ -75,6 +75,7 @@ class Generateur:
         self.ocr_factice = {}
         self.exclus = []
         self.archives = {}
+        self.doublons = {}
         self._prochain_id = 1
 
     # -------------------------------------------------------------- outils internes
@@ -745,6 +746,36 @@ class Generateur:
             "archives/22_faux.zip": "erreur",
         }
 
+    def f23_doublons(self):
+        """Fichier 23 (recette du 28/11/2026) : doublons d'un lot (EX-84). Un dossier
+        « Candidatures » et une archive « Candidatures.zip » qui le reproduit en partie, plus
+        une copie dans le dossier. Attendu au manifeste sous « doublons » : statut et fichier
+        conservé de chaque fichier, les membres de l'archive n'existant pas sur le disque."""
+        def pdf_natif(prefixe):
+            doc, _ = self.document_natif(1, prefixe)
+            return doc.tobytes(garbage=4, deflate=True, no_new_id=True)
+
+        a, b, nouveau = pdf_natif("MOTDOUBLEA"), pdf_natif("MOTDOUBLEB"), pdf_natif("MOTDOUBLENOUVEAU")
+        dossier = "doublons/Candidatures"
+        for rel, octets in ((f"{dossier}/Candidat A/DC1.pdf", a), (f"{dossier}/Candidat B/Offre.pdf", b),
+                            (f"{dossier}/Candidat C/DC1 recopié.pdf", a)):
+            self.chemin(rel).write_bytes(octets)
+        tampon = io.BytesIO()
+        with zipfile.ZipFile(tampon, "w", zipfile.ZIP_DEFLATED) as z:
+            for nom, octets in (("Candidatures/Candidat A/DC1.pdf", a), ("Candidatures/Candidat B/Offre.pdf", b),
+                                ("Candidatures/Candidat B/Nouveau.pdf", nouveau)):
+                z.writestr(zipfile.ZipInfo(nom, date_time=(2026, 11, 28, 9, 0, 0)), octets, zipfile.ZIP_DEFLATED)
+        self.chemin("doublons/Candidatures.zip").write_bytes(tampon.getvalue())
+        archive = "doublons/Candidatures.zip/Candidatures"
+        self.doublons = {
+            f"{dossier}/Candidat A/DC1.pdf": {"statut": "natif", "doublon_de": ""},
+            f"{dossier}/Candidat B/Offre.pdf": {"statut": "natif", "doublon_de": ""},
+            f"{dossier}/Candidat C/DC1 recopié.pdf": {"statut": "doublon", "doublon_de": f"{dossier}/Candidat A/DC1.pdf"},
+            f"{archive}/Candidat A/DC1.pdf": {"statut": "doublon", "doublon_de": f"{dossier}/Candidat A/DC1.pdf"},
+            f"{archive}/Candidat B/Offre.pdf": {"statut": "doublon", "doublon_de": f"{dossier}/Candidat B/Offre.pdf"},
+            f"{archive}/Candidat B/Nouveau.pdf": {"statut": "natif", "doublon_de": ""},
+        }
+
     def f12_chemins_accentues(self):
         nom_dossier, nom_fichier = "Candidat Été & Fils (n° 2)", "Mémoire d'été.pdf"
         for forme in ("NFC", "NFD"):
@@ -869,14 +900,14 @@ class Generateur:
                   self.f06_tableaux, self.f07_docx, self.f08_xlsx, self.f09_pptx, self.f10_images,
                   self.f11_non_pris_en_charge, self.f12_chemins_accentues, self.f13_f14_erreurs, self.f15_lot,
                   self.f18_ligatures, self.f19_mention_plateforme, self.f20_couche_saine,
-                  self.f21_moyennement_degrade, self.f22_archives):
+                  self.f21_moyennement_degrade, self.f22_archives, self.f23_doublons):
             f()
         if chemin_long:
             self.f16_chemin_long()
         if volumineux:
             self.f17_volumineux()
         manifeste = {"version": VERSION_MANIFESTE, "graine": self.graine, "dpi_scans": DPI,
-                     "fichiers": self.fichiers, "exclus": self.exclus, "archives": self.archives,
+                     "fichiers": self.fichiers, "exclus": self.exclus, "archives": self.archives, "doublons": self.doublons,
                      "ocr_factice": self.ocr_factice}
         (self.racine / "manifeste.json").write_text(json.dumps(manifeste, ensure_ascii=False, indent=1), encoding="utf-8")
         return manifeste

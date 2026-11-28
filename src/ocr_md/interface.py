@@ -37,6 +37,8 @@ def texte_bilan(bilan: traitement.BilanLot) -> list[str]:
               f"Fichiers signalés (texte douteux ou format non pris en charge) : {b['signales']}",
               f"Fichiers en erreur : {b['erreurs']}",
               f"Fichiers ignorés car déjà à jour : {b['ignores_a_jour']}"]
+    if b["doublons"]:
+        lignes.append(f"Fichiers en double dans le lot, non retraités : {b['doublons']}")
     if b["annules"]:
         lignes.append(f"Fichiers non traités (annulation) : {b['annules']}")
     return lignes

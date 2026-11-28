@@ -10,6 +10,7 @@ import pathlib
 import textwrap
 
 from . import VERSION_REGLES, __version__
+from .rapport import STATUT_DOUBLON
 
 MARQUE = "ocr-md"
 NOM_AVERTISSEMENTS = "_AVERTISSEMENTS.md"
@@ -199,6 +200,9 @@ ENCADRE = """> **À L'ATTENTION DE TOUT LECTEUR, HUMAIN OU IA**
 >    dans un pli sans consulter ces listes.
 > 3. Toute page obtenue par reconnaissance de caractères, même non signalée, peut
 >    comporter des erreurs ponctuelles : en cas d'enjeu, vérifier sur l'original.
+> 4. Les pièces listées comme doublons ont un contenu identique, octet pour octet,
+>    à la pièce indiquée en regard : leur texte est celui de cette pièce, convertie
+>    une seule fois.
 """
 
 
@@ -224,12 +228,14 @@ def contenu_avertissements(lignes, parent: pathlib.Path) -> str:
     douteuses = [l for l in lignes if l.statut == "douteux"]
     non_converties = [l for l in lignes if l.statut == "non_pris_en_charge"]
     erreurs = [l for l in lignes if l.statut == "erreur"]
+    doublons = [l for l in lignes if l.statut == STATUT_DOUBLON]
     sortie = ["---", "version_schema: 1", "type: avertissements", 'dossier: "_OCR"',
               f"date_mise_a_jour: {_chaine(date_iso())}", f"outil: {_chaine('ocr-md ' + __version__)}",
               f"pieces_total: {len(lignes)}", f"pieces_douteuses: {len(douteuses)}",
-              f"pieces_non_converties: {len(non_converties)}", f"pieces_en_erreur: {len(erreurs)}", "---", "",
+              f"pieces_non_converties: {len(non_converties)}", f"pieces_en_erreur: {len(erreurs)}",
+              f"pieces_doublons: {len(doublons)}", "---", "",
               "# Avertissements sur les pièces de ce dossier", "", ENCADRE]
-    if not (douteuses or non_converties or erreurs):
+    if not (douteuses or non_converties or erreurs or doublons):
         sortie.append("Aucune pièce de ce dossier n'est signalée.")
         return "\n".join(sortie) + "\n"
     sortie += ["## Pièces dont le texte est douteux", ""]
@@ -254,6 +260,12 @@ def contenu_avertissements(lignes, parent: pathlib.Path) -> str:
     if erreurs:
         sortie += ["| Pièce | Erreur |", "|---|---|"]
         sortie += [f"| {_cellule(l.chemin_relatif)} | {_cellule(l.message)} |" for l in erreurs]
+    else:
+        sortie.append("Aucune.")
+    sortie += ["", "## Doublons", ""]
+    if doublons:
+        sortie += ["| Pièce | Identique à |", "|---|---|"]
+        sortie += [f"| {_cellule(l.chemin_relatif)} | {_cellule(l.doublon_de)} |" for l in doublons]
     else:
         sortie.append("Aucune.")
     return "\n".join(sortie) + "\n"
