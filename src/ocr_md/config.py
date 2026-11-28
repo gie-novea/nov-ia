@@ -43,6 +43,9 @@ DEFINITIONS: tuple[Definition, ...] = (
     Definition("orientation_encre_min", 0.02, "Part de pixels sombres de l'image au-delà de laquelle une page est dense, pour l'essai des rotations (proposition, recette du 28/11/2026)", 0, 1),
     Definition("recouvrement_natif_min", 0.5, "Part de la boîte d'un mot reconnu couverte par le texte natif de la page au-delà de laquelle le mot est écarté du calque (doublon du texte natif ; proposition, recette du 28/11/2026)", 0, 1),
     Definition("seconde_passe_dpi_max", 0, "Résolution maximale d'une seconde passe d'OCR sur les pages douteuses, à 400 puis 600 dpi (0 : désactivée ; sans gain net à l'essai PV-16, recette du 28/11/2026)", 0, 1200),
+    # Texte partiel (EX-35, vérité terrain n° 2 du 28/11/2026)
+    Definition("texte_partiel_rendement_max", 15.0, "Caractères reconnus par cm² d'encre au-dessous desquels une page reconnue dense est douteuse, son texte n'étant lu qu'en partie (motif texte_partiel ; 0 : jamais ; calibré sur la vérité terrain n° 2 : pages mauvaises de 6,4 à 11,7, pages correctes de 27,9 à 33,3)", 0, 10000),
+    Definition("texte_partiel_encre_min", 0.02, "Part de pixels sombres de l'image au-delà de laquelle une page reconnue est assez dense pour l'indicateur texte_partiel", 0, 1),
     # Confiance Apple Vision (EX-35)
     Definition("confiance_moyenne_min", 0.70, "Confiance moyenne pondérée au-dessous de laquelle une page est douteuse", 0, 1),
     Definition("confiance_basse", 0.50, "Confiance au-dessous de laquelle un texte est jugé peu sûr", 0, 1),

@@ -108,9 +108,9 @@ def test_doublons_des_fichiers_en_erreur(jeu_de_test, tmp_path, parametres):
 
 # ------------------------------------------------------------------------------ texte partiel
 @pytest.mark.exigence("EX-35")
-def test_mesure_texte_partiel_journalisee_sans_effet(jeu_de_test, tmp_path):
+def test_mesure_texte_partiel_journalisee(jeu_de_test, tmp_path):
     f, source, ocr, corps, journal, _ = traiter(jeu_de_test, tmp_path, "2")
-    assert journal.count("texte partiel (mesure non appliquée)") == f["pages"]
+    assert journal.count(" : texte partiel : ") == f["pages"]
     assert rapport.lire(ocr)[source.name].statut == f["statut"]
     pages = recalibrage.lire_journal(ocr)
     mesures = [pages[(source.name, n)].rendement_encre for n in range(1, f["pages"] + 1)]

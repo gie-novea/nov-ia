@@ -412,6 +412,65 @@ class Generateur:
                          id_images=[ident], mention_native=mention, titre_natif=titre,
                          mots_natifs=["MOTTITRENATIF", "MOTMENTIONNATIVE"])
 
+    # Numéros fictifs de forme valide (clés calculées) pour le fichier 27.
+    SIREN_VALIDE = "732829320"
+    SIRET_VALIDE = "73282932000074"
+    IBAN_VALIDE = "FR76 3000 6000 0112 3456 7890 189"
+    TVA_VALIDE = "FR44732829320"
+
+    def f27_identifiants(self):
+        """Fichier 27 (vérité terrain n° 2 du 28/11/2026) : page 1, identifiants valides
+        (SIREN, SIRET, IBAN, TVA, montant) ; page 2, mêmes identifiants à clé fausse ; page 3,
+        lettre O à la place d'un zéro dans un SIRET et dans un montant. Le moteur factice rend
+        le texte tel qu'écrit : les pages 2 et 3 simulent une lecture fautive."""
+        pages = [
+            [f"SIREN : 732 829 320 ; SIRET : 732 829 320 00074", f"IBAN : {self.IBAN_VALIDE}",
+             f"TVA intracommunautaire : {self.TVA_VALIDE}", "Capital social : 10 000,00 €"],
+            ["SIREN : 732 829 321 ; SIRET : 732 829 320 00075", "IBAN : FR76 3000 6000 0112 3456 7890 180",
+             "TVA intracommunautaire : FR45732829320", "Capital social : 10 000,00 €"],
+            ["SIREN : 732 829 320 ; SIRET : 732 829 32O 00074", f"IBAN : {self.IBAN_VALIDE}",
+             f"TVA intracommunautaire : {self.TVA_VALIDE}", "Capital social : 10 OOO,00 €"],
+        ]
+        src = pymupdf.open()
+        mots = []
+        for i, lignes in enumerate(pages, 1):
+            mot = f"MOTIDENT{i:02d}"
+            mots.append(mot)
+            fab.page_native(src, fab.LIGNES_REFERENCE + lignes + fab.LIGNES_COURANTES, mot_unique=mot)
+        doc = pymupdf.open()
+        ids = [self.page_scannee(doc, p)[0] for p in src]
+        rel = "pdf/27_identifiants.pdf"
+        self.enregistrer_pdf(doc, self.chemin(rel))
+        self.enregistrer(numero="27", chemin=rel, type="pdf", pages=3, statut="douteux", origine=ORIGINE["ocr"],
+                         categories=["image"] * 3, texte_reference=[fab.texte_page(p) for p in src],
+                         mots_uniques=mots, id_images=ids, pages_douteuses=[2, 3], motifs=["identifiant_invalide"],
+                         anomalies_attendues={"2": [["SIREN", "clé de contrôle"], ["SIRET", "clé de contrôle"],
+                                                    ["IBAN", "clé de contrôle"], ["TVA", "clé de contrôle"]],
+                                              "3": [["SIRET", "lettre O, I ou l au lieu d'un chiffre"],
+                                                    ["montant", "lettre O, I ou l au lieu d'un chiffre"]]})
+
+    def f28_texte_partiel(self):
+        """Fichier 28 (vérité terrain n° 2 du 28/11/2026) : formulaire rempli à la main. Les
+        intitulés imprimés (une quarantaine de mots) sont lus ; l'écriture manuscrite, simulée
+        par des tracés épais qui couvrent la page, ne l'est pas : peu de caractères reconnus au
+        regard de l'encre (indicateur texte_partiel)."""
+        src = pymupdf.open()
+        lignes = ["Rapport de visite : examen visuel des locaux", "Numéro de dossier :", "Bâtiment :",
+                  "Niveau :", "Locaux visités :", "Nature des travaux :", "Observations du contrôleur :",
+                  "Date de la visite et signature du contrôleur technique"]
+        page = fab.page_native(src, lignes, mot_unique="MOTPARTIEL01")
+        rng = __import__("random").Random(self.graine)
+        for _ in range(260):  # écriture simulée : tracés épais au hasard dans la page
+            x, y = rng.uniform(80, 520), rng.uniform(110, 780)
+            page.draw_line((x, y), (x + rng.uniform(-60, 60), y + rng.uniform(-8, 8)), width=rng.uniform(1.5, 3.0))
+        doc = pymupdf.open()
+        ids = [self.page_scannee(doc, page)[0]]
+        rel = "pdf/28_texte_partiel.pdf"
+        self.enregistrer_pdf(doc, self.chemin(rel))
+        self.enregistrer(numero="28", chemin=rel, type="pdf", pages=1, statut="douteux", origine=ORIGINE["ocr"],
+                         categories=["image"], texte_reference=[fab.texte_page(page)], mots_uniques=["MOTPARTIEL01"],
+                         id_images=ids, pages_douteuses=[1], motifs=["texte_partiel"])
+
     def f26_formulaire_sans_nom(self):
         """Fichier 26 (recette rc2 du 28/11/2026) : formulaire natif. Page 1 à l'italienne par
         rotation (/Rotate 90, texte droit à l'affichage) portant un champ de saisie AcroForm
@@ -1006,7 +1065,7 @@ class Generateur:
                   self.f11_non_pris_en_charge, self.f12_chemins_accentues, self.f13_f14_erreurs, self.f15_lot,
                   self.f18_ligatures, self.f19_mention_plateforme, self.f20_couche_saine,
                   self.f21_moyennement_degrade, self.f22_archives, self.f23_doublons, self.f24_page_tournee,
-                  self.f25_page_mixte, self.f26_formulaire_sans_nom):
+                  self.f25_page_mixte, self.f26_formulaire_sans_nom, self.f27_identifiants, self.f28_texte_partiel):
             f()
         if chemin_long:
             self.f16_chemin_long()

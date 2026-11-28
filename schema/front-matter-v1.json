@@ -32,7 +32,7 @@
     "motifs_douteux": {"type": "array", "minItems": 1, "items": {"enum": [
       "taux_mots_inconnus", "taux_caracteres_aberrants", "taux_mots_fragmentes",
       "taux_melange_chiffres_lettres", "densite_anormale", "confiance_ocr_faible", "aucun_texte_reconnu",
-      "image_faible_qualite", "pdf_repare"
+      "image_faible_qualite", "pdf_repare", "texte_partiel", "identifiant_invalide"
     ]}},
     "pages_recuperees": {"type": "integer", "minimum": 1},
     "pages_totales": {"type": "integer", "minimum": 1},

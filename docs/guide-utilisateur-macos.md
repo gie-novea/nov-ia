@@ -28,6 +28,8 @@ Au premier traitement d'un dossier, macOS peut demander l'autorisation d'y accé
 
 [CAPTURE : fichier `_AVERTISSEMENTS.md` ouvert dans Aperçu ou TextEdit, rubrique « Pièces dont le texte est douteux »]
 
+**Limites à connaître.** Un chiffre recouvert par un tampon, une signature ou un cachet est souvent perdu ou faux, même sur une page non signalée ; l'écriture manuscrite n'est pas transcrite. Dans le Markdown, la mention `identifiant invalide` suit un SIRET, un IBAN, un numéro de TVA ou un montant mal lu : le vérifier sur l'original.
+
 **Que donner à Claude.** Le Markdown (ou, à défaut, le PDF consultable) de chaque pièce utile, et **toujours** `_AVERTISSEMENTS.md` : il dit à Claude quelles pages vérifier.
 
 > **Refaire l'OCR des pages douteuses** (facultatif, si une pièce importante est signalée). Dans le Terminal, taper `ocr-md --refaire-ocr ` (avec l'espace final), glisser la pièce d'origine dans la fenêtre, puis appuyer sur Entrée.

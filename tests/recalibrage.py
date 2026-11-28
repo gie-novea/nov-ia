@@ -45,10 +45,11 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
 from ocr_md import config, qualite, rapport  # noqa: E402
+from ocr_md.traiteurs import pdf  # noqa: E402
 
 NOM_JOURNAL = "ocr_journal.log"
 COLONNES_GABARIT = ("fichier", "page", "verdict")
-VERDICTS = {"correct": "bonne", "mauvais": "douteuse", "erreurs ponctuelles": "ponctuelles"}
+VERDICTS = {"correct": "bonne", "mauvais": "douteuse", "erreurs ponctuelles": "ponctuelles", "erreurs": "ponctuelles"}
 
 _PREFIXE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [A-Z]+ (?P<message>.*)$")
 _MOTEUR = re.compile(r"^(?P<rel>.+) : OCR par (?P<description>.+?), langue ")
@@ -60,9 +61,15 @@ _TEXTE = re.compile(r"^(?P<rel>.+) : page (?P<page>\d+) : mots (?P<mots>\d+), é
                     r"(?:, confiance (?P<confiance>[\d.]+))? : (?P<verdict>bonne|douteuse)")
 
 
-_PARTIEL = re.compile(r"^(?P<rel>.+) : page (?P<page>\d+) : texte partiel \(mesure non appliquée\) : encre "
+# Mesure du texte partiel ; « (mesure non appliquée) » : journal des règles 5.
+_PARTIEL = re.compile(r"^(?P<rel>.+) : page (?P<page>\d+) : texte partiel (?:\(mesure non appliquée\) )?: encre "
                       r"(?P<encre>[\d.]+), caractères (?P<caracteres>\d+), caractères par cm² d'encre "
-                      r"(?P<rendement>\S+)$")
+                      r"(?P<rendement>\S+)")
+_INVALIDES = re.compile(r"^(?P<rel>.+) : page (?P<page>\d+) : identifiants invalides : ")
+# Part d'encre d'une page dont l'orientation a été essayée : pour un journal antérieur à la
+# mesure du texte partiel (règles 4), le rendement s'en déduit (densité divisée par l'encre).
+_ORIENTATION = re.compile(r"^(?P<rel>.+) : page (?P<page>\d+) : peu de mots connus sur une page dense "
+                          r"\(encre (?P<encre>[\d.]+)\)")
 
 
 def _nombre(texte: str):
@@ -78,7 +85,9 @@ class Page:
     confiance: float | None
     image: qualite.QualiteImage | None
     verdict_journal: str
-    rendement_encre: float | None = None  # caractères reconnus par cm² d'encre (texte_partiel, à calibrer)
+    rendement_encre: float | None = None  # caractères reconnus par cm² d'encre (texte_partiel)
+    encre: float | None = None            # part des pixels sombres de l'image reconnue
+    identifiant_invalide: bool = False    # identifiant ou montant invalide (texte non journalisé)
 
 
 def nom_moteur(description: str) -> str:
@@ -99,6 +108,10 @@ def lire_journal(dossier_ocr: pathlib.Path) -> dict[tuple[str, int], Page]:
     """Mesures de chaque page évaluée ; pour une page traitée plusieurs fois, la dernière."""
     moteurs: dict[str, str] = {}
     images: dict[tuple[str, int], qualite.QualiteImage] = {}
+    encres: dict[tuple[str, int], float] = {}
+    # mesures journalisées avant la ligne du verdict de la page (règles 6), en attente
+    partiels: dict[tuple[str, int], tuple[float | None, float]] = {}
+    invalides: set[tuple[str, int]] = set()
     pages: dict[tuple[str, int], Page] = {}
     for chemin in journaux(dossier_ocr):
         for ligne in chemin.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -122,8 +135,25 @@ def lire_journal(dossier_ocr: pathlib.Path) -> dict[tuple[str, int], Page]:
                     taux_melange_chiffres_lettres=float(m["melanges"]), densite=float(m["densite"]))
                 origine = moteurs.get(cle[0], "factice") if image is not None else qualite.ORIGINE_COUCHE
                 pages[cle] = Page(cle[0], cle[1], origine, ind, _nombre(m["confiance"] or ""), image, m["verdict"])
-            elif (m := _PARTIEL.match(message)) and (m["rel"], int(m["page"])) in pages:
-                pages[(m["rel"], int(m["page"]))].rendement_encre = _nombre(m["rendement"])
+                if cle in partiels:
+                    pages[cle].rendement_encre, pages[cle].encre = partiels.pop(cle)
+                pages[cle].identifiant_invalide = cle in invalides
+                invalides.discard(cle)
+            elif (m := _PARTIEL.match(message)):
+                cle = (m["rel"], int(m["page"]))
+                mesure = (_nombre(m["rendement"]), float(m["encre"]))
+                if "(mesure non appliquée)" in message and cle in pages:  # règles 5 : après le verdict
+                    pages[cle].rendement_encre, pages[cle].encre = mesure
+                else:
+                    partiels[cle] = mesure
+            elif (m := _INVALIDES.match(message)):
+                invalides.add((m["rel"], int(m["page"])))
+            elif (m := _ORIENTATION.match(message)):
+                encres[(m["rel"], int(m["page"]))] = float(m["encre"])
+    for cle, encre in encres.items():
+        page = pages.get(cle)
+        if page is not None and page.encre is None and encre and page.indicateurs.densite is not None:
+            page.encre, page.rendement_encre = encre, page.indicateurs.densite / encre
     return pages
 
 
@@ -134,6 +164,10 @@ def verdict(page: Page, p) -> tuple[str, str]:
     v = qualite.verdict_image(page.image, page.indicateurs, p, page.origine)
     if v is not None and v.douteuse:
         motifs.append(qualite.MOTIF_IMAGE)
+    if page.encre is not None and page.indicateurs.mots and pdf.texte_partiel(page.rendement_encre, page.encre, p):
+        motifs.append(pdf.MOTIF_TEXTE_PARTIEL)
+    if page.identifiant_invalide:  # indépendant des seuils
+        motifs.append("identifiant_invalide")
     return ("douteuse" if motifs else "bonne"), ("" if v is None else v.niveau)
 
 
@@ -249,6 +283,7 @@ PARAMETRES = {
     "mots_inconnus_max_vision": _inconnus(("apple-vision",)),
     "mots_inconnus_max_couche_existante": _inconnus((qualite.ORIGINE_COUCHE,)),
     "confiance_moyenne_min": lambda page: page.confiance,
+    "texte_partiel_rendement_max": lambda page: page.rendement_encre,
 }
 
 
@@ -409,15 +444,14 @@ def commande_calibrer(o) -> int:
 
 
 def afficher_rendement(jugees) -> None:
-    """Répartition du rendement de l'encre selon le jugement, pour fixer le seuil de
-    l'indicateur texte_partiel (non appliqué par l'outil tant qu'il n'est pas calibré)."""
+    """Répartition du rendement de l'encre selon le jugement (indicateur texte_partiel)."""
     par_jugement: dict[str, list[float]] = {}
     for page, attendu in jugees:
         if page.rendement_encre is not None:
             par_jugement.setdefault(attendu, []).append(page.rendement_encre)
     if not par_jugement:
         return
-    print("\nTexte partiel, caractères reconnus par cm² d'encre (mesure non appliquée) :")
+    print("\nTexte partiel, caractères reconnus par cm² d'encre :")
     for attendu, valeurs in sorted(par_jugement.items()):
         valeurs.sort()
         print(f"- {attendu} : {len(valeurs)} page(s), min {valeurs[0]:.2f}, médiane "

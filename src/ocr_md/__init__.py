@@ -19,8 +19,11 @@ __version__ = "1.0.0rc2"
 #       recouvrant le texte natif écartés, confusions de chiffres, repère des pages OCR ;
 #   5 : rc2 après le retraitement du 28/11/2026 : champs de formulaire sans nom, page native
 #       couchée reprise en texte simple, arbre des pages reconstruit, doublons des fichiers en
-#       erreur (empreinte au rapport).
-VERSION_REGLES = 5
+#       erreur (empreinte au rapport) ;
+#   6 : rc3 après la vérité terrain n° 2 du 28/11/2026 : contrôle des identifiants et des
+#       montants (motif identifiant_invalide, repère dans le Markdown), indicateur texte_partiel,
+#       repli en texte simple d'un Markdown qui répète ou colle des mots absents du calque.
+VERSION_REGLES = 6
 
 LICENCE = "GNU AGPL-3.0"
 # Adresse du code source correspondant à la version installée (EX-78) : dépôt public, dont

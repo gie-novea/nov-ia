@@ -11,6 +11,7 @@
   repère « tableau reconnu par OCR » avant chaque tableau.
 """
 
+import collections
 import contextlib
 import html
 import io
@@ -18,7 +19,7 @@ import re
 
 import pymupdf
 
-from . import correctifs
+from . import correctifs, identifiants
 from .calque import AdaptateurOcr
 
 REPERE_TABLEAU_OCR = ("<!-- tableau reconnu par OCR : correspondance lignes/colonnes non garantie, "
@@ -154,6 +155,45 @@ def _to_markdown(chemin_pdf: str, pages: list[int], adaptateur, **options) -> li
     return [m["text"] for m in morceaux]
 
 
+def _jetons(texte: str) -> list[str]:
+    """Mots d'un texte, hors balisage, en minuscules, ponctuation de bord retirée."""
+    texte = re.sub(r"<!--.*?-->", " ", texte, flags=re.S)
+    texte = re.sub(r"<[^>]+>", " ", texte)
+    texte = re.sub(r"[|*#`_]+", " ", texte)
+    return [t for t in (m.strip(".,;:!?()«»\"'[]").lower() for m in texte.split()) if t and re.search(r"\w", t)]
+
+
+def _decouper(jeton: str, vocabulaire, parties: int = 4) -> list[str] | None:
+    """Jeton découpé en mots du vocabulaire (au plus `parties`), ou None."""
+    if jeton in vocabulaire:
+        return [jeton]
+    if parties == 1:
+        return None
+    for i in range(len(jeton) - 1, 0, -1):
+        if jeton[:i] in vocabulaire:
+            reste = _decouper(jeton[i:], vocabulaire, parties - 1)
+            if reste:
+                return [jeton[:i]] + reste
+    return None
+
+
+def anomalies_markdown(markdown: str, calque: str) -> tuple[dict[str, int], list[str]]:
+    """Mots que le Markdown d'une page reconnue répète plus souvent que le calque, et mots
+    collés (plusieurs mots du calque réunis : « prénomsprénoms », « siègedu ») ; vérité
+    terrain n° 2 du 28/11/2026. Le calque est la référence : un mot collé par le moteur
+    lui-même s'y trouve tel quel et n'est pas compté."""
+    reference = collections.Counter(_jetons(calque))
+    colles, mots = [], []
+    for jeton in _jetons(markdown):
+        parties = _decouper(jeton, reference)
+        if parties and len(parties) > 1:
+            colles.append(jeton)
+        mots += parties or [jeton]
+    compte = collections.Counter(mots)
+    repetes = {m: n - reference[m] for m, n in compte.items() if reference[m] and n > reference[m]}
+    return repetes, colles
+
+
 def _mots(texte: str) -> set[str]:
     texte = re.sub(r"<[^>]+>", " ", texte)
     texte = re.sub(r"[|*#`_]+", " ", texte)
@@ -226,10 +266,15 @@ def convertir(chemin_pdf: str, *, tableaux: str = "auto", pages_ocr=(), pages_do
             if numero in pages_ocr:
                 # Repli si la bibliothèque perd du texte du calque, ou si elle en fabrique des
                 # fragments (cellules fusionnées d'un tableau OCR coupées : « 40 0 » | « 00 »).
-                calque_mots, md_mots = _mots(doc[index].get_text()), _mots(texte)
+                calque = doc[index].get_text()
+                calque_mots, md_mots = _mots(calque), _mots(texte)
                 communs = len(md_mots & calque_mots)
+                repetes, colles = anomalies_markdown(texte, calque)
+                # Repli aussi si la bibliothèque répète ou colle des mots absents du calque
+                # (intitulés et valeurs dupliqués, vérité terrain n° 2 du 28/11/2026).
                 if calque_mots and (communs / len(calque_mots) < COUVERTURE_MIN_PAGE_OCR
-                                    or communs / max(1, len(md_mots)) < COUVERTURE_MIN_PAGE_OCR):
+                                    or communs / max(1, len(md_mots)) < COUVERTURE_MIN_PAGE_OCR
+                                    or repetes or colles):
                     avait_tableau = bool(_blocs_tableaux(texte.split("\n")))
                     texte = texte_simple(doc[index])
                     if avait_tableau:  # le tableau est restitué en texte : l'avertissement reste dû
@@ -246,6 +291,8 @@ def convertir(chemin_pdf: str, *, tableaux: str = "auto", pages_ocr=(), pages_do
                     pages_repli.append(numero)
             elif tableaux != "md" and _blocs_tableaux(texte.split("\n")):
                 texte = _rendre_tableaux_natifs(doc[index], texte, tableaux, chemin_pdf, index, adaptateur)
+            if numero in pages_ocr:  # EX-36 : repère après chaque identifiant ou montant invalide
+                texte = identifiants.annoter(texte)
             sortie.append(repere_page(numero, numero in pages_douteuses, (images_mediocres or {}).get(numero),
                                       ocr=numero in pages_ocr))
             sortie.append(texte if texte else PAGE_SANS_TEXTE)

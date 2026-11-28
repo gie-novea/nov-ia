@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [1.0.0rc3] : en préparation, après la vérité terrain n° 2 du 28/11/2026
+
+### Ajouts
+- Contrôle des identifiants et des montants (EX-36) : SIREN, SIRET, IBAN FR, TVA FR (clé de contrôle, longueur, lettre O, I ou l à la place d'un chiffre) et montants (lettre à la place d'un chiffre) dans le texte reconnu ; page douteuse (motif `identifiant_invalide`) et repère `<!-- identifiant invalide (TYPE, CAUSE) : vérifier sur l'original -->` après l'identifiant dans le Markdown ; texte jamais corrigé ; fichier 27 du jeu de test.
+- Indicateur `texte_partiel` (EX-35) : page reconnue dense dont moins de 15 caractères par cm² d'encre sont lus (`texte_partiel_rendement_max`, `texte_partiel_encre_min`), calibré sur la vérité terrain n° 2 ; `tests/recalibrage.py` en relit les mesures, y compris depuis un journal des règles 4 ; fichier 28 du jeu de test.
+- Limites connues de la v1 documentées : chiffres sous tampons, signatures et cachets ; manuscrit non transcrit.
+
+### Corrections
+- Markdown d'une page reconnue qui répète ou colle des mots absents du calque (intitulés et valeurs dupliqués) : repris en texte simple (EX-40).
+- `tests/recalibrage.py` : verdict « erreurs » admis comme « erreurs ponctuelles ».
+- Version des règles 6.
+
+### Écarts au cahier des charges
+Aucun : le cahier est mis à jour (EX-35, EX-36, EX-40, sections 7.1, 8.1 et 11.4).
+
 ## [1.0.0rc2] : en préparation, après la recette du 27/11/2026
 
 Seconde version candidate, non étiquetée : l'étiquette `v1.0.0-rc2` sera créée après le retour de la vérité terrain du commanditaire et le recalibrage des seuils. Les scripts d'installation et les guides désignent encore `v1.0.0-rc1`.

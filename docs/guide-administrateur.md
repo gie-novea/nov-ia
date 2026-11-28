@@ -114,6 +114,8 @@ Un paramètre inconnu ou une valeur hors bornes produit une erreur d'usage expli
 | `orientation_encre_min` | 0,02 | 0 à 1 | Part de pixels sombres de l'image au-delà de laquelle une page est dense, pour l'essai des rotations (proposition, recette du 28/11/2026) |
 | `recouvrement_natif_min` | 0,5 | 0 à 1 | Part de la boîte d'un mot reconnu couverte par le texte natif de la page au-delà de laquelle le mot est écarté du calque (doublon du texte natif ; proposition, recette du 28/11/2026) |
 | `seconde_passe_dpi_max` | 0 | 0 à 1200 | Résolution maximale d'une seconde passe d'OCR sur les pages douteuses, à 400 puis 600 dpi (0 : désactivée ; sans gain net à l'essai PV-16, recette du 28/11/2026) |
+| `texte_partiel_rendement_max` | 15 | 0 à 10000 | Caractères reconnus par cm² d'encre au-dessous desquels une page reconnue dense est douteuse, son texte n'étant lu qu'en partie (motif texte_partiel ; 0 : jamais ; calibré sur la vérité terrain n° 2 : pages mauvaises de 6,4 à 11,7, pages correctes de 27,9 à 33,3) |
+| `texte_partiel_encre_min` | 0,02 | 0 à 1 | Part de pixels sombres de l'image au-delà de laquelle une page reconnue est assez dense pour l'indicateur texte_partiel |
 | `confiance_moyenne_min` | 0,7 | 0 à 1 | Confiance moyenne pondérée au-dessous de laquelle une page est douteuse |
 | `confiance_basse` | 0,5 | 0 à 1 | Confiance au-dessous de laquelle un texte est jugé peu sûr |
 | `part_confiance_basse_max` | 0,2 | 0 à 1 | Part du texte peu sûr au-delà de laquelle une page est douteuse |
@@ -152,6 +154,11 @@ Chaque page reconnue ou à couche OCR existante reçoit un verdict « bonne » o
 - confiance (Apple Vision seulement) ;
 - qualité de l'image (`qualite_image`, mesurée avant l'OCR, indépendante du moteur) : résolution, netteté du trait, contraste, bruit. Une image médiocre n'est qu'une information (champ `qualite_image` du front matter, colonne du rapport), sans avertissement. L'image ne rend la page douteuse (motif `image_faible_qualite`) que si la résolution est très faible (sous `image_resolution_severe_dpi`, 120 dpi), ou si l'image est médiocre et que le texte reconnu est lui aussi limite (mots inconnus au-dessus de `mots_inconnus_limite_windows` ou `mots_inconnus_limite_vision`) (décision du commanditaire du 27/11/2026, après une recette où l'image seule signalait à tort la majorité des pages scannées).
 
+- texte partiel (`texte_partiel`) : page reconnue dense (part d'encre d'au moins `texte_partiel_encre_min`) dont le moteur ne lit qu'une petite partie, moins de `texte_partiel_rendement_max` (15) caractères par cm² d'encre : formulaire riche en manuscrit, par exemple (calibré sur la vérité terrain n° 2 du 28/11/2026) ;
+- identifiants et montants (`identifiant_invalide`) : SIREN, SIRET, IBAN FR, TVA FR à clé de contrôle ou longueur fausse, ou montant, SIREN, SIRET, IBAN, TVA lus avec une lettre O, I ou l à la place d'un chiffre ; le texte n'est jamais corrigé, un repère `<!-- identifiant invalide (TYPE, CAUSE) : vérifier sur l'original -->` suit l'identifiant dans le Markdown.
+
+**Limites connues de la v1** : chiffres perdus ou faux sous un tampon, une signature ou un cachet (capital social, numéro d'agrément, téléphone, mentions légales d'un cachet) : le moteur ne lit pas le texte recouvert, et la page peut rester « bonne » quand le reste est bien lu ; l'écriture manuscrite n'est pas transcrite (seul l'indicateur `texte_partiel` signale une page dense peu lue) ; un identifiant ou un montant mal lu n'est signalé que s'il a la forme attendue (SIREN, SIRET, IBAN FR, TVA FR, montant suivi de « € », « EUR » ou « euros ») : une date, un téléphone ou un numéro d'agrément faux ne le sont pas.
+
 Les seuils par défaut sont les milieux des écarts mesurés sur le jeu de test synthétique ; tableau complet, méthode et points d'attention dans `docs/calibrage.md`. Ils sont à recalibrer en recette (TM-08) sur un dossier de documents réels, en local, avec :
 
 ```
@@ -167,7 +174,7 @@ uv run python tests/calibrage.py DOSSIER --moteur systeme
    uv run python tests/recalibrage.py gabarit "CHEMIN\_OCR" --nombre 20 --sortie verite-terrain.csv
    ```
    Un gabarit vide est aussi fourni : `docs/gabarit-verite-terrain.csv` (colonnes `fichier`, `page`, `verdict`, séparateur point-virgule, ouvrable dans Excel) ;
-2. ouvrir chaque page dans le PDF d'origine et remplir la colonne `verdict` : « correct », « erreurs ponctuelles » ou « mauvais » ;
+2. ouvrir chaque page dans le PDF d'origine et remplir la colonne `verdict` : « correct », « erreurs ponctuelles » (ou « erreurs ») ou « mauvais » ;
 3. calculer les seuils proposés :
    ```
    uv run python tests/recalibrage.py calibrer "CHEMIN\_OCR" verite-terrain.csv

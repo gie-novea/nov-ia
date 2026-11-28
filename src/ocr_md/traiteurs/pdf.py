@@ -20,7 +20,7 @@ import uuid
 import pymupdf
 from PIL import Image, ImageStat
 
-from .. import analyse_pdf, avertissements, calque, images, markdown_pdf, plateforme, qualite
+from .. import analyse_pdf, avertissements, calque, identifiants, images, markdown_pdf, plateforme, qualite
 from ..inventaire import ErreurFichier
 from ..sorties import LONGUEUR_SURE, chemin_systeme
 from . import ResultatTraitement, Traiteur
@@ -430,15 +430,36 @@ def evaluer_page(page, texte: str, ctx, lexique, resume: ResumeOcr | None = None
                              f"{q.resolution_dpi} dpi, part de gris {q.part_gris}, contraste {q.contraste}, "
                              f"bruit {q.bruit} : {v.niveau}" + (f" ({', '.join(v.causes)})" if v.causes else "")
                              + (" : douteuse par l'image" if v.douteuse else ""))
+        if resume.encre is not None and resume.caracteres:
+            rendement = rendement_encre(resume.caracteres, resume.encre, surface)
+            partiel = texte_partiel(rendement, resume.encre, p)
+            if partiel:
+                motifs.append(MOTIF_TEXTE_PARTIEL)
+            journaliser_texte_partiel(ctx, page.number + 1, resume.caracteres, resume.encre, rendement, partiel)
+    # EX-36 : identifiants (SIREN, SIRET, IBAN, TVA) et montants invalides du texte reconnu
+    anomalies = identifiants.controler(texte)
+    if anomalies:
+        motifs.append(identifiants.MOTIF)
+        ctx.journal.info(f"{ctx.element.relatif} : page {page.number + 1} : identifiants invalides : "
+                         f"{identifiants.resume(anomalies)}")
     confiance = "" if resume is None or resume.confiance_moyenne is None else f", confiance {resume.confiance_moyenne:.2f}"
     ctx.journal.info(
         f"{ctx.element.relatif} : page {page.number + 1} : mots {ind.mots}, évaluables {ind.mots_evaluables}, "
         f"inconnus {ind.taux_mots_inconnus:.3f}, aberrants {ind.taux_caracteres_aberrants:.3f}, "
         f"fragmentés {ind.taux_mots_fragmentes:.3f}, mélanges {ind.taux_melange_chiffres_lettres:.3f}, "
         f"densité {ind.densite:.3f}{confiance} : {'douteuse (' + ' '.join(motifs) + ')' if motifs else 'bonne'}")
-    if resume is not None and resume.encre is not None:
-        journaliser_texte_partiel(ctx, page.number + 1, resume.caracteres, resume.encre, surface)
     return motifs
+
+
+MOTIF_TEXTE_PARTIEL = "texte_partiel"
+
+
+def texte_partiel(rendement: float | None, encre: float, p) -> bool:
+    """Page dense dont le moteur ne lit qu'une petite partie (formulaire redressé riche en
+    manuscrit : une quarantaine de mots sur une page pleine, vérité terrain n° 2 du
+    28/11/2026) : peu de caractères reconnus au regard de l'encre de la page."""
+    return (bool(p.texte_partiel_rendement_max) and rendement is not None and encre >= p.texte_partiel_encre_min
+            and rendement < p.texte_partiel_rendement_max)
 
 
 def rendement_encre(caracteres: int, encre: float, surface_cm2: float) -> float | None:
@@ -448,17 +469,12 @@ def rendement_encre(caracteres: int, encre: float, surface_cm2: float) -> float 
     return caracteres / aire if aire > 0 else None
 
 
-def journaliser_texte_partiel(ctx, numero: int, caracteres: int, encre: float, surface_cm2: float) -> None:
-    """Mesure préparatoire de l'indicateur « texte_partiel » (recette rc2 du 28/11/2026) : une
-    page dense dont le moteur ne lit qu'une petite partie (formulaire riche en manuscrit)
-    peut passer pour bonne, ses rares mots étant tous connus. Le rendement de l'encre en
-    caractères reconnus la distingue d'une page de texte imprimé. Mesure seulement journalisée,
-    sans effet sur le verdict tant que le seuil n'est pas calibré sur la vérité terrain.
-    Format relu par tests/recalibrage.py : ne pas le modifier sans adapter le script."""
-    rendement = rendement_encre(caracteres, encre, surface_cm2)
-    ctx.journal.info(f"{ctx.element.relatif} : page {numero} : texte partiel (mesure non appliquée) : encre "
-                     f"{encre:.4f}, caractères {caracteres}, caractères par cm² d'encre "
-                     + ("None" if rendement is None else f"{rendement:.2f}"))
+def journaliser_texte_partiel(ctx, numero: int, caracteres: int, encre: float, rendement, partiel: bool) -> None:
+    """Mesures de l'indicateur texte_partiel. Format relu par tests/recalibrage.py : ne pas le
+    modifier sans adapter le script."""
+    ctx.journal.info(f"{ctx.element.relatif} : page {numero} : texte partiel : encre {encre:.4f}, caractères "
+                     f"{caracteres}, caractères par cm² d'encre " + ("None" if rendement is None else f"{rendement:.2f}")
+                     + (" : douteuse" if partiel else ""))
 
 
 # ------------------------------------------------------------------------------ orientation, seconde passe

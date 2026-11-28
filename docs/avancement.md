@@ -546,3 +546,24 @@ Points tranchés par Claude Code, à confirmer par le commanditaire :
 Reste à faire : vérité terrain des formulaires redressés, puis seuil et motif `texte_partiel` ; recalibrage ; étiquette `v1.0.0-rc2`.
 
 Écarts au cahier des charges : aucun (cahier mis à jour).
+
+### rc3 : vérité terrain n° 2 (28/11/2026)
+
+Vérité terrain n° 2 reçue (12 pages jugées ; orientation correcte sur les 6 pages redressées). Le compte rendu annoncé n'est pas arrivé : les constats sont tirés du CSV rempli, lu sur le poste sans rien en recopier. Le rapport du lot porte les règles 4 : le point « field name missing » relevé à ce retraitement était déjà corrigé dans le commit précédent (règles 5, fichier 26, test `test_champ_sans_nom_sur_page_tournee`). CI de ce commit verte sur les quatre systèmes.
+
+Fait :
+- contrôle des identifiants et des montants (EX-36) : module `identifiants.py` ; SIREN et RCS, SIRET (mot clé ou forme groupée), IBAN FR, TVA FR, montants ; motif `identifiant_invalide`, repère dans le Markdown après l'identifiant, journal sans numéro ; aucune fausse alerte sur le jeu de test ; sur des pages synthétiques lues par `Windows.Media.Ocr`, le capital « 10 OOO,OO Euros » est bien signalé ;
+- `texte_partiel` (EX-35) : rendement de l'encre (caractères reconnus par cm² d'encre) inférieur à 15 sur une page d'au moins 2 % d'encre. Calibré sur la vérité terrain n° 2 : pages mauvaises 6,4, 7,8 et 11,7 ; pages correctes 27,9, 30,0 et 33,3 (rendement déduit du journal des règles 4 : densité divisée par la part d'encre journalisée à l'essai d'orientation). Verdicts recalculés : lignes 2 à 4 douteuses, lignes 1, 5 et 6 bonnes. Sur le lot, 73 des 105 pages bonnes à encre connue basculent (groupe des formulaires peu lus) ; les autres pages seront mesurées au retraitement ;
+- Markdown (EX-40) : répétitions non reproduites sur cinq mises en page synthétiques (moteur factice et Windows) ; collage de mots reproduit avec les deux moteurs. Garde-fou : une page reconnue dont le Markdown répète ou colle des mots absents du calque est reprise en texte simple ; aucune page du jeu de test touchée ; défaut simulé dans le test ;
+- limites connues de la v1 (chiffres sous tampons, signatures et cachets ; manuscrit) : cahier (section 8.1), guide administrateur, guides utilisateur ;
+- version des règles 6 ; fichiers 27 et 28 du jeu de test ; `tests/test_rc3.py`.
+
+Points tranchés par Claude Code, à confirmer par le commanditaire :
+- SIREN contrôlé seulement après « SIREN » ou « RCS », SIRET après « SIRET » ou sous forme groupée : une suite de 9 chiffres sans mot clé n'est pas contrôlée (fausses alertes) ;
+- montant : nombre suivi de « € », « EUR » ou « euros » ; un mot de tête fait de I ou l (« Il 100 € ») n'en fait pas partie ;
+- seuil `texte_partiel` à 15, avec une marge au-dessus des pages mauvaises (aucune page jugée entre 11,7 et 27,9) ;
+- repli en texte simple dès un mot répété ou collé ; la structure d'un tableau reconnu est alors perdue (repère de tableau OCR conservé).
+
+Reste à faire : retraitement du lot par le commanditaire (règles 6), puis mesure du nombre de pages basculées par `texte_partiel` et `identifiant_invalide` ; étiquette `v1.0.0-rc3` si tout est vert.
+
+Écarts au cahier des charges : aucun (cahier mis à jour).
