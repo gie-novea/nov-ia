@@ -325,6 +325,94 @@ def evaluer_page(page, texte: str, ctx, lexique, resume: ResumeOcr | None = None
     return motifs
 
 
+# ------------------------------------------------------------------------------ orientation, seconde passe
+ROTATIONS = (90, 180, 270)
+PASSES_SUPPLEMENTAIRES_DPI = (400, 600)
+
+
+def part_encre(image) -> float:
+    """Part des pixels sombres (moins de 128) de l'image en niveaux de gris."""
+    histogramme = image.histogram()
+    return sum(histogramme[:128]) / max(1, sum(histogramme))
+
+
+def lecture(resultat, lexique) -> tuple[int, float]:
+    """(mots connus du lexique, confiance moyenne ou 0) : critère de choix entre deux
+    reconnaissances d'une même page (orientation, seconde passe)."""
+    ind = qualite.calculer(resultat.texte, lexique)
+    confiances = [m.confiance if m.confiance is not None else l.confiance
+                  for l in resultat.lignes for m in l.mots]
+    confiances = [c for c in confiances if c is not None]
+    return qualite.mots_connus(ind), (sum(confiances) / len(confiances) if confiances else 0.0)
+
+
+def orienter(moteur, image, resultat, lexique, p, journal, prefixe: str):
+    """Page image dense qui donne très peu de mots connus : reconnue de nouveau après
+    rotation de 90, 180 et 270 degrés ; on garde l'orientation qui maximise les mots connus
+    (puis la confiance, sous Vision), ramenée dans le repère de l'image d'origine (recette
+    du 28/11/2026). Renvoie (résultat, rotation retenue)."""
+    connus, confiance = lecture(resultat, lexique)
+    if not p.orientation_mots_connus_min or connus >= p.orientation_mots_connus_min:
+        return resultat, 0
+    encre = part_encre(image)
+    if encre < p.orientation_encre_min:
+        return resultat, 0
+    meilleur, score, retenue = resultat, (connus, confiance), 0
+    essais = [f"0° : {connus}"]
+    for rotation in ROTATIONS:
+        candidat = moteur.reconnaitre(image.rotate(rotation, expand=True))
+        s = lecture(candidat, lexique)
+        essais.append(f"{rotation}° : {s[0]}")
+        if s > score:
+            meilleur, score, retenue = candidat, s, rotation
+    journal.info(f"{prefixe} : peu de mots connus sur une page dense (encre {encre:.3f}) : rotations essayées, "
+                 f"mots connus {', '.join(essais)} : " + (f"rotation de {retenue}° appliquée" if retenue
+                                                         else "orientation d'origine conservée"))
+    if not retenue:
+        return resultat, 0
+    return calque.redresser(meilleur, retenue, image.width, image.height), retenue
+
+
+def douteuse_a_priori(resultat, lexique, p, origine, mesure_image, non_blanche: bool) -> bool:
+    """Verdict provisoire d'une reconnaissance, avant l'écriture du calque, pour décider
+    d'une seconde passe : mêmes indicateurs que evaluer_page, sans journal."""
+    ind = qualite.calculer(resultat.texte, lexique)
+    if qualite.motifs_lexicaux(ind, p, non_blanche, origine):
+        return True
+    resume = resumer(resultat, p.confiance_basse)
+    if qualite.motifs_confiance(resume.confiance_moyenne, resume.part_confiance_basse, p):
+        return True
+    v = qualite.verdict_image(mesure_image, ind, p, origine)
+    return bool(v is not None and v.douteuse)
+
+
+def seconde_passe(page, moteur, resultat, rotation, lexique, p, journal, prefixe: str, dpi_initial: int):
+    """PV-16 : page douteuse reconnue de nouveau à 400 puis 600 dpi (jusqu'à
+    `seconde_passe_dpi_max`), dans la même orientation ; on garde la reconnaissance qui a
+    le plus de mots connus (puis la meilleure confiance), la première en cas d'égalité."""
+    meilleur, score = resultat, lecture(resultat, lexique)
+    essais = [f"{dpi_initial} dpi : {score[0]}"]
+    for dpi in PASSES_SUPPLEMENTAIRES_DPI:
+        if dpi <= dpi_initial or dpi > p.seconde_passe_dpi_max:
+            continue
+        image, reel = rendre_page(page, dpi, moteur.dimension_max(), journal)
+        if reel <= dpi_initial:
+            break
+        if rotation:
+            largeur, hauteur = image.size
+            candidat = calque.redresser(moteur.reconnaitre(image.rotate(rotation, expand=True)), rotation,
+                                        largeur, hauteur)
+        else:
+            candidat = moteur.reconnaitre(image)
+        del image
+        s = lecture(candidat, lexique)
+        essais.append(f"{reel} dpi : {s[0]}")
+        if s > score:
+            meilleur, score = candidat, s
+    journal.info(f"{prefixe} : seconde passe (PV-16), mots connus {', '.join(essais)}")
+    return meilleur
+
+
 def remplacer_par_image(doc, index: int, dpi: int) -> None:
     """Remplace la page par son image rendue (EX-39) : la couche texte d'origine ne subsiste
     pas dans la copie. Image en JPEG (qualité 90), dimensions et orientation affichées."""
@@ -389,6 +477,17 @@ def reconnaitre_pages(doc, ctx) -> Traitement:
         mesure_image = qualite.mesurer_image(image, resolution)
         t1 = time.perf_counter()
         resultat = moteur.reconnaitre(image)
+        prefixe = f"{ctx.element.relatif} : page {numero}"
+        resultat, rotation = orienter(moteur, image, resultat, lexique, p, ctx.journal, prefixe)
+        if p.seconde_passe_dpi_max > dpi and douteuse_a_priori(
+                resultat, lexique, p, ctx.moteur.nom_si_utilise(), mesure_image,
+                ecart > p.page_blanche_ecart_type_max):
+            resultat = seconde_passe(page, moteur, resultat, rotation, lexique, p, ctx.journal, prefixe, dpi)
+        # Mots déjà présents en texte natif sur la page (page mixte, mention ajoutée) : écartés
+        # du calque, et la qualité est mesurée sur le texte restant (recette du 28/11/2026).
+        resultat, ecartes = calque.ecarter_recouvrements(page, resultat, p.recouvrement_natif_min)
+        if ecartes:
+            ctx.journal.info(f"{prefixe} : {ecartes} mot(s) reconnu(s) écarté(s), déjà présents en texte natif")
         t2 = time.perf_counter()
         del image
         # Le cache de MuPDF garde les images décodées : on le vide après chaque page pour

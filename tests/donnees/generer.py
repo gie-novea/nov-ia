@@ -363,6 +363,55 @@ class Generateur:
                          categories=["image"] * 2, texte_reference=[fab.texte_page(p) for p in src],
                          mots_uniques=mots, mention_native=mention, id_images=ids)
 
+    def f24_page_tournee(self):
+        """Fichier 24 (recette du 28/11/2026) : page scannée de travers dans le chargeur, le
+        texte montant de bas en haut (image tournée de 90 degrés dans le sens antihoraire),
+        sur une page à l'italienne. Le moteur factice ne lit la page que redressée : son
+        marqueur n'est lisible qu'à l'endroit."""
+        src, mots = self.document_natif(1, "MOTTOURNE")
+        ident = self.nouvel_id()
+        jpeg, taille, transfo = fab.scanner(src[0], dpi=DPI, bruit=4.0, qualite_jpeg=80, graine=ident,
+                                            identifiant=ident)
+        tournee = Image.open(io.BytesIO(jpeg)).rotate(90, expand=True)
+        tampon = io.BytesIO()
+        tournee.save(tampon, "JPEG", quality=80, dpi=(DPI, DPI))
+        doc = pymupdf.open()
+        page = doc.new_page(width=src[0].rect.height, height=src[0].rect.width)
+        page.insert_image(page.rect, stream=tampon.getvalue())
+        self.ocr_factice[str(ident)] = fab.verite_ocr(src[0], DPI, transfo, taille, angle=0.0)
+        rel = "pdf/24_page_tournee.pdf"
+        self.enregistrer_pdf(doc, self.chemin(rel))
+        self.enregistrer(numero="24", chemin=rel, type="pdf", pages=1, statut="ocrise", origine=ORIGINE["ocr"],
+                         categories=["image"], texte_reference=[fab.texte_page(src[0])], mots_uniques=mots,
+                         id_images=[ident], rotation_attendue=270)
+
+    def f25_page_mixte(self):
+        """Fichier 25 (recette du 28/11/2026) : page scannée portant aussi du texte natif
+        visible (titre ajouté en marge haute, mention de dépôt en pied). Le rendu de la page
+        pour l'OCR contient ce texte natif : le moteur le lit une seconde fois (vérité du
+        moteur factice comprise), et l'outil doit écarter ces mots du calque."""
+        src, mots = self.document_natif(1, "MOTMIXTE")
+        doc = pymupdf.open()
+        ident, page, *_ = self.page_scannee(doc, src[0])
+        titre = "Annexe MOTTITRENATIF : attestation jointe"
+        mention = "Pli déposé le 27/11/2026 à 09:15:03, pli n° 0077 MOTMENTIONNATIVE"
+        page.insert_font(fontname=fab.NOM_POLICE, fontbuffer=fab.POLICE.buffer)
+        page.insert_text((300, 40), titre, fontname=fab.NOM_POLICE, fontsize=9)
+        page.insert_text((40, 830), mention, fontname=fab.NOM_POLICE, fontsize=6)
+        # Lecture par le moteur du texte natif rendu avec l'image, comme le ferait un vrai moteur.
+        w, h = page.get_pixmap(dpi=DPI).width, page.get_pixmap(dpi=DPI).height
+        natifs: dict = {}
+        for mot, (x0, y0, x1, y1), cle in fab.verite_mots(page, DPI):
+            natifs.setdefault(cle, []).append([mot, [round(x0 / w, 5), round(y0 / h, 5), round(x1 / w, 5),
+                                                     round(y1 / h, 5)]])
+        self.ocr_factice[str(ident)]["lignes"] += [{"mots": m, "confiance": 0.95} for m in natifs.values()]
+        rel = "pdf/25_page_mixte.pdf"
+        self.enregistrer_pdf(doc, self.chemin(rel))
+        self.enregistrer(numero="25", chemin=rel, type="pdf", pages=1, statut="ocrise", origine=ORIGINE["ocr"],
+                         categories=["image"], texte_reference=[fab.texte_page(src[0])], mots_uniques=mots,
+                         id_images=[ident], mention_native=mention, titre_natif=titre,
+                         mots_natifs=["MOTTITRENATIF", "MOTMENTIONNATIVE"])
+
     # -------------------------------------------------------------- Office
     def f07_docx(self):
         """Mémoire .docx : titres, listes, tableau fusionné, note de bas de page, commentaire,
@@ -900,7 +949,8 @@ class Generateur:
                   self.f06_tableaux, self.f07_docx, self.f08_xlsx, self.f09_pptx, self.f10_images,
                   self.f11_non_pris_en_charge, self.f12_chemins_accentues, self.f13_f14_erreurs, self.f15_lot,
                   self.f18_ligatures, self.f19_mention_plateforme, self.f20_couche_saine,
-                  self.f21_moyennement_degrade, self.f22_archives, self.f23_doublons):
+                  self.f21_moyennement_degrade, self.f22_archives, self.f23_doublons, self.f24_page_tournee,
+                  self.f25_page_mixte):
             f()
         if chemin_long:
             self.f16_chemin_long()

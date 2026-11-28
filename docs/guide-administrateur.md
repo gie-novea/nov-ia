@@ -110,6 +110,10 @@ Un paramètre inconnu ou une valeur hors bornes produit une erreur d'usage expli
 | `ocr_dpi` | 300 | 72 à 1200 | Résolution de rendu des pages pour l'OCR |
 | `langue_ocr` | fr-FR |  | Langue principale de reconnaissance |
 | `langue_ocr_secondaire` | en-US |  | Langue secondaire, si le moteur en accepte plusieurs |
+| `orientation_mots_connus_min` | 15 | 0 à 100000 | Mots connus du lexique au-dessous desquels une page image dense est reconnue de nouveau après rotation de 90, 180 et 270 degrés (0 : jamais ; proposition, recette du 28/11/2026) |
+| `orientation_encre_min` | 0,02 | 0 à 1 | Part de pixels sombres de l'image au-delà de laquelle une page est dense, pour l'essai des rotations (proposition, recette du 28/11/2026) |
+| `recouvrement_natif_min` | 0,5 | 0 à 1 | Part de la boîte d'un mot reconnu couverte par le texte natif de la page au-delà de laquelle le mot est écarté du calque (doublon du texte natif ; proposition, recette du 28/11/2026) |
+| `seconde_passe_dpi_max` | 0 | 0 à 1200 | Résolution maximale d'une seconde passe d'OCR sur les pages douteuses, à 400 puis 600 dpi (0 : désactivée ; sans gain net à l'essai PV-16, recette du 28/11/2026) |
 | `confiance_moyenne_min` | 0,7 | 0 à 1 | Confiance moyenne pondérée au-dessous de laquelle une page est douteuse |
 | `confiance_basse` | 0,5 | 0 à 1 | Confiance au-dessous de laquelle un texte est jugé peu sûr |
 | `part_confiance_basse_max` | 0,2 | 0 à 1 | Part du texte peu sûr au-delà de laquelle une page est douteuse |

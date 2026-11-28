@@ -493,3 +493,26 @@ Points tranchés par Claude Code, à confirmer par le commanditaire :
 Reste à faire : inchangé (vérité terrain, recalibrage, étiquette `v1.0.0-rc2`).
 
 Écarts au cahier des charges : aucun (cahier mis à jour).
+
+### Corrections de l'OCR après la vérité terrain (28/11/2026)
+
+Vérité terrain reçue ; recalibrage des seuils différé à la demande du commanditaire, trois défauts de l'OCR passant avant. Aucun nom ni chemin réel n'est repris dans le dépôt.
+
+Fait :
+- orientation (EX-25) : une page reconnue qui donne moins de 15 mots connus (`orientation_mots_connus_min`) alors que son image est dense (au moins 2 % de pixels sombres, `orientation_encre_min`) est reconnue de nouveau après rotation de 90, 180 et 270 degrés ; l'orientation retenue est celle qui donne le plus de mots connus du lexique, puis la meilleure confiance (Vision). Les mots connus, et non les mots reconnus, départagent les sens : sur le fichier 24, Windows lit 1, 7, 0 et 75 mots connus selon le sens. Boîtes ramenées dans l'image d'origine, calque écrit dans le sens du texte (page non tournée), Markdown de repli lu dans ce sens ; essais et rotation retenue journalisés ;
+- pages mixtes (EX-30) : mots reconnus dont la boîte est couverte à 50 % au moins (`recouvrement_natif_min`) par un mot du texte natif de la page écartés avant le calque ; qualité mesurée sur le texte restant. Sur le fichier 25 : 15 mots écartés avec le moteur factice, 17 avec Windows ; titre et mention présents une seule fois ;
+- PV-16 (essai avant le code) : seconde passe à 400 puis 600 dpi sans gain net sur des scans bitonaux synthétiques (au mieux 2,4 points de mots retrouvés, jusqu'à 21 points perdus, 39 % et 123 % de temps en plus) ; codée, désactivée par défaut (`seconde_passe_dpi_max` à 0). Détail dans `docs/verifications.md` ;
+- confusions de chiffres (EX-36) : `1O0`, `3OO`, `2O24`, `100l`, `N0`, `rn2` comptés dans `taux_melange_chiffres_lettres`, même s'ils ressemblent à une référence ou à un nombre suivi d'une unité ; texte jamais corrigé ;
+- repère `texte issu d'OCR` (section 11.4) sur toute page non douteuse dont le texte vient d'une reconnaissance, la variante « image médiocre » primant ;
+- doublons par SHA-256 : déjà livrés (EX-84, commit précédent) ;
+- version des règles 4 ; fichiers 24 et 25 du jeu de test ; `tests/test_ocr_recette.py` ; cahier (EX-24, EX-25, EX-30, EX-36, EX-41, PV-16, sections 7.1 et 11.4), CHANGELOG.
+
+Points tranchés par Claude Code, à confirmer par le commanditaire :
+- « mots reconnus » de la consigne d'orientation compris comme mots connus du lexique ; seuils de déclenchement 15 mots connus et 2 % d'encre (proposition) ;
+- recouvrement : part de la boîte du mot reconnu couverte par les mots natifs, seuil 0,5 ;
+- critère de la seconde passe : le plus de mots connus, puis la meilleure confiance ; passe initiale gardée à égalité ;
+- repère « texte issu d'OCR » posé aussi sur les pages à couche OCR de l'expéditeur jugées bonnes (texte issu d'OCR lui aussi).
+
+Reste à faire : mesure de PV-16 sous Apple Vision ; retraitement local du lot de recette et liste des pages de l'échantillon dont le texte a changé ; recalibrage ; étiquette `v1.0.0-rc2`.
+
+Écarts au cahier des charges : aucun (cahier mis à jour).

@@ -38,6 +38,11 @@ DEFINITIONS: tuple[Definition, ...] = (
     Definition("ocr_dpi", 300, "Résolution de rendu des pages pour l'OCR", 72, 1200),
     Definition("langue_ocr", "fr-FR", "Langue principale de reconnaissance"),
     Definition("langue_ocr_secondaire", "en-US", "Langue secondaire, si le moteur en accepte plusieurs"),
+    # Orientation, recouvrement du texte natif, seconde passe (recette du 28/11/2026)
+    Definition("orientation_mots_connus_min", 15, "Mots connus du lexique au-dessous desquels une page image dense est reconnue de nouveau après rotation de 90, 180 et 270 degrés (0 : jamais ; proposition, recette du 28/11/2026)", 0, 100000),
+    Definition("orientation_encre_min", 0.02, "Part de pixels sombres de l'image au-delà de laquelle une page est dense, pour l'essai des rotations (proposition, recette du 28/11/2026)", 0, 1),
+    Definition("recouvrement_natif_min", 0.5, "Part de la boîte d'un mot reconnu couverte par le texte natif de la page au-delà de laquelle le mot est écarté du calque (doublon du texte natif ; proposition, recette du 28/11/2026)", 0, 1),
+    Definition("seconde_passe_dpi_max", 0, "Résolution maximale d'une seconde passe d'OCR sur les pages douteuses, à 400 puis 600 dpi (0 : désactivée ; sans gain net à l'essai PV-16, recette du 28/11/2026)", 0, 1200),
     # Confiance Apple Vision (EX-35)
     Definition("confiance_moyenne_min", 0.70, "Confiance moyenne pondérée au-dessous de laquelle une page est douteuse", 0, 1),
     Definition("confiance_basse", 0.50, "Confiance au-dessous de laquelle un texte est jugé peu sûr", 0, 1),

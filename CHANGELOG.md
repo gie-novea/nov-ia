@@ -15,6 +15,11 @@ Seconde version candidate, non étiquetée : l'étiquette `v1.0.0-rc2` sera cré
 - Repère léger des pages reconnues sur une image médiocre non douteuses : `<!-- page N : OCR sur image médiocre (150 dpi) ; vérifier chiffres et références sur l'original -->` (section 11.4).
 - Archive .zip inchangée (taille, date, version des règles) ignorée en bloc à la relance, sans réextraction (EX-83).
 - Doublons d'un lot (EX-84, recette du 28/11/2026) : un fichier identique octet pour octet (SHA-256) à un fichier déjà retenu du même dossier `_OCR` n'est pas retraité ; statut `doublon`, colonnes `doublon_de` et `sha256` du rapport (20 colonnes), rubrique « Doublons » de `_AVERTISSEMENTS.md`, ligne de la fenêtre de fin ; fichiers hors archive retenus avant le contenu des archives ; doublons exclus de l'échantillon et comptés une fois par `tests/recalibrage.py` ; version des règles 3 ; fichier 23 du jeu de test.
+- Orientation (EX-25, vérité terrain du 28/11/2026) : page image dense très peu lue reconnue de nouveau après rotation de 90, 180 et 270 degrés ; orientation gardée selon les mots connus (puis la confiance) ; calque écrit dans le sens du texte, page inchangée ; Markdown de repli dans l'ordre de lecture ; rotation journalisée ; fichier 24 du jeu de test.
+- Pages mixtes (EX-30) : mots reconnus recouvrant le texte natif de la page écartés du calque (`recouvrement_natif_min`), qualité mesurée sur le texte restant ; fichier 25 du jeu de test.
+- Seconde passe à 400 puis 600 dpi des pages douteuses (PV-16), désactivée par défaut (`seconde_passe_dpi_max`) : sans gain net à l'essai ; `essais/pv16/essai_pv16.py`.
+- Confusions de chiffres comptées dans `taux_melange_chiffres_lettres` (EX-36) : 1O0, 3OO, 2O24, N0, rn2 ; le texte n'est jamais corrigé.
+- Repère `<!-- page N : texte issu d'OCR ; vérifier chiffres et références sur l'original -->` sur toute page non douteuse dont le texte est issu d'une reconnaissance (section 11.4) ; version des règles 4.
 
 ### Corrections
 - Règle de `qualite_image` : l'image seule ne rend une page douteuse qu'en dessous de 120 dpi (`image_resolution_severe_dpi`) ; une image médiocre ne le fait qu'avec un texte reconnu limite (`mots_inconnus_limite_windows` 0,10, `mots_inconnus_limite_vision` 0,055) ; résolution médiocre sous 200 dpi au lieu de 250. En recette, l'image seule signalait 494 pages sur 700 à tort.
@@ -24,7 +29,7 @@ Seconde version candidate, non étiquetée : l'étiquette `v1.0.0-rc2` sera cré
 - Lanceurs Windows : `PSModulePath` vidé avant d'appeler Windows PowerShell, pour que l'installation fonctionne aussi lancée depuis PowerShell 7.
 
 ### Écarts au cahier des charges
-Aucun : le cahier est mis à jour (EX-16, EX-18, EX-19, EX-21, EX-23, EX-35, EX-48, EX-52, EX-76, EX-82, EX-83, EX-84, sections 7.1, 8.1, 11.1, 11.4 et 11.5).
+Aucun : le cahier est mis à jour (EX-16, EX-18, EX-19, EX-21, EX-23, EX-35, EX-48, EX-52, EX-76, EX-82, EX-83, EX-84, EX-24, EX-25, EX-30, EX-36, EX-41, PV-16, sections 7.1, 8.1, 11.1, 11.4 et 11.5).
 
 ## [1.0.0rc1] : 27/11/2026, version candidate pour la recette
 

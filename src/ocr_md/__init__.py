@@ -14,8 +14,10 @@ __version__ = "1.0.0rc2"
 #       qualite_image, repère de page d'image médiocre, colonne et champ version_regles,
 #       archives .zip, .xlsm, récupération par pypdf ;
 #   3 : rc2 après la recette du 28/11/2026 : doublons d'un lot (statut « doublon », EX-84),
-#       colonnes doublon_de et sha256 du rapport, rubrique « Doublons » de _AVERTISSEMENTS.md.
-VERSION_REGLES = 3
+#       colonnes doublon_de et sha256 du rapport, rubrique « Doublons » de _AVERTISSEMENTS.md ;
+#   4 : rc2 après la vérité terrain du 28/11/2026 : orientation des pages, mots reconnus
+#       recouvrant le texte natif écartés, confusions de chiffres, repère des pages OCR.
+VERSION_REGLES = 4
 
 LICENCE = "GNU AGPL-3.0"
 # Adresse du code source correspondant à la version installée (EX-78) : dépôt public, dont

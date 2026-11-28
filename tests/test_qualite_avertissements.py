@@ -13,6 +13,7 @@ import yaml
 
 from ocr_md import avertissements, cli, config, markdown_pdf, qualite, rapport, traitement
 from ocr_md.ocr.factice import MoteurFactice
+from ocr_md.traiteurs import pdf
 
 SCHEMA = json.loads((pathlib.Path(__file__).parents[1] / "schema" / "front-matter-v1.json").read_text(encoding="utf-8"))
 REPERE_DOUTEUX = re.compile(r"^<!-- page (\d+) : TEXTE DOUTEUX, ne pas citer sans vérification sur l'original -->$",
@@ -163,7 +164,9 @@ def test_refaire_ocr_pages_et_tout(copie, parametres):
     natif = next(x for x in m["fichiers"] if x["numero"] == "1")
     moteur = moteur_de(m)
     lancer(parametres, moteur, "--pages", "3", "--sortie", "pdf", c / natif["chemin"])
-    assert len(moteur.appels) == 1  # page native remplacée par son image puis reconnue
+    # page native remplacée par son image puis reconnue ; le moteur factice n'y lit rien (image
+    # sans marqueur) : la page, dense, est reconnue de nouveau après rotation (recette du 28/11/2026)
+    assert moteur.appels == [None] * (1 + len(pdf.ROTATIONS))
     l = rapport.lire(c / "pdf" / "_OCR")["01_natif.pdf"]
     # Le moteur factice ne connaît pas l'image d'une page native : rien n'est reconnu, la
     # page est donc signalée (aucun_texte_reconnu) ; seul compte ici le remplacement.

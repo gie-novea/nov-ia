@@ -18,5 +18,6 @@ uv pip install --python .venv pymupdf==2.2 pymupdf4llm==2.2 (essais du jalon 0 ;
 | `pv09/` | diagnostic kDrive | `python diagnostic_fichier.py FICHIER` |
 | `pv11/` | tkinter (Python géré par uv) | `pythonw essai_pv11.py` |
 | `pv13/` | cellules fusionnées | `../.venv/Scripts/python essai_pv13.py` |
+| `pv16/` | seconde passe à 400 et 600 dpi (recette du 28/11/2026) | `uv run python essais/pv16/essai_pv16.py`, depuis la racine du dépôt, avec l'environnement du projet |
 
 Les sorties volumineuses (`*/sortie/`) ne sont pas versionnées, à l'exception des résultats `resultat_*.json`.

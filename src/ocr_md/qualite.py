@@ -70,6 +70,11 @@ LETTRES_ISOLEES_ADMISES = {"a", "à", "y", "ô", "A", "À", "Y", "Ô"}
 _REFERENCE = re.compile(r"[^\W\d_]+\d+")                       # DC1, RE2020
 _NOMBRE_UNITE = re.compile(r"\d+[^\W\d_]{1,5}\d*")              # 12m, 18mois, 25m2
 _ORDINAL = re.compile(r"\d+(?:er|re|e|ème|eme|nd|nde)", re.IGNORECASE)
+# Confusions de chiffres typiques de l'OCR (recette du 28/11/2026), comptées comme mélanges
+# même quand elles ressemblent à une référence ou à un nombre suivi d'une unité : « O » ou
+# « I », « l » au milieu ou en bout de nombre (1O0, 3OO, 2O24, 100l), « N0 » pour « N° »,
+# « rn » pour « m » devant un chiffre (25rn2 pour 25m2). Le texte n'est jamais corrigé.
+_CONFUSIONS_CHIFFRES = (re.compile(r"\d[\d.,]*[OoIl][\dOoIl.,]*"), re.compile(r"[Nn]0"), re.compile(r"\d*rn\d+"))
 
 
 def _lettre_admise(c: str) -> bool:
@@ -102,11 +107,19 @@ class Indicateurs:
     densite: float | None = None
 
 
+def confusion_chiffres(mot: str) -> bool:
+    """Lettre lue à la place d'un chiffre ou d'un symbole dans un nombre (1O0 000, 3OO, 2O24,
+    N0, rn2 ; recette du 28/11/2026)."""
+    return any(r.fullmatch(mot) for r in _CONFUSIONS_CHIFFRES)
+
+
 def _melange_chiffres_lettres(mot: str) -> bool:
     """Chiffres et lettres mêlés au milieu du mot (mar0hé, l1eu), hors références (lettres
-    puis chiffres), nombres suivis d'une unité et ordinaux."""
+    puis chiffres), nombres suivis d'une unité et ordinaux ; confusions de chiffres comprises."""
     if not (any(c.isdigit() for c in mot) and any(c.isalpha() for c in mot)):
         return False
+    if confusion_chiffres(mot):
+        return True
     return not (_REFERENCE.fullmatch(mot) or _NOMBRE_UNITE.fullmatch(mot) or _ORDINAL.fullmatch(mot))
 
 
@@ -147,6 +160,12 @@ def calculer(texte: str, lexique: Lexique, surface_cm2: float | None = None) -> 
     ind.taux_melange_chiffres_lettres = melanges / len(bruts)
     ind.taux_mots_inconnus = inconnus / evaluables if evaluables else 0.0
     return ind
+
+
+def mots_connus(ind: Indicateurs) -> int:
+    """Mots évaluables présents dans le lexique : mesure de ce que la reconnaissance a lu,
+    insensible au bruit qu'un moteur produit sur un texte couché ou illisible."""
+    return ind.mots_evaluables - round(ind.taux_mots_inconnus * ind.mots_evaluables)
 
 
 ORIGINE_COUCHE = "couche_existante"

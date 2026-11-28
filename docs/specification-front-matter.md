@@ -113,9 +113,10 @@ Si plusieurs origines coexistent, les paragraphes se suivent dans l'ordre C, A, 
 
 | Cas | Ligne |
 |---|---|
-| page de PDF ou d'image, saine | `<!-- page N -->` |
+| page de PDF ou d'image, saine, à texte natif ou vide | `<!-- page N -->` |
+| page saine dont le texte est issu d'une reconnaissance (par l'outil, ou couche OCR de l'expéditeur) | `<!-- page N : texte issu d'OCR ; vérifier chiffres et références sur l'original -->` (décision du commanditaire, recette du 28/11/2026 : l'heuristique ne détecte pas les erreurs isolées sur les chiffres) |
 | page douteuse | `<!-- page N : TEXTE DOUTEUX, ne pas citer sans vérification sur l'original -->` |
-| page reconnue par l'outil sur une image médiocre (EX-35), non douteuse | `<!-- page N : OCR sur image médiocre (CAUSES) ; vérifier chiffres et références sur l'original -->`, où CAUSES reprend les causes abrégées séparées par des virgules : résolution (`150 dpi`), `flou`, `bruit`, `contraste faible`. Pas de bloc d'avertissement ni de statut douteux. Justification (décision du commanditaire du 27/11/2026) : les pages courtes (RIB, extrait Kbis, attestations) n'atteignent jamais 40 mots évaluables, n'entrent donc pas dans la règle du texte limite, et portent pourtant les chiffres qui comptent |
+| page reconnue par l'outil sur une image médiocre (EX-35), non douteuse (ce repère remplace celui de la ligne précédente) | `<!-- page N : OCR sur image médiocre (CAUSES) ; vérifier chiffres et références sur l'original -->`, où CAUSES reprend les causes abrégées séparées par des virgules : résolution (`150 dpi`), `flou`, `bruit`, `contraste faible`. Pas de bloc d'avertissement ni de statut douteux. Justification (décision du commanditaire du 27/11/2026) : les pages courtes (RIB, extrait Kbis, attestations) n'atteignent jamais 40 mots évaluables, n'entrent donc pas dans la règle du texte limite, et portent pourtant les chiffres qui comptent |
 | feuille de classeur | `<!-- feuille N : "Nom de la feuille" -->` |
 | diapositive | `<!-- diapositive N -->`, suivi de la ligne `*(diapositive masquée)*` si la diapositive est masquée |
 | zone de texte d'un .docx | `<!-- zone de texte -->`, placé après le paragraphe qui porte la zone (son ancrage), avant le texte de la zone |

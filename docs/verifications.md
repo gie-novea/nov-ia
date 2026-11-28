@@ -274,3 +274,50 @@ Décision du commanditaire (27/11/2026) : correction linguistique désactivée p
 - calibrage complet : seuils par origine recalculés avec le fichier 21, voir `docs/calibrage.md`. Seuil `mots_inconnus_max_vision` : 0,055 (et non 0,21 comme attendu) ; confiance 0,70 conservée, marge étroite côté pages saines.
 
 PV-15 levé.
+
+## PV-16. Seconde passe d'OCR à 400 et 600 dpi sur les scans bitonaux à petit corps (28/11/2026) : levé pour Windows
+
+Demande du commanditaire après la vérité terrain : essayer une seconde passe à 400 puis 600 dpi sur les pages douteuses et ne l'activer par défaut que si le gain est net. Essai `essais/pv16/essai_pv16.py` (données synthétiques : texte de référence du jeu de test en Noto Sans de 4,5 à 8 points, « scanné » en noir et blanc pur à 150, 200 et 300 dpi, avec ou sans grain de photocopie, inséré comme image pleine page), sur ce poste, `Windows.Media.Ocr` (fr-FR). Chaque page est rendue comme le fait l'outil (`rendre_page`) à 300, 400 et 600 dpi. Résultat brut : `essais/pv16/resultat_windows-media-ocr.json`.
+
+| Corps (pt) | Scan (dpi) | Grain | Retrouvés 300 | 400 | 600 | Mots connus 300 / 400 / 600 |
+|---|---|---|---|---|---|---|
+| 4,5 | 150 | 0,0 | 0,772 | 0,650 | 0,631 | 502 / 440 / 477 |
+| 4,5 | 150 | 0,06 | 0,408 | 0,261 | 0,278 | 240 / 151 / 162 |
+| 4,5 | 200 | 0,0 | 0,928 | 0,917 | 0,818 | 560 / 549 / 491 |
+| 4,5 | 200 | 0,1 | 0,572 | 0,536 | 0,394 | 358 / 321 / 221 |
+| 4,5 | 300 | 0,0 | 0,957 | 0,946 | 0,960 | 573 / 563 / 569 |
+| 4,5 | 300 | 0,06 | 0,893 | 0,911 | 0,905 | 524 / 535 / 528 |
+| 5,0 | 150 | 0,0 | 0,747 | 0,585 | 0,541 | 428 / 350 / 325 |
+| 5,0 | 150 | 0,06 | 0,417 | 0,257 | 0,243 | 228 / 131 / 127 |
+| 5,0 | 200 | 0,0 | 0,914 | 0,936 | 0,924 | 493 / 492 / 469 |
+| 5,0 | 200 | 0,1 | 0,607 | 0,630 | 0,419 | 348 / 355 / 220 |
+| 5,0 | 300 | 0,0 | 0,958 | 0,948 | 0,945 | 508 / 493 / 487 |
+| 5,0 | 300 | 0,06 | 0,909 | 0,911 | 0,903 | 476 / 468 / 463 |
+| 5,5 | 150 | 0,0 | 0,865 | 0,798 | 0,778 | 414 / 394 / 389 |
+| 5,5 | 150 | 0,06 | 0,581 | 0,417 | 0,429 | 285 / 206 / 202 |
+| 5,5 | 200 | 0,0 | 0,915 | 0,930 | 0,906 | 448 / 449 / 445 |
+| 5,5 | 200 | 0,1 | 0,692 | 0,709 | 0,517 | 344 / 349 / 242 |
+| 5,5 | 300 | 0,0 | 0,964 | 0,962 | 0,959 | 470 / 471 / 470 |
+| 5,5 | 300 | 0,06 | 0,928 | 0,941 | 0,936 | 449 / 457 / 449 |
+| 6,5 | 150 | 0,0 | 0,898 | 0,880 | 0,875 | 361 / 352 / 352 |
+| 6,5 | 150 | 0,06 | 0,737 | 0,582 | 0,615 | 289 / 225 / 238 |
+| 6,5 | 200 | 0,0 | 0,956 | 0,961 | 0,944 | 388 / 395 / 377 |
+| 6,5 | 200 | 0,1 | 0,837 | 0,833 | 0,688 | 341 / 345 / 267 |
+| 6,5 | 300 | 0,0 | 0,969 | 0,963 | 0,956 | 396 / 396 / 390 |
+| 6,5 | 300 | 0,06 | 0,945 | 0,945 | 0,934 | 379 / 381 / 377 |
+| 8,0 | 150 | 0,0 | 0,969 | 0,910 | 0,925 | 310 / 289 / 309 |
+| 8,0 | 150 | 0,06 | 0,831 | 0,697 | 0,717 | 264 / 224 / 225 |
+| 8,0 | 200 | 0,0 | 0,958 | 0,946 | 0,929 | 307 / 308 / 305 |
+| 8,0 | 200 | 0,1 | 0,867 | 0,860 | 0,781 | 275 / 268 / 243 |
+| 8,0 | 300 | 0,0 | 0,969 | 0,964 | 0,963 | 313 / 312 / 308 |
+| 8,0 | 300 | 0,06 | 0,949 | 0,950 | 0,952 | 305 / 309 / 303 |
+
+Durée moyenne par page (rendu et reconnaissance) : 0,350 s à 300 dpi, 0,485 s à 400 dpi, 0,780 s à 600 dpi.
+
+Constats :
+- un scan bitonal ne contient pas plus d'information à 400 ou 600 dpi : le rendu ne fait que l'agrandir. Le gain le plus fort est de 2,4 points de mots retrouvés (5 points, scan à 200 dpi, grain 0,1), à 400 dpi ;
+- sur les pages les plus dégradées (scan à 150 dpi, grain), l'agrandissement fait perdre jusqu'à 16 points à 400 dpi et 21 points à 600 dpi ;
+- avec le critère retenu (le plus de mots connus du lexique, puis la meilleure confiance), la passe à 400 dpi serait gardée sur 11 configurations sur 30, pour un écart de mots retrouvés compris entre moins 1,2 et plus 2,4 points : le critère protège des pertes, mais le gain reste marginal ;
+- coût : 39 % de temps en plus à 400 dpi, 123 % à 600 dpi ; les deux passes ajoutent 3,6 fois le temps de la page.
+
+Décision appliquée (règle du commanditaire : activation par défaut seulement si le gain est net) : seconde passe codée, désactivée par défaut (`seconde_passe_dpi_max` à 0 ; 600 pour l'activer). Reste à mesurer sous Apple Vision (même script, sur un Mac) et sur des scans réels de recette, si le commanditaire le souhaite.

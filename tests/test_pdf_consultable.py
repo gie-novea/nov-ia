@@ -117,7 +117,10 @@ def test_ocr_une_seule_fois_par_page_image(jeu, parametres, sortie_demandee):
     _, moteur, _ = lancer(parametres, m, "--sortie", sortie_demandee, copie / "pdf", copie / "images")
     attendu = sorted(i for f in m["fichiers"] if f["chemin"].startswith(("pdf/", "images/"))
                      for i, c in zip(f.get("id_images") or [], f.get("categories") or []) if c == "image" and i)
-    assert sorted(moteur.appels) == attendu
+    # Chaque image une fois ; la page tournée du fichier 24 est en plus lue, sans résultat, dans
+    # les trois orientations essayées avant la bonne (recette du 28/11/2026).
+    assert sorted(a for a in moteur.appels if a is not None) == attendu
+    assert moteur.appels.count(None) == 3
 
 
 # ------------------------------------------------------------------------------ EX-29, EX-30, EX-31
@@ -268,7 +271,7 @@ def test_images_en_pdf(jeu, parametres):
     tiff = pymupdf.open(copie / "_OCR" / "images" / "10_trois_trames.tiff.pdf")
     assert tiff.page_count == 3
     md = (copie / "_OCR" / "images" / "10_trois_trames.tiff.md").read_text(encoding="utf-8")
-    assert [l for l in md.splitlines() if l.startswith("<!-- page ")] == [f"<!-- page {i} -->" for i in (1, 2, 3)]
+    assert [l for l in md.splitlines() if l.startswith("<!-- page ")] == [f"<!-- page {i} : texte issu d'OCR ; vérifier chiffres et références sur l'original -->" for i in (1, 2, 3)]
     jpeg = pymupdf.open(copie / "_OCR" / "images" / "10_exif6.jpg.pdf")
     page = jpeg[0]
     assert page.rect.height > page.rect.width  # redressé

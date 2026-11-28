@@ -43,6 +43,10 @@ class ResultatOcr:
     hauteur: int
     angle_texte: float | None = None
     niveau_mots: bool = True  # False si les boîtes des mots sont estimées depuis la ligne
+    # Sens du texte dans l'image (degrés, sens horaire à l'écran : 0, 90, 180, 270) : page
+    # reconnue après rotation (recette du 28/11/2026). Les boîtes sont toujours exprimées
+    # dans l'image d'origine ; à 90 degrés, le texte descend, à 270 degrés, il monte.
+    rotation_texte: int = 0
 
     @property
     def texte(self) -> str:

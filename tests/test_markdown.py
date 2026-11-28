@@ -12,7 +12,8 @@ from ocr_md.ocr.factice import MoteurFactice
 from ocr_md.qualite import forme_comparable
 
 REPERE = re.compile(r"^<!-- page (\d+)( : TEXTE DOUTEUX, ne pas citer sans vérification sur l'original"
-                    r"| : OCR sur image médiocre \([^)]+\) ; vérifier chiffres et références sur l'original)? -->$")
+                    r"| : OCR sur image médiocre \([^)]+\) ; vérifier chiffres et références sur l'original"
+                    r"| : texte issu d'OCR ; vérifier chiffres et références sur l'original)? -->$")
 
 
 @pytest.fixture

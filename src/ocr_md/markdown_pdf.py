@@ -30,16 +30,20 @@ TAILLE_LOT = 50  # pages converties par appel (mémoire constante sur les gros d
 COUVERTURE_MIN_PAGE_OCR = 0.90
 
 
-def repere_page(numero: int, douteuse: bool, image_mediocre: str | None = None) -> str:
+def repere_page(numero: int, douteuse: bool, image_mediocre: str | None = None, ocr: bool = False) -> str:
     """Repère de page (section 11.4). `image_mediocre` : causes abrégées d'une page reconnue
     sur une image médiocre mais non douteuse (« 150 dpi », « flou »...) : repère léger, sans
     bloc d'avertissement (décision du commanditaire du 27/11/2026 : les pages courtes, RIB,
-    Kbis, attestations, n'atteignent pas 40 mots évaluables et portent les chiffres qui comptent)."""
+    Kbis, attestations, n'atteignent pas 40 mots évaluables et portent les chiffres qui comptent).
+    `ocr` : page dont le texte est issu d'une reconnaissance (par l'outil ou couche de
+    l'expéditeur) : repère léger, même non douteuse (recette du 28/11/2026)."""
     if douteuse:
         return f"<!-- page {numero} : TEXTE DOUTEUX, ne pas citer sans vérification sur l'original -->"
     if image_mediocre:
         return (f"<!-- page {numero} : OCR sur image médiocre ({image_mediocre}) ; vérifier chiffres et "
                 "références sur l'original -->")
+    if ocr:
+        return f"<!-- page {numero} : texte issu d'OCR ; vérifier chiffres et références sur l'original -->"
     return f"<!-- page {numero} -->"
 
 
@@ -119,10 +123,46 @@ def _mots(texte: str) -> set[str]:
     return {m.strip(".,;:!?()«»\"'").lower() for m in texte.split()} - {""}
 
 
+# Ordre de lecture des lignes selon le sens du texte (vecteur « dir » de PyMuPDF, repère
+# affiché, y vers le bas) : texte montant, la ligne suivante est à droite ; texte descendant,
+# à gauche ; texte renversé, au-dessus.
+_ORDRE_PAR_SENS = {
+    (0, -1): lambda b: (b[0], -b[3]),
+    (0, 1): lambda b: (-b[2], b[1]),
+    (-1, 0): lambda b: (-b[3], -b[2]),
+}
+
+
+def _sens(direction) -> tuple[int, int]:
+    """Sens du texte dans le repère affiché (vecteur « dir » de PyMuPDF, y vers le bas)."""
+    return (round(direction[0]), round(direction[1]))
+
+
 def texte_simple(page) -> str:
-    """Repli de PV-05 : texte de la page, bloc par bloc, dans l'ordre de lecture."""
-    blocs = page.get_text("blocks", sort=True)
-    return "\n\n".join(" ".join(b[4].split()) for b in blocs if b[6] == 0 and b[4].strip())
+    """Repli de PV-05 : texte de la page, bloc par bloc, dans l'ordre de lecture. Une page
+    dont le texte est majoritairement couché ou renversé (page reconnue après rotation,
+    recette du 28/11/2026) est lue ligne par ligne dans le sens de ce texte."""
+    lignes = [(_sens(l["dir"]), l["bbox"], "".join(s["text"] for s in l["spans"]))
+              for b in page.get_text("dict")["blocks"] if b.get("type") == 0 for l in b["lines"]]
+    sens = [s for s, _, t in lignes if t.strip()]
+    dominant = max(set(sens), key=sens.count) if sens else (1, 0)
+    if dominant not in _ORDRE_PAR_SENS:
+        blocs = page.get_text("blocks", sort=True)
+        return "\n\n".join(" ".join(b[4].split()) for b in blocs if b[6] == 0 and b[4].strip())
+    cle = _ORDRE_PAR_SENS[dominant]
+    retenues = sorted(((b, t) for s, b, t in lignes if s == dominant and t.strip()), key=lambda x: cle(x[0]))
+    # Mots d'une même ligne : boîtes alignées sur l'axe perpendiculaire au texte.
+    rangs: list[list] = []
+    for boite, texte in retenues:
+        axe = (boite[0] + boite[2]) / 2 if dominant[0] == 0 else (boite[1] + boite[3]) / 2
+        epaisseur = (boite[2] - boite[0]) if dominant[0] == 0 else (boite[3] - boite[1])
+        if rangs and abs(rangs[-1][0] - axe) <= epaisseur / 2:
+            rangs[-1][1].append((boite, texte))
+        else:
+            rangs.append([axe, [(boite, texte)]])
+    long_axe = {(0, -1): lambda b: -b[3], (0, 1): lambda b: b[1], (-1, 0): lambda b: -b[2]}[dominant]
+    return "\n".join(" ".join(" ".join(t.split()) for _, t in sorted(r[1], key=lambda x: long_axe(x[0])))
+                     for r in rangs)
 
 
 def convertir(chemin_pdf: str, *, tableaux: str = "auto", pages_ocr=(), pages_douteuses=(), images_mediocres=None,
@@ -163,7 +203,8 @@ def convertir(chemin_pdf: str, *, tableaux: str = "auto", pages_ocr=(), pages_do
                     texte = _marquer_tableaux_ocr(texte)
             elif tableaux != "md" and _blocs_tableaux(texte.split("\n")):
                 texte = _rendre_tableaux_natifs(doc[index], texte, tableaux, chemin_pdf, index, adaptateur)
-            sortie.append(repere_page(numero, numero in pages_douteuses, (images_mediocres or {}).get(numero)))
+            sortie.append(repere_page(numero, numero in pages_douteuses, (images_mediocres or {}).get(numero),
+                                      ocr=numero in pages_ocr))
             sortie.append(texte if texte else PAGE_SANS_TEXTE)
         pymupdf.TOOLS.store_shrink(100)
     doc.close()
