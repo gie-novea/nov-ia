@@ -321,3 +321,10 @@ Constats :
 - coût : 39 % de temps en plus à 400 dpi, 123 % à 600 dpi ; les deux passes ajoutent 3,6 fois le temps de la page.
 
 Décision appliquée (règle du commanditaire : activation par défaut seulement si le gain est net) : seconde passe codée, désactivée par défaut (`seconde_passe_dpi_max` à 0 ; 600 pour l'activer). Reste à mesurer sous Apple Vision (même script, sur un Mac) et sur des scans réels de recette, si le commanditaire le souhaite.
+
+Essai complémentaire demandé par le commanditaire (28/11/2026) : lissage avant OCR, flou gaussien de rayon 1 pixel appliqué à l'image rendue à 300 dpi, mêmes 30 configurations (même script, colonne `lissage_px` du résultat brut ; les mesures sans lissage sont inchangées).
+- Écart de mots retrouvés par rapport au rendu à 300 dpi sans lissage : moyenne de moins 5,3 points ; de moins 32,2 points (4,5 points de corps, scan à 150 dpi) à plus 4,2 points (8 points de corps, scan à 200 dpi avec grain).
+- Le lissage aide un peu le corps de 8 points avec grain (de plus 2,2 à plus 4,2 points), et dégrade fortement les petits corps de 4,5 et 5 points (de moins 0,8 à moins 32,2 points) ; il rend douteuses 3 pages jugées bonnes sans lui.
+- Durée : 0,42 s par page contre 0,33 s.
+
+Conclusion : pas de lissage. Il nuit justement aux petits corps visés ; le léger gain sur le grain ne justifie ni le risque, ni un réglage de plus. Rien n'est ajouté à l'outil.

@@ -45,6 +45,8 @@ def pathlib_nom(chemin: str) -> str:
 def test_page_tournee_redressee_pour_l_ocr(jeu_de_test, tmp_path):
     f, source, ocr, corps, journal, moteur = traiter(jeu_de_test, tmp_path, "24")
     assert "rotation de 270° appliquée" in journal
+    assert "orientation essayée sur 1 page(s) [1], rotation retenue sur 1 page(s) [1]" in journal
+    assert "orientation : essayée sur 1 page(s), rotation retenue sur 1 page(s)" in journal
     assert moteur.appels[-1] == f["id_images"][0] and len(moteur.appels) == 4  # 0, 90, 180, 270 degrés
     # Markdown dans l'ordre de lecture du texte
     lignes = [l for l in corps.splitlines() if l.strip() and not l.startswith("<!--")]
@@ -65,6 +67,7 @@ def test_orientation_non_essayee_sur_une_page_lue(jeu_de_test, tmp_path):
     f = next(x for x in m["fichiers"] if x["numero"] == "2")
     _, _, _, _, journal, moteur = traiter(jeu_de_test, tmp_path, "2")
     assert len(moteur.appels) == f["pages"] and "rotations essayées" not in journal
+    assert "orientation : essayée sur 0 page(s), rotation retenue sur 0 page(s)" in journal
 
 
 @pytest.mark.exigence("EX-30")

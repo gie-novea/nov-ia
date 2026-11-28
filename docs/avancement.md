@@ -516,3 +516,12 @@ Points tranchés par Claude Code, à confirmer par le commanditaire :
 Reste à faire : mesure de PV-16 sous Apple Vision ; retraitement local du lot de recette et liste des pages de l'échantillon dont le texte a changé ; recalibrage ; étiquette `v1.0.0-rc2`.
 
 Écarts au cahier des charges : aucun (cahier mis à jour).
+
+### Suite de la recette du 28/11/2026
+
+- Fichiers de recette hors du dépôt : `verite-terrain*.csv` et `*-remplie.csv` ignorés par Git (le gabarit vide de `docs/` reste suivi) ; aucun fichier de recette n'a jamais été suivi (historique vérifié).
+- `tests/recette/pages_changees.py` : empreintes du texte des pages de l'échantillon avant et après un retraitement, liste des pages changées, sans afficher de texte ; test `tests/test_pages_changees.py`.
+- Journal : par fichier, pages où l'orientation a été essayée et où une rotation a été retenue ; en fin de lot, les deux totaux.
+- Choix confirmés par le commanditaire : seuil d'orientation (15 mots connus, 2 % de pixels sombres) ; repère « texte issu d'OCR » aussi sur les couches d'expéditeur jugées bonnes.
+- PV-16, essai complémentaire du lissage (flou gaussien de 1 pixel) : défavorable (moins 5,3 points en moyenne, jusqu'à moins 32 points sur les petits corps), non retenu.
+- CI du Mac Intel (run 46148540429) : annulation non due à un réglage `concurrency` (le workflow n'en a pas) ni à l'envoi suivant (la passe réduite du même commit est verte sur ce Mac) ; cause non visible dans le journal (« The operation was canceled. » juste après le test PV-14), sans doute du côté de l'exécuteur GitHub. Aucun changement de la CI.

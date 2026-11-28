@@ -186,6 +186,7 @@ def _traiter_groupe(groupe, options, parametres, traiteurs, arret, moteur, bilan
         etat_archives = lire_etat_archives(dossier_ocr)
         presents: set[str] = set()
         empreintes: dict[str, str] = {}  # EX-84 : empreinte SHA-256 -> fichier conservé du lot
+        orientation = {"essayees": 0, "tournees": 0}  # pages, pour le bilan du journal
 
         def enregistrer(ligne):
             for avertissement in bilan.avertissements:
@@ -200,7 +201,8 @@ def _traiter_groupe(groupe, options, parametres, traiteurs, arret, moteur, bilan
             presents.add(element.relatif)
             if element.type != "zip":
                 enregistrer(_traiter_element(element, lignes.get(element.relatif), options, parametres, traiteurs,
-                                             arret, moteur, journal, suivi=suivi, empreintes=empreintes))
+                                             arret, moteur, journal, suivi=suivi, empreintes=empreintes,
+                                             orientation=orientation))
                 return
             inchangees = None
             if not options.forcer and options.refaire_ocr is None and not arret.is_set():
@@ -245,6 +247,8 @@ def _traiter_groupe(groupe, options, parametres, traiteurs, arret, moteur, bilan
         _signaler_sources_disparues(groupe, lignes, journal, presents)
         b = rapport.bilan(l for l in bilan.lignes if l.chemin_relatif in lignes)
         journal.info(f"fin du lot : {b}")
+        journal.info(f"orientation : essayée sur {orientation['essayees']} page(s), rotation retenue sur "
+                     f"{orientation['tournees']} page(s)")
         faites = [l for l in bilan.lignes if l.action == "traite" and l.duree_s and l.pages]
         if faites:  # EX-57 : débit global
             pages, duree = sum(l.pages for l in faites), sum(l.duree_s for l in faites)
@@ -419,7 +423,7 @@ def _conserve_ailleurs(empreintes, cle: str, relatif: str) -> str | None:
 
 
 def _traiter_element(element, precedente, options, parametres, traiteurs, arret, moteur, journal, suivi=None,
-                     empreintes=None):
+                     empreintes=None, orientation=None):
     empreintes = {} if empreintes is None else empreintes
     if not element.pris_en_charge:
         journal.info(f"{element.relatif} : non pris en charge")
@@ -474,6 +478,9 @@ def _traiter_element(element, precedente, options, parametres, traiteurs, arret,
     duree = time.perf_counter() - debut
     if resultat.statut not in STATUTS_NON_RETENUS:
         empreintes.setdefault(cle, element.relatif)
+    if orientation is not None:
+        orientation["essayees"] += resultat.orientation_essayee
+        orientation["tournees"] += resultat.pages_tournees
     journal.info(f"{element.relatif} : {resultat.statut}, {resultat.pages} page(s), "
                  f"OCR {list(resultat.pages_ocr)}, douteuses {list(resultat.pages_douteuses)}, {duree:.1f} s")
     return rapport.LigneRapport(

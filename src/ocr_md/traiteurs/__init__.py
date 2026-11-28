@@ -31,6 +31,8 @@ class ResultatTraitement:
     revisions_commentaires: str = ""
     qualite_image: str = ""            # « bonne », « mediocre », ou vide si aucune page reconnue
     message: str = ""
+    orientation_essayee: int = 0       # pages reconnues de nouveau après rotation (journal du lot)
+    pages_tournees: int = 0            # pages dont une rotation a été retenue
 
 
 @dataclasses.dataclass

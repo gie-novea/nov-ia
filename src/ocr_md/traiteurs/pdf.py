@@ -258,6 +258,8 @@ class Traitement:
     refaites: list                    # pages dont l'OCR a été refait (EX-39)
     durees: dict
     images: dict = dataclasses.field(default_factory=dict)  # page reconnue -> qualite.VerdictImage
+    orientation_essayee: int = 0      # pages reconnues de nouveau après rotation
+    pages_tournees: int = 0           # pages dont une rotation a été retenue
 
     @property
     def causes_image(self) -> dict:
@@ -350,13 +352,13 @@ def orienter(moteur, image, resultat, lexique, p, journal, prefixe: str):
     """Page image dense qui donne très peu de mots connus : reconnue de nouveau après
     rotation de 90, 180 et 270 degrés ; on garde l'orientation qui maximise les mots connus
     (puis la confiance, sous Vision), ramenée dans le repère de l'image d'origine (recette
-    du 28/11/2026). Renvoie (résultat, rotation retenue)."""
+    du 28/11/2026). Renvoie (résultat, rotation retenue, rotations essayées ou non)."""
     connus, confiance = lecture(resultat, lexique)
     if not p.orientation_mots_connus_min or connus >= p.orientation_mots_connus_min:
-        return resultat, 0
+        return resultat, 0, False
     encre = part_encre(image)
     if encre < p.orientation_encre_min:
-        return resultat, 0
+        return resultat, 0, False
     meilleur, score, retenue = resultat, (connus, confiance), 0
     essais = [f"0° : {connus}"]
     for rotation in ROTATIONS:
@@ -369,8 +371,8 @@ def orienter(moteur, image, resultat, lexique, p, journal, prefixe: str):
                  f"mots connus {', '.join(essais)} : " + (f"rotation de {retenue}° appliquée" if retenue
                                                          else "orientation d'origine conservée"))
     if not retenue:
-        return resultat, 0
-    return calque.redresser(meilleur, retenue, image.width, image.height), retenue
+        return resultat, 0, True
+    return calque.redresser(meilleur, retenue, image.width, image.height), retenue, True
 
 
 def douteuse_a_priori(resultat, lexique, p, origine, mesure_image, non_blanche: bool) -> bool:
@@ -457,6 +459,7 @@ def reconnaitre_pages(doc, ctx) -> Traitement:
     a_reconnaitre = sorted({n for n, c in categories.items() if c == "image"} | set(refaites))
     pages_ocr = []
     verdicts_image: dict = {}
+    orientation: dict = {"essayees": [], "tournees": []}
     durees = {"rendu": 0.0, "ocr": 0.0, "calque": 0.0}
     for numero in a_reconnaitre:
         ctx.verifier_arret()
@@ -478,7 +481,11 @@ def reconnaitre_pages(doc, ctx) -> Traitement:
         t1 = time.perf_counter()
         resultat = moteur.reconnaitre(image)
         prefixe = f"{ctx.element.relatif} : page {numero}"
-        resultat, rotation = orienter(moteur, image, resultat, lexique, p, ctx.journal, prefixe)
+        resultat, rotation, essayee = orienter(moteur, image, resultat, lexique, p, ctx.journal, prefixe)
+        if essayee:
+            orientation["essayees"].append(numero)
+        if rotation:
+            orientation["tournees"].append(numero)
         if p.seconde_passe_dpi_max > dpi and douteuse_a_priori(
                 resultat, lexique, p, ctx.moteur.nom_si_utilise(), mesure_image,
                 ecart > p.page_blanche_ecart_type_max):
@@ -513,8 +520,13 @@ def reconnaitre_pages(doc, ctx) -> Traitement:
         ctx.journal.info(f"{ctx.element.relatif} : durée par page reconnue ({n} page(s)) : rendu "
                          f"{durees['rendu'] / n:.3f} s, reconnaissance {durees['ocr'] / n:.3f} s, "
                          f"calque {durees['calque'] / n:.3f} s")
+    if orientation["essayees"]:
+        ctx.journal.info(f"{ctx.element.relatif} : orientation essayée sur {len(orientation['essayees'])} page(s) "
+                         f"{orientation['essayees']}, rotation retenue sur {len(orientation['tournees'])} page(s) "
+                         f"{orientation['tournees']}")
     finales = [categories[n] for n in sorted(categories)]
-    return Traitement(analyses, finales, pages_ocr, motifs, refaites, durees, verdicts_image)
+    return Traitement(analyses, finales, pages_ocr, motifs, refaites, durees, verdicts_image,
+                      len(orientation["essayees"]), len(orientation["tournees"]))
 
 
 def dossier_temporaire_processus() -> pathlib.Path:
@@ -613,7 +625,8 @@ class TraiteurPdf(Traiteur):
             return ResultatTraitement(statut, pages=doc.page_count, pages_ocr=tuple(t.pages_ocr),
                                       pages_douteuses=tuple(douteuses), motifs=tuple(motifs), origine=origine,
                                       pages_texte_simple=tuple(repli), qualite_image=t.qualite_image or "",
-                                      message=" ; ".join(messages))
+                                      message=" ; ".join(messages), orientation_essayee=t.orientation_essayee,
+                                      pages_tournees=t.pages_tournees)
         finally:
             doc.close()
 
