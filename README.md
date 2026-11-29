@@ -4,6 +4,22 @@
 
 Exemples d'usage : rapports annuels et études, contrats et avenants, factures et relevés, comptes rendus, archives .zip reçues par courriel, plis de candidature d'une consultation.
 
+## Gain mesuré
+
+Comptage par l'API Anthropic (`count_tokens`, modèle claude-opus-5-5, estimation fournie par l'API) sur trois PDF réels, transmis directement à Claude puis convertis par ocr-md 1.0.0 :
+
+| Profil du document | Pages | PDF transmis tel quel | Markdown ocr-md | Rapport |
+|---|---|---|---|---|
+| PDF natif (rapport de programme) | 36 | 68 748 tokens | 19 324 tokens | 3,6 |
+| PDF entièrement scanné (dossier administratif) | 62 | 97 621 tokens | 50 088 tokens | 1,9 |
+| PDF mixte (formulaire et justificatifs scannés) | 20 | 44 043 tokens | 19 883 tokens | 2,2 |
+| Total | 118 | 210 412 tokens | 89 295 tokens | 2,4 |
+
+- Environ 2 à 3,5 fois moins de tokens selon le type de document.
+- Le signalement des incertitudes (en-tête, repères de page, avertissements) représente 3,7 % du volume Markdown, mesuré sur un lot réel d'environ 4 000 pages.
+- S'y ajoutent des gains non chiffrés ici : doublons écartés, conversion faite une fois puis réutilisée, et lecture complète des PDF de plus de 100 pages, au-delà desquels Claude ne lit plus que le texte d'un PDF (un scan long devient alors illisible).
+- Mesure indicative sur un petit échantillon : le gain réel dépend de la nature des documents.
+
 ## Ce qu'il fait
 
 - **Formats** : PDF natifs et scannés (reconnaissance par le moteur OCR du système : Apple Vision, `Windows.Media.Ocr`), images (JPEG, PNG, TIFF), Word, Excel, PowerPoint, OpenDocument Texte, RTF, HTML, EPUB (pandoc embarqué), texte, CSV, archives .zip ; anciens .doc, .xls, .ppt si LibreOffice est installé.

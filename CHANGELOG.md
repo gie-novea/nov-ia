@@ -4,6 +4,9 @@
 
 Identique à la 1.0.0rc4 (recentrage en convertisseur Markdown généraliste), publiée sans autre changement après une intégration continue verte sur les quatre plateformes (tests complets, installation réelle depuis l'étiquette sous Windows, macOS Apple Silicon et macOS Intel). Les guides et les scripts d'installation désignent l'étiquette `v1.0.0`. Les problèmes d'usage remontés donneront des versions 1.0.x.
 
+### Documentation
+- Gain en tokens mesuré par l'API Anthropic (`count_tokens`) sur trois PDF réels (natif, scanné, mixte ; 118 pages) : 2,4 fois moins de tokens au total, de 1,9 à 3,6 selon le profil ; part du signalement des incertitudes : 3,7 % du volume Markdown. Section « Gain mesuré » du README et notes de la version v1.0.0 sur GitHub, sans aucun nom de fichier ni de document. Aucun changement de code.
+
 ### Écarts au cahier des charges
 Aucun.
 
