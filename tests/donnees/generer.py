@@ -441,9 +441,10 @@ class Generateur:
         ids = [self.page_scannee(doc, p)[0] for p in src]
         rel = "pdf/27_identifiants.pdf"
         self.enregistrer_pdf(doc, self.chemin(rel))
-        self.enregistrer(numero="27", chemin=rel, type="pdf", pages=3, statut="douteux", origine=ORIGINE["ocr"],
+        self.enregistrer(numero="27", chemin=rel, type="pdf", pages=3, statut="ocrise", origine=ORIGINE["ocr"],
                          categories=["image"] * 3, texte_reference=[fab.texte_page(p) for p in src],
-                         mots_uniques=mots, id_images=ids, pages_douteuses=[2, 3], motifs=["identifiant_invalide"],
+                         mots_uniques=mots, id_images=ids,
+                         identifiants_a_verifier="2 (IBAN, SIREN, SIRET, TVA) ; 3 (SIRET, montant)",
                          anomalies_attendues={"2": [["SIREN", "clé de contrôle"], ["SIRET", "clé de contrôle"],
                                                     ["IBAN", "clé de contrôle"], ["TVA", "clé de contrôle"]],
                                               "3": [["SIRET", "lettre O, I ou l au lieu d'un chiffre"],

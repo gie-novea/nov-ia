@@ -372,6 +372,7 @@ class Traitement:
     images: dict = dataclasses.field(default_factory=dict)  # page reconnue -> qualite.VerdictImage
     orientation_essayee: int = 0      # pages reconnues de nouveau après rotation
     pages_tournees: int = 0           # pages dont une rotation a été retenue
+    identifiants: dict = dataclasses.field(default_factory=dict)  # page -> types d'identifiants invalides
 
     @property
     def causes_image(self) -> dict:
@@ -402,7 +403,7 @@ def _ecart_type_page(page) -> float:
 
 
 def evaluer_page(page, texte: str, ctx, lexique, resume: ResumeOcr | None = None,
-                 images: dict | None = None) -> list[str]:
+                 images: dict | None = None, identifiants_pages: dict | None = None) -> list[str]:
     """Verdict d'une page (EX-35, EX-36) : liste des motifs, vide si la page est bonne.
     Seuls des nombres sont journalisés."""
     p = ctx.parametres
@@ -436,10 +437,12 @@ def evaluer_page(page, texte: str, ctx, lexique, resume: ResumeOcr | None = None
             if partiel:
                 motifs.append(MOTIF_TEXTE_PARTIEL)
             journaliser_texte_partiel(ctx, page.number + 1, resume.caracteres, resume.encre, rendement, partiel)
-    # EX-36 : identifiants (SIREN, SIRET, IBAN, TVA) et montants invalides du texte reconnu
+    # EX-36 : identifiants (SIREN, SIRET, IBAN, TVA) et montants invalides du texte reconnu.
+    # Signalement local seulement (décision du 29/11/2026) : la page ne devient pas douteuse.
     anomalies = identifiants.controler(texte)
     if anomalies:
-        motifs.append(identifiants.MOTIF)
+        if identifiants_pages is not None:
+            identifiants_pages[page.number + 1] = sorted({a.type for a in anomalies})
         ctx.journal.info(f"{ctx.element.relatif} : page {page.number + 1} : identifiants invalides : "
                          f"{identifiants.resume(anomalies)}")
     confiance = "" if resume is None or resume.confiance_moyenne is None else f", confiance {resume.confiance_moyenne:.2f}"
@@ -600,9 +603,11 @@ def reconnaitre_pages(doc, ctx) -> Traitement:
     analyses = analyse_pdf.analyser(doc, p)
     categories = {a.numero: a.categorie for a in analyses}
     motifs = {}
+    identifiants_pages: dict = {}  # page -> types d'identifiants invalides
     for a in analyses:
         if a.categorie == "couche_existante":
-            m = evaluer_page(doc[a.numero - 1], doc[a.numero - 1].get_text(), ctx, lexique)
+            m = evaluer_page(doc[a.numero - 1], doc[a.numero - 1].get_text(), ctx, lexique,
+                             identifiants_pages=identifiants_pages)
             if m:
                 motifs[a.numero] = m
     refaites = sorted(pages_a_refaire(ctx.options, categories, motifs, ctx.journal, ctx.element.relatif))
@@ -658,7 +663,7 @@ def reconnaitre_pages(doc, ctx) -> Traitement:
         durees["calque"] += t3 - t2
         resume = resumer(resultat, p.confiance_basse, ecart, mesure_image, encre)
         del resultat
-        m = evaluer_page(page, resume.texte, ctx, lexique, resume, verdicts_image)
+        m = evaluer_page(page, resume.texte, ctx, lexique, resume, verdicts_image, identifiants_pages)
         if m:
             motifs[numero] = m
         categories[numero] = "ocr"
@@ -677,7 +682,7 @@ def reconnaitre_pages(doc, ctx) -> Traitement:
                          f"{orientation['tournees']}")
     finales = [categories[n] for n in sorted(categories)]
     return Traitement(analyses, finales, pages_ocr, motifs, refaites, durees, verdicts_image,
-                      len(orientation["essayees"]), len(orientation["tournees"]))
+                      len(orientation["essayees"]), len(orientation["tournees"]), identifiants=identifiants_pages)
 
 
 def dossier_temporaire_processus() -> pathlib.Path:
@@ -787,7 +792,8 @@ class TraiteurPdf(Traiteur):
                                       pages_douteuses=tuple(douteuses), motifs=tuple(motifs), origine=origine,
                                       pages_texte_simple=tuple(repli), qualite_image=t.qualite_image or "",
                                       message=" ; ".join(messages), orientation_essayee=t.orientation_essayee,
-                                      pages_tournees=t.pages_tournees)
+                                      pages_tournees=t.pages_tournees,
+                                      identifiants=identifiants.colonne(t.identifiants))
         finally:
             doc.close()
 

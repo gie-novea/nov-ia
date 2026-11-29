@@ -6,9 +6,11 @@ ou « euros ».
 Un identifiant est invalide si sa clé de contrôle est fausse (formule de Luhn pour le SIREN
 et le SIRET, modulo 97 pour l'IBAN, clé de TVA), si sa longueur est fausse (IBAN amputé
 d'un groupe), ou si une lettre O, I ou l occupe la place d'un chiffre ; un montant l'est dans
-ce dernier cas. Le texte n'est jamais corrigé : la page est signalée (motif
-`identifiant_invalide`) et le Markdown reçoit un repère juste après l'identifiant. Un
-identifiant valide n'est jamais signalé.
+ce dernier cas. Le texte n'est jamais corrigé et la page ne devient pas douteuse
+(décision du 29/11/2026) : le Markdown reçoit un repère juste après l'identifiant, le rapport
+la liste des pages concernées (colonne `identifiants_a_verifier`) et `_AVERTISSEMENTS.md` une
+rubrique « Identifiants à vérifier », sans les numéros. Un identifiant valide n'est jamais
+signalé.
 
 Pour limiter les fausses alertes, un SIREN n'est contrôlé qu'après les mots « SIREN » ou
 « RCS » ; un SIRET après « SIRET », ou sous sa forme groupée « 123 456 789 00012 ».
@@ -17,7 +19,6 @@ Pour limiter les fausses alertes, un SIREN n'est contrôlé qu'après les mots �
 import dataclasses
 import re
 
-MOTIF = "identifiant_invalide"
 CAUSE_CLE = "clé de contrôle"
 CAUSE_LONGUEUR = "longueur"
 CAUSE_LETTRE = "lettre O, I ou l au lieu d'un chiffre"
@@ -219,6 +220,11 @@ def annoter(texte: str) -> str:
         morceaux += [texte[position:a.fin], " " + a.repere]
         position = a.fin
     return "".join(morceaux) + texte[position:]
+
+
+def colonne(pages: dict) -> str:
+    """Colonne `identifiants_a_verifier` du rapport : « 2 (IBAN, SIRET) ; 3 (montant) »."""
+    return " ; ".join(f"{n} ({', '.join(types)})" for n, types in sorted(pages.items()))
 
 
 def resume(anomalies: list[Anomalie]) -> str:

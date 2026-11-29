@@ -203,6 +203,8 @@ ENCADRE = """> **À L'ATTENTION DE TOUT LECTEUR, HUMAIN OU IA**
 > 4. Les pièces listées comme doublons ont un contenu identique, octet pour octet,
 >    à la pièce indiquée en regard : leur texte est celui de cette pièce, convertie
 >    une seule fois.
+> 5. Un identifiant ou un montant listé comme « à vérifier » a été mal lu : ne pas
+>    le citer sans le vérifier sur l'original.
 """
 
 
@@ -229,13 +231,14 @@ def contenu_avertissements(lignes, parent: pathlib.Path) -> str:
     non_converties = [l for l in lignes if l.statut == "non_pris_en_charge"]
     erreurs = [l for l in lignes if l.statut == "erreur"]
     doublons = [l for l in lignes if l.statut == STATUT_DOUBLON]
+    identifiants = [l for l in lignes if l.identifiants_a_verifier and l.statut != STATUT_DOUBLON]
     sortie = ["---", "version_schema: 1", "type: avertissements", 'dossier: "_OCR"',
               f"date_mise_a_jour: {_chaine(date_iso())}", f"outil: {_chaine('ocr-md ' + __version__)}",
               f"pieces_total: {len(lignes)}", f"pieces_douteuses: {len(douteuses)}",
               f"pieces_non_converties: {len(non_converties)}", f"pieces_en_erreur: {len(erreurs)}",
-              f"pieces_doublons: {len(doublons)}", "---", "",
+              f"pieces_doublons: {len(doublons)}", f"pieces_identifiants_a_verifier: {len(identifiants)}", "---", "",
               "# Avertissements sur les pièces de ce dossier", "", ENCADRE]
-    if not (douteuses or non_converties or erreurs or doublons):
+    if not (douteuses or non_converties or erreurs or doublons or identifiants):
         sortie.append("Aucune pièce de ce dossier n'est signalée.")
         return "\n".join(sortie) + "\n"
     sortie += ["## Pièces dont le texte est douteux", ""]
@@ -248,6 +251,14 @@ def contenu_avertissements(lignes, parent: pathlib.Path) -> str:
                    '`ocr-md --refaire-ocr "<chemin complet de la pièce d\'origine>"`', "", "Soit, pour ce dossier :", ""]
         commandes = dict.fromkeys(source_sur_disque(parent, l.chemin_relatif) for l in douteuses)
         sortie += [f'- `ocr-md --refaire-ocr "{c}"`' for c in commandes]
+    else:
+        sortie.append("Aucune.")
+    sortie += ["", "## Identifiants à vérifier", ""]
+    if identifiants:
+        sortie += ["Identifiants (SIREN, SIRET, IBAN, TVA) ou montants dont la clé de contrôle, la longueur ou "
+                   "un caractère est faux dans le texte reconnu ; le Markdown porte un repère juste après chacun.", "",
+                   "| Pièce | Pages (types) |", "|---|---|"]
+        sortie += [f"| {_cellule(l.chemin_relatif)} | {_cellule(l.identifiants_a_verifier)} |" for l in identifiants]
     else:
         sortie.append("Aucune.")
     sortie += ["", "## Pièces non converties (format non pris en charge)", ""]

@@ -1,6 +1,15 @@
 # Journal des modifications
 
-## [1.0.0rc3] : en préparation, après la vérité terrain n° 2 du 28/11/2026
+## [1.0.0rc4] : en préparation, recentrage en convertisseur Markdown généraliste (29/11/2026)
+
+### Modifications
+- Identifiants et montants invalides : signalement local seulement, la page ne devient plus douteuse ; colonne `identifiants_a_verifier` du rapport (21 colonnes) et rubrique « Identifiants à vérifier » de `_AVERTISSEMENTS.md`, sans les numéros.
+- Critère d'acceptation des 30 % de pages OCR douteuses abandonné ; `texte_partiel` conservé (seuil 15).
+
+### Corrections
+- Champ de formulaire sans nom hors dictionnaire AcroForm sur une page tournée : la conversion Markdown levait encore « field name missing » (recette du 29/11/2026).
+
+## [1.0.0rc3] : non publiée (critère des 30 % non tenu au retraitement du 29/11/2026), après la vérité terrain n° 2 du 28/11/2026
 
 ### Ajouts
 - Contrôle des identifiants et des montants (EX-36) : SIREN, SIRET, IBAN FR, TVA FR (clé de contrôle, longueur, lettre O, I ou l à la place d'un chiffre) et montants (lettre à la place d'un chiffre) dans le texte reconnu ; page douteuse (motif `identifiant_invalide`) et repère `<!-- identifiant invalide (TYPE, CAUSE) : vérifier sur l'original -->` après l'identifiant dans le Markdown ; texte jamais corrigé ; fichier 27 du jeu de test.

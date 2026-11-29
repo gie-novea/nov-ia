@@ -567,3 +567,11 @@ Points tranchés par Claude Code, à confirmer par le commanditaire :
 Reste à faire : retraitement du lot par le commanditaire (règles 6), puis mesure du nombre de pages basculées par `texte_partiel` et `identifiant_invalide` ; étiquette `v1.0.0-rc3` si tout est vert.
 
 Écarts au cahier des charges : aucun (cahier mis à jour).
+
+### rc3 : retraitement du 29/11/2026 (règles 6) et décisions
+
+Retraitement du lot de recette par le commanditaire : 840 pages OCR, 340 douteuses (40,5 %) ; motifs : texte_partiel 172, image_faible_qualite 150, identifiant_invalide 92, densite_anormale 55, aucun_texte_reconnu 36, taux_mots_inconnus 24, taux_mots_fragmentes 2 ; pages basculées par ce seul motif : texte_partiel 84, identifiant_invalide 46 ; une erreur (« field name missing », champ sans nom hors dictionnaire AcroForm : correction de la rc2 incomplète, corrigée). Remonter le seuil de texte_partiel augmente le nombre de pages douteuses (seuil 20 : 41,3 %) ; même désactivé, 30,5 %. La rc3 n'est pas publiée.
+
+Décisions du commanditaire (29/11/2026) : critère des 30 % abandonné ; texte_partiel conservé (seuil 15) ; identifiant_invalide ne rend plus la page douteuse (repère local, colonne `identifiants_a_verifier` du rapport, rubrique « Identifiants à vérifier » de `_AVERTISSEMENTS.md`, sans les numéros). Gel levé et changement de cap : l'outil devient un convertisseur Markdown généraliste (rc4, puis v1.0.0), développé en autonomie complète.
+
+Fait (étape A) : signalement local des identifiants ; schéma du front matter sans le motif ; fichier 27 du jeu de test en statut `ocrise` ; cahier (EX-36, section 7.1, colonnes du rapport), guide administrateur, CHANGELOG.

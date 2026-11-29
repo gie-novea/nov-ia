@@ -166,8 +166,6 @@ def verdict(page: Page, p) -> tuple[str, str]:
         motifs.append(qualite.MOTIF_IMAGE)
     if page.encre is not None and page.indicateurs.mots and pdf.texte_partiel(page.rendement_encre, page.encre, p):
         motifs.append(pdf.MOTIF_TEXTE_PARTIEL)
-    if page.identifiant_invalide:  # indépendant des seuils
-        motifs.append("identifiant_invalide")
     return ("douteuse" if motifs else "bonne"), ("" if v is None else v.niveau)
 
 

@@ -62,8 +62,12 @@ def test_cles():
 def test_fichier_identifiants(jeu_de_test, tmp_path):
     f, source, ocr, corps, journal, _ = traiter(jeu_de_test, tmp_path, "27")
     ligne = rapport.lire(ocr)[source.name]
-    assert ligne.statut == "douteux" and ligne.pages_douteuses == (2, 3)
-    assert ligne.motif_douteux == (ident.MOTIF,)
+    # signalement local (29/11/2026) : la page ne devient pas douteuse
+    assert ligne.statut == "ocrise" and ligne.pages_douteuses == ()
+    assert ligne.identifiants_a_verifier == f["identifiants_a_verifier"]
+    avert = (ocr / "_AVERTISSEMENTS.md").read_text(encoding="utf-8")
+    assert "## Identifiants à vérifier" in avert and f"| {source.name} | {f['identifiants_a_verifier']} |" in avert
+    assert "732 829" not in avert
     pages = re.split(r"<!-- page \d+[^>]*-->", corps)[1:]
     assert REPERE.findall(pages[0]) == []
     for n, attendues in f["anomalies_attendues"].items():

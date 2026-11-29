@@ -24,7 +24,8 @@ TAILLE_MAX_JOURNAL = 5 * 1024 * 1024
 
 COLONNES = ("chemin_relatif", "type", "pages", "statut", "pages_ocr", "pages_douteuses", "motif_douteux",
             "qualite_image", "pages_texte_simple", "revisions_commentaires", "origine_texte", "sorties", "action",
-            "duree_s", "date_traitement", "message", "version_outil", "version_regles", "doublon_de", "sha256")
+            "duree_s", "date_traitement", "message", "version_outil", "version_regles", "doublon_de", "sha256",
+            "identifiants_a_verifier")
 STATUT_DOUBLON = "doublon"  # EX-84 : contenu identique à un fichier déjà retenu dans le lot
 
 
@@ -50,6 +51,7 @@ class LigneRapport:
     version_regles: str = str(VERSION_REGLES)  # vide pour une ligne d'un rapport antérieur à la colonne
     doublon_de: str = ""  # statut « doublon » : chemin relatif du fichier conservé (EX-84)
     sha256: str = ""  # empreinte de la source lue, vide si elle n'a pas été lue (EX-84)
+    identifiants_a_verifier: str = ""  # pages et types d'identifiants invalides, sans les numéros
 
     def vers_csv(self) -> list[str]:
         return [
@@ -59,7 +61,7 @@ class LigneRapport:
             self.revisions_commentaires, self.origine_texte, " | ".join(self.sorties), self.action,
             "" if self.duree_s is None else f"{self.duree_s:.1f}".replace(".", ","),
             self.date_traitement, " ".join(self.message.split()), self.version_outil, self.version_regles,
-            self.doublon_de, self.sha256,
+            self.doublon_de, self.sha256, self.identifiants_a_verifier,
         ]
 
     @classmethod
@@ -80,7 +82,8 @@ class LigneRapport:
             duree_s=float(valeurs["duree_s"].replace(",", ".")) if valeurs["duree_s"] else None,
             date_traitement=valeurs["date_traitement"], message=valeurs["message"],
             version_outil=valeurs["version_outil"], version_regles=valeurs["version_regles"],
-            doublon_de=valeurs["doublon_de"], sha256=valeurs["sha256"])
+            doublon_de=valeurs["doublon_de"], sha256=valeurs["sha256"],
+            identifiants_a_verifier=valeurs["identifiants_a_verifier"])
 
 
 def chemin_rapport(dossier_ocr: pathlib.Path) -> pathlib.Path:

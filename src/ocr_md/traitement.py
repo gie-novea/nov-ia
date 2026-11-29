@@ -508,4 +508,5 @@ def _traiter_element(element, precedente, options, parametres, traiteurs, arret,
         pages_douteuses=resultat.pages_douteuses, motif_douteux=resultat.motifs, qualite_image=resultat.qualite_image,
         pages_texte_simple=resultat.pages_texte_simple,
         revisions_commentaires=resultat.revisions_commentaires, origine_texte=resultat.origine,
-        sorties=tuple(noms), duree_s=duree, date_traitement=_maintenant(), message=resultat.message, sha256=cle)
+        sorties=tuple(noms), duree_s=duree, date_traitement=_maintenant(), message=resultat.message, sha256=cle,
+        identifiants_a_verifier=resultat.identifiants)

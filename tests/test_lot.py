@@ -482,7 +482,7 @@ def test_format_du_rapport(tmp_path, parametres):
     brut = (tmp_path / "P" / "_OCR" / rapport.NOM_RAPPORT).read_bytes()
     assert brut.startswith(b"\xef\xbb\xbf") and b"\r\n" in brut and b"\n" not in brut.replace(b"\r\n", b"")
     lignes = lignes_csv(tmp_path / "P" / "_OCR")
-    assert list(lignes[0].keys()) == list(rapport.COLONNES) and len(rapport.COLONNES) == 20
+    assert list(lignes[0].keys()) == list(rapport.COLONNES) and len(rapport.COLONNES) == 21
     assert lignes[0]["chemin_relatif"] == "D/Offre; « finale ».pdf"
     assert "," in lignes[0]["duree_s"] or lignes[0]["duree_s"] == "0,0"
     assert lignes[1]["sorties"] == "Simple.pdf | Simple.pdf.md"
@@ -565,7 +565,7 @@ def test_version_des_regles(tmp_path, parametres, monkeypatch):
     assert bilan.lignes[0].action == "traite"
     # rapport d'une version sans la colonne : lu, et le fichier est retraité
     texte = (ocr / rapport.NOM_RAPPORT).read_text(encoding="utf-8-sig").splitlines()
-    ancien = [";".join(l.split(";")[:-3]) for l in texte]  # sans version_regles, doublon_de, sha256
+    ancien = [";".join(l.split(";")[:-4]) for l in texte]  # sans version_regles, doublon_de, sha256, identifiants_a_verifier
     (ocr / rapport.NOM_RAPPORT).write_text("\r\n".join(ancien) + "\r\n", encoding="utf-8-sig")
     assert rapport.lire(ocr)["D/a.pdf"].version_regles == ""
     _, _, bilan = lancer(parametres, d)

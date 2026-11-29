@@ -33,6 +33,7 @@ class ResultatTraitement:
     message: str = ""
     orientation_essayee: int = 0       # pages reconnues de nouveau après rotation (journal du lot)
     pages_tournees: int = 0            # pages dont une rotation a été retenue
+    identifiants: str = ""             # colonne identifiants_a_verifier du rapport
 
 
 @dataclasses.dataclass
