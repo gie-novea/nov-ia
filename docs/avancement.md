@@ -628,3 +628,5 @@ Fait : recette de la migration sur un vrai poste Windows conforme, consignée da
 Reste à faire : migration sur un vrai Mac (fiche TM-10, point 3).
 
 Écarts au cahier des charges : aucun.
+
+Publication (29/11/2026) : intégration continue verte sur b2291ac ; étiquette v1.1.1 : tests complets, installation réelle (déblocage compris) et migration depuis ocr-md verts sur Windows, macOS Apple Silicon et macOS Intel ; version v1.1.1 publiée (Latest).
