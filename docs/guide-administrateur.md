@@ -19,14 +19,14 @@ ocr-md est un convertisseur Markdown généraliste pour l'IA (recentrage du 29/1
 
 ## 3. Installation
 
-La source de distribution est l'archive d'une étiquette publiée sur GitHub, installée par `uv` sans Git. Pendant la recette, c'est la version candidate `v1.0.0-rc4` (`https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0-rc4.zip`, publication marquée « pre-release ») ; la version finale `v1.0.0` sera publiée après la recette et le recalibrage des seuils (section 4). Les scripts sont idempotents : les relancer répare une installation sans créer de doublon.
+La source de distribution est l'archive d'une étiquette publiée sur GitHub, installée par `uv` sans Git. C'est la version `v1.0.0` (`https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip`) ; les corrections ultérieures donnent des versions `v1.0.x`, installées de la même façon. Les scripts sont idempotents : les relancer répare une installation sans créer de doublon.
 
 **Windows.** Télécharger l'archive ci-dessus, l'extraire, puis double-cliquer sur `installation\installer-windows.cmd`. Si Windows affiche un avertissement de sécurité sur un fichier téléchargé (SmartScreen, « Le fichier provient d'un autre ordinateur »), choisir « Exécuter quand même », ou cocher « Débloquer » dans les propriétés de l'archive avant de l'extraire.
 
 **macOS (méthode principale).** Ouvrir le Terminal (Applications, Utilitaires) et coller la ligne suivante, qui télécharge l'archive par `curl` (donc sans mise en quarantaine par Gatekeeper) et lance le script d'installation :
 
 ```
-cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0-rc4.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/installer-macos.command
+cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/installer-macos.command
 ```
 
 **macOS (secours).** Extraire l'archive téléchargée par le navigateur, puis double-cliquer sur `installation/installer-macos.command`. Si macOS refuse de l'ouvrir (« développeur non identifié »), faire clic droit sur le fichier, puis « Ouvrir », puis confirmer « Ouvrir ».

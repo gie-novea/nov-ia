@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## [1.0.0] : 29/11/2026, première version stable
+
+Identique à la 1.0.0rc4 (recentrage en convertisseur Markdown généraliste), publiée sans autre changement après une intégration continue verte sur les quatre plateformes (tests complets, installation réelle depuis l'étiquette sous Windows, macOS Apple Silicon et macOS Intel). Les guides et les scripts d'installation désignent l'étiquette `v1.0.0`. Les problèmes d'usage remontés donneront des versions 1.0.x.
+
+### Écarts au cahier des charges
+Aucun.
+
 ## [1.0.0rc4] : recentrage en convertisseur Markdown généraliste (29/11/2026)
 
 ocr-md devient un « convertisseur Markdown ++ » généraliste : préparer en masse des documents de toute nature pour l'IA (moins de tokens et d'énergie, avec signalement des incertitudes), déployable sans droits d'administrateur sur PC et Mac. Les plis de consultation ne sont plus qu'un cas d'usage. Version des règles 7.

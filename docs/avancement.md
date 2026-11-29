@@ -594,3 +594,13 @@ Points tranchés : voir CHANGELOG, rubrique « Choix tranchés par Claude Code �
 Reste à faire : CI verte sur les quatre plateformes, étiquette `v1.0.0-rc4` en préversion ; puis `v1.0.0` si aucune régression n'apparaît.
 
 Écarts au cahier des charges : aucun (cahier mis à jour).
+
+### v1.0.0 (29/11/2026)
+
+Fait : rc4 envoyée (58ece6a, puis 41e0eb6 : apostrophe non échappée dans le message de fin de l'installateur macOS, relevée par la CI) ; CI verte sur Windows, macOS Apple Silicon, macOS Intel et Linux ; étiquette `v1.0.0-rc4` : passe complète des tests et installation réelle depuis l'étiquette vertes ; préversion GitHub publiée. Aucune régression : version 1.0.0, guides, README et scripts sur l'étiquette `v1.0.0`.
+
+Limites connues de la v1 : chiffres sous tampons, signatures et cachets ; écriture manuscrite non transcrite (seul `texte_partiel` signale une page dense peu lue) ; identifiants contrôlés seulement sous leur forme attendue ; répétitions du Markdown de PyMuPDF4LLM non reproduites (garde-fou par repli en texte simple) ; anciens formats Office seulement si LibreOffice est installé ; application de dépôt macOS vérifiée par la CI (compilation, installation) mais pas par un dépôt réel à la souris.
+
+Reste à faire : retours d'usage (versions 1.0.x) ; mesure du volume sur le lot de recette par le commanditaire (`tests/recette/mesure_volume.py`).
+
+Écarts au cahier des charges : aucun.

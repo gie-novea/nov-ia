@@ -15,11 +15,11 @@ Exemples d'usage : rapports annuels et études, contrats et avenants, factures e
 
 Dans le profil de l'utilisateur, sans droits d'administrateur.
 
-- **Windows** : télécharger https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0-rc4.zip, l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
+- **Windows** : télécharger https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip, l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
 - **macOS** : coller dans le Terminal :
 
   ```
-  cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0-rc4.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/installer-macos.command
+  cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/installer-macos.command
   ```
 
 Ensuite : glisser des fichiers ou des dossiers sur l'icône « Convertir en Markdown » du Bureau, ou clic droit, puis « Envoyer vers » (Windows) ou « Actions rapides » (macOS), puis « Convertir en Markdown ».

@@ -10,7 +10,7 @@ Postes : ☐ Windows 10 ☐ Windows 11 ☐ Mac Apple Silicon (macOS ……) ☐ 
 
 Plateformes : Mac Apple Silicon, Mac Intel si le parc en compte, Windows 10, Windows 11.
 
-1. ☐ Windows : télécharger l'archive de la version candidate (https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0-rc4.zip), l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
+1. ☐ Windows : télécharger l'archive de la version (https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip), l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
 2. ☐ macOS : coller la ligne d'installation du guide dans le Terminal ; puis, sur un second poste ou après désinstallation, essayer le secours (double-clic sur le `.command`, clic droit puis « Ouvrir »).
 3. ☐ Aucune demande de mot de passe administrateur ni d'élévation.
 4. ☐ Message final « Installation terminée » ; diagnostic sans ligne `[X]` (sauf module OCR absent, voir TM-04).
