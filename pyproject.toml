@@ -1,6 +1,6 @@
 [project]
 name = "nov-ia"
-version = "1.1.0"
+version = "1.1.1"
 description = "nov-IA, préparateur de documents pour l'IA : convertit PDF (natifs et scannés), images, Office, OpenDocument, RTF, HTML, EPUB et archives en Markdown compact, avec signalement des incertitudes."
 readme = "README.md"
 license = "AGPL-3.0-only"

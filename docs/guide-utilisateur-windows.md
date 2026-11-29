@@ -1,8 +1,14 @@
 # nov-IA sous Windows
 
-nov-IA, préparateur de documents pour l'IA, prépare en masse des documents de toute nature (rapports, contrats, factures, comptes rendus, archives .zip, plis de consultation…) pour une IA comme Claude : un Markdown compact, moins coûteux en tokens que les originaux, qui signale ce qui est incertain. Tout se passe sur le poste : aucun document n'est envoyé ailleurs.
+nov-IA, préparateur de documents pour l'IA, prépare en masse des documents de toute nature (rapports, contrats, factures, archives .zip, plis de consultation…) pour une IA comme Claude : un Markdown compact, moins coûteux en tokens que les originaux, qui signale ce qui est incertain. Tout se passe sur le poste : aucun document n'est envoyé ailleurs.
 
-**Installer (une fois).** Télécharger l'archive de l'outil indiquée par le référent, l'extraire, puis double-cliquer sur `installation\installer-windows.cmd`. Attendre le message « Installation terminée ». Si Windows affiche un avertissement de sécurité, choisir « Exécuter quand même ». Aucun droit d'administrateur n'est nécessaire ; une ancienne installation ocr-md est remplacée.
+**Installer (une fois).** Télécharger l'archive de l'outil indiquée par le référent, l'extraire, puis double-cliquer sur `installation\installer-windows.cmd`. Windows peut afficher cet avertissement :
+
+![Avertissement de sécurité de Windows au lancement de l'installeur](captures/windows-avertissement-securite.png)
+
+Cet avertissement est normal : le script n'est pas signé numériquement. Cliquez sur Exécuter. Attendre ensuite « Installation terminée ». Aucun droit d'administrateur n'est nécessaire ; une ancienne installation ocr-md est remplacée.
+
+> Pour l'éviter, clic droit sur le zip téléchargé > Propriétés > cocher Débloquer, avant d'extraire.
 
 **Lancer.** Deux façons :
 
@@ -37,4 +43,4 @@ Formats lus : PDF (natifs et scannés, reconnus par l'OCR de Windows), images, W
 > **Refaire l'OCR des pages douteuses** (facultatif, si un document important est signalé). Ouvrir le Terminal Windows et taper, en remplaçant le chemin par celui du document d'origine :
 > `nov-ia --refaire-ocr "C:\chemin\vers\le document.pdf"`
 
-**Désinstaller.** Dans le dossier extrait à l'installation (sinon, retélécharger et extraire l'archive https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip), double-cliquer sur `installation\desinstaller-windows.cmd` et répondre aux questions (configuration, puis `uv` : répondre « n » en cas de doute). Les dossiers `_MD` produits ne sont pas touchés.
+**Désinstaller.** Dans le dossier extrait à l'installation (sinon, retélécharger et extraire l'archive https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.1.zip), double-cliquer sur `installation\desinstaller-windows.cmd` et répondre aux questions (configuration, puis `uv` : répondre « n » en cas de doute). Les dossiers `_MD` produits ne sont pas touchés.

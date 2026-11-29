@@ -3,7 +3,7 @@
 
 # Étiquette installée : paramètre unique, à changer ici seulement pour passer d'une version
 # candidate à la version finale (guide administrateur, section 4).
-$Etiquette = "v1.1.0"
+$Etiquette = "v1.1.1"
 # Source de distribution (EX-69) : archive de l'étiquette publiée sur GitHub, installée par uv
 # sans Git (décision du commanditaire du 27/11/2026).
 # Elle peut être remplacée par le paramètre -Source (chemin d'un dossier ou d'un paquet
@@ -20,6 +20,23 @@ function Get-SourceNovIa([string]$Source) {
     if ($Source) { return $Source }
     if ($env:NOV_IA_SOURCE) { return $env:NOV_IA_SOURCE }
     return $SourceParDefaut
+}
+
+function Unblock-Archive {
+    # Marque du Web (recette du 29/11/2026) : un fichier extrait d'une archive téléchargée
+    # déclenche, au double-clic, l'avertissement « L'éditeur n'a pas pu être vérifié » (script
+    # non signé). Les fichiers du dossier extrait (dont les scripts de désinstallation et de mise
+    # à jour) sont débloqués pour que leurs lancements suivants ne le redéclenchent pas. Sans
+    # effet sur un fichier non marqué ; un échec n'interrompt pas l'installation.
+    $racine = Split-Path $PSScriptRoot
+    $n = 0
+    foreach ($f in Get-ChildItem -LiteralPath $racine -Recurse -File -ErrorAction SilentlyContinue) {
+        if (Get-Item -LiteralPath $f.FullName -Stream Zone.Identifier -ErrorAction SilentlyContinue) {
+            Unblock-File -LiteralPath $f.FullName -ErrorAction SilentlyContinue
+            $n++
+        }
+    }
+    if ($n) { Write-Host "Fichiers de l'archive débloqués (marque du Web) : $n" }
 }
 
 function Write-Etape([int]$Numero, [string]$Texte) {

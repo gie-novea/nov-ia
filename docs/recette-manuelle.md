@@ -10,7 +10,7 @@ Postes : ☐ Windows 10 ☐ Windows 11 ☐ Mac Apple Silicon (macOS ……) ☐ 
 
 Plateformes : Mac Apple Silicon, Mac Intel si le parc en compte, Windows 10, Windows 11.
 
-1. ☐ Windows : télécharger l'archive de la version (https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip), l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
+1. ☐ Windows : télécharger l'archive de la version (https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.1.zip), l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
 2. ☐ macOS : coller la ligne d'installation du guide dans le Terminal ; puis, sur un second poste ou après désinstallation, essayer le secours (double-clic sur le `.command`, clic droit puis « Ouvrir »).
 3. ☐ Aucune demande de mot de passe administrateur ni d'élévation.
 4. ☐ Message final « Installation terminée » ; diagnostic sans ligne `[X]` (sauf module OCR absent, voir TM-04).
@@ -124,6 +124,8 @@ Plateformes : toutes.
 1. ☐ Avec une version n installée et un fichier de configuration personnalisé : `mettre-a-jour-…` affiche l'ancienne et la nouvelle version ; `nov-ia --version` affiche n+1 ; configuration conservée ; raccourcis fonctionnels.
 2. ☐ `desinstaller-…` : aucune entrée de menu ne subsiste ; aucun fichier de l'outil dans le profil hors éléments conservés à la demande ; dossiers `_OCR` intacts ; `uv` conservé si on le demande.
 3. ☐ Migration depuis ocr-md : avec ocr-md 1.0.0 installé (raccourcis et configuration personnalisée), lancer l'installeur de nov-IA : la commande `ocr-md` n'existe plus ; les entrées de menu, le raccourci du Bureau ou l'application de dépôt lancent nov-IA ; la configuration personnalisée est reprise ; la relance d'un dossier `_MD` produit par ocr-md ne retraite rien.
+
+Résultat de l'essai du 29/11/2026, Windows, vrai poste, point 3 : conforme (nov-ia 1.1.0 installé, ocr-md retiré, raccourcis du Bureau et « Envoyer vers » fonctionnels). Au double-clic sur `installer-windows.cmd`, avertissement « Fichier ouvert - Avertissement de sécurité / L'éditeur n'a pas pu être vérifié » (marque du Web, script non signé), sans SmartScreen : capture et consigne ajoutées au guide utilisateur Windows ; déblocage des fichiers du dossier extrait par l'installeur à partir de la 1.1.1. macOS : à faire.
 
 Constat : …………………………………………… Date : ………… Visa : …………
 

@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [1.1.1] : 29/11/2026, avertissement de sécurité de Windows à l'installation
+
+Documentation et installeur Windows seulement, après la recette de la migration sur un vrai poste Windows (conforme). Aucun changement de l'outil ni de ses sorties.
+
+### Modifications
+- Guide utilisateur Windows : capture de l'avertissement « Fichier ouvert - Avertissement de sécurité / L'éditeur n'a pas pu être vérifié » affiché au double-clic sur `installer-windows.cmd` (marque du Web, script non signé), consigne « Cliquez sur Exécuter » et remarque sur la case « Débloquer » de l'archive. Guide administrateur et fiche TM-10 (résultat de l'essai) mis à jour.
+- Installeur et script de mise à jour Windows : fichiers du dossier extrait débloqués (`Unblock-File`, sans effet sur un fichier non marqué), pour que la désinstallation et les mises à jour ne redéclenchent pas l'avertissement ; vérifié par l'intégration continue.
+
+### Choix tranchés par Claude Code (option la plus simple pour l'utilisateur)
+- Le déblocage porte sur tout le dossier extrait de l'archive, seul emplacement d'où les scripts sont lancés (l'installeur ne copie aucun script ailleurs) ; le script de mise à jour le fait aussi, pour une archive de version ultérieure.
+
+### Écarts au cahier des charges
+Aucun.
+
 ## [1.1.0] : 29/11/2026, renommage en nov-IA
 
 L'outil s'appelle désormais nov-IA, « préparateur de documents pour l'IA » : une nouvelle version des fichiers, pour l'IA. Aucun changement de verdict : la version des règles reste 7, et un dossier `_MD` déjà produit par ocr-md n'est pas retraité à la relance.

@@ -21,14 +21,14 @@ nov-IA est un convertisseur Markdown généraliste pour l'IA (recentrage du 29/1
 
 ## 3. Installation
 
-La source de distribution est l'archive d'une étiquette publiée sur GitHub, installée par `uv` sans Git. C'est la version `v1.1.0` (`https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip`) ; les corrections ultérieures donnent des versions `v1.1.x`, installées de la même façon. Les scripts sont idempotents : les relancer répare une installation sans créer de doublon.
+La source de distribution est l'archive d'une étiquette publiée sur GitHub, installée par `uv` sans Git. C'est la version `v1.1.1` (`https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.1.zip`) ; les corrections ultérieures donnent des versions `v1.1.x`, installées de la même façon. Les scripts sont idempotents : les relancer répare une installation sans créer de doublon.
 
-**Windows.** Télécharger l'archive ci-dessus, l'extraire, puis double-cliquer sur `installation\installer-windows.cmd`. Si Windows affiche un avertissement de sécurité sur un fichier téléchargé (SmartScreen, « Le fichier provient d'un autre ordinateur »), choisir « Exécuter quand même », ou cocher « Débloquer » dans les propriétés de l'archive avant de l'extraire.
+**Windows.** Télécharger l'archive ci-dessus, l'extraire, puis double-cliquer sur `installation\installer-windows.cmd`. Windows affiche alors « Fichier ouvert - Avertissement de sécurité » (« L'éditeur n'a pas pu être vérifié ») : le script n'est pas signé et l'archive porte la marque du Web ; cliquer sur « Exécuter » (recette du 29/11/2026 : pas de SmartScreen). Pour l'éviter, cocher « Débloquer » dans les propriétés de l'archive avant de l'extraire. L'installeur et le script de mise à jour débloquent ensuite les fichiers du dossier extrait (`Unblock-File`), si bien que la désinstallation et les mises à jour lancées depuis ce dossier ne redéclenchent pas l'avertissement.
 
 **macOS (méthode principale).** Ouvrir le Terminal (Cmd et Espace, taper « Terminal », Entrée ; ou Finder, Applications, Utilitaires, Terminal) et coller la ligne suivante, qui télécharge l'archive par `curl` (donc sans mise en quarantaine par Gatekeeper) et lance le script d'installation :
 
 ```
-cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/installer-macos.command
+cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.1.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/installer-macos.command
 ```
 
 **macOS (secours).** Extraire l'archive téléchargée par le navigateur, puis double-cliquer sur `installation/installer-macos.command`. Si macOS refuse de l'ouvrir (« développeur non identifié »), faire clic droit sur le fichier, puis « Ouvrir », puis confirmer « Ouvrir ».
@@ -47,12 +47,12 @@ L'étiquette installée est un paramètre unique, en tête de `installation/comm
 
 **Passer d'une version candidate à la version finale** (mainteneur, puis référent) :
 
-1. dans le dépôt : version `1.1.0` dans `pyproject.toml` et `src/nov_ia/__init__.py` (puis `uv lock`), seuils recalibrés en recette dans `src/nov_ia/config.py` et `docs/calibrage.md`, rubrique `[1.1.0]` du CHANGELOG, étiquette `v1.1.0` dans les deux scripts communs, la ligne d'installation des guides et le README ; tests et intégration continue verts ;
-2. créer l'étiquette `v1.1.0` sur ce commit, l'envoyer, et publier la version sur GitHub sans la marque « pre-release » ; l'intégration continue vérifie alors l'installation depuis l'étiquette (workflow « installation depuis l'étiquette ») ;
-3. sur chaque poste de recette : télécharger l'archive `v1.1.0`, l'extraire et lancer `installation\mettre-a-jour-windows.cmd` ou `installation/mettre-a-jour-macos.command` (ou, sous macOS, la nouvelle ligne d'installation du guide, qui réinstalle sans doublon) ; contrôler que `nov-ia --version` affiche `1.1.0` et que la configuration est conservée ;
-4. diffuser aux membres les guides désignant `v1.1.0`.
+1. dans le dépôt : version `1.1.1` dans `pyproject.toml` et `src/nov_ia/__init__.py` (puis `uv lock`), seuils recalibrés en recette dans `src/nov_ia/config.py` et `docs/calibrage.md`, rubrique `[1.1.1]` du CHANGELOG, étiquette `v1.1.1` dans les deux scripts communs, la ligne d'installation des guides et le README ; tests et intégration continue verts ;
+2. créer l'étiquette `v1.1.1` sur ce commit, l'envoyer, et publier la version sur GitHub sans la marque « pre-release » ; l'intégration continue vérifie alors l'installation depuis l'étiquette (workflow « installation depuis l'étiquette ») ;
+3. sur chaque poste de recette : télécharger l'archive `v1.1.1`, l'extraire et lancer `installation\mettre-a-jour-windows.cmd` ou `installation/mettre-a-jour-macos.command` (ou, sous macOS, la nouvelle ligne d'installation du guide, qui réinstalle sans doublon) ; contrôler que `nov-ia --version` affiche `1.1.1` et que la configuration est conservée ;
+4. diffuser aux membres les guides désignant `v1.1.1`.
 
-La version définitive (`v1.1.0`, version `1.1.0`) suit les mêmes étapes, publiée comme version stable ; les corrections ultérieures donnent des `v1.1.x`.
+La version définitive (`v1.1.1`, version `1.1.1`) suit les mêmes étapes, publiée comme version stable ; les corrections ultérieures donnent des `v1.1.x`.
 
 **Version des règles et retraitement.** Chaque version de l'outil porte une version des règles (colonne `version_regles` du rapport, champ du front matter), incrémentée à chaque changement de verdict ou de format de sortie. Après une mise à jour qui la change, la relance d'un dossier déjà traité retraite tous ses fichiers, sans `--forcer` ; une mise à jour qui ne la change pas ne retraite rien. Les archives .zip inchangées (même taille, même date) sont ignorées en bloc à la relance, sans réextraction.
 
@@ -65,7 +65,7 @@ La version définitive (`v1.1.0`, version `1.1.0`) suit les mêmes étapes, publ
 Poste de l'utilisateur, sans l'archive : sous Windows, retélécharger et extraire l'archive de la version, puis double-cliquer sur `installation\desinstaller-windows.cmd` ; sous macOS, coller dans le Terminal :
 
 ```
-cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/desinstaller-macos.command
+cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.1.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/desinstaller-macos.command
 ```
 
 ## 6. Connexions réseau de l'installation et de la mise à jour

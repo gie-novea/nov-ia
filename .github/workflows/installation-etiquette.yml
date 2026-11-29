@@ -72,6 +72,10 @@ jobs:
           Expand-Archive $archive -DestinationPath (Join-Path $env:RUNNER_TEMP "archive") -Force
           $dossier = Get-ChildItem (Join-Path $env:RUNNER_TEMP "archive") -Directory -Filter "nov-ia-*" | Select-Object -First 1
           "DOSSIER_ARCHIVE=$($dossier.FullName)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          # Marque du Web posée comme par un navigateur : l'installeur doit la retirer.
+          foreach ($nom in "desinstaller-windows.cmd", "desinstaller-windows.ps1", "mettre-a-jour-windows.cmd") {
+            Set-Content -Path (Join-Path $dossier.FullName "installation\$nom") -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
+          }
 
       - name: Installation par double-clic simulé (Windows)
         if: runner.os == 'Windows'
@@ -91,6 +95,8 @@ jobs:
           $lnk.Name
           if ($lnk.Count -ne 2) { throw "deux entrées « Envoyer vers » attendues" }
           if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) "Convertir en Markdown.lnk"))) { throw "raccourci du Bureau attendu" }
+          $marques = @(Get-ChildItem $env:DOSSIER_ARCHIVE -Recurse -File | Where-Object { Get-Item -LiteralPath $_.FullName -Stream Zone.Identifier -ErrorAction SilentlyContinue })
+          if ($marques.Count) { throw "fichiers encore marqués : $($marques.Name -join ', ')" }
 
       - name: Désinstallation (Windows)
         if: runner.os == 'Windows'

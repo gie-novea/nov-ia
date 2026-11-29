@@ -7,6 +7,7 @@ param([string]$Source = "")
 $source = Get-SourceNovIa $Source
 $etape = 0
 try {
+    Unblock-Archive
     $etape = 1; Write-Etape 1 "Recherche de l'installation"
     $uv = Get-CheminUv
     if (-not $uv) { throw "uv est introuvable : lancer d'abord installer-windows.cmd" }

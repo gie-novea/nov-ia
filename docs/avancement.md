@@ -620,3 +620,11 @@ Reste à faire : recette de la migration sur un vrai poste (fiche TM-10, point 3
 Étiquette v1.1.0 : tests complets verts sur les quatre plateformes ; migration depuis ocr-md verte sur Windows, macOS Apple Silicon et macOS Intel ; installation réelle verte sous Windows, en échec sous macOS par un défaut du seul workflow (la ligne de désinstallation ajoutée au guide macOS était lue avec celle d'installation, d'où une désinstallation immédiate). Workflow corrigé sur main et contrôle relancé sur l'étiquette v1.1.0 (déclenchement manuel), sans la déplacer.
 
 Publication (29/11/2026) : dépôt renommé gie-novea/nov-ia (description mise à jour) ; contrôle relancé sur l'étiquette v1.1.0 : installation réelle et migration depuis ocr-md vertes sur Windows, macOS Apple Silicon et macOS Intel ; version v1.1.0 publiée (Latest) ; note « Renommé nov-IA à partir de la 1.1.0 » en tête des versions v1.0.0 et v1.0.0-rc4.
+
+## Version 1.1.1 : avertissement de sécurité de Windows (29/11/2026)
+
+Fait : recette de la migration sur un vrai poste Windows conforme, consignée dans la fiche TM-10 ; capture de l'avertissement « L'éditeur n'a pas pu être vérifié » et consignes dans le guide utilisateur Windows (650 mots, limite d'une page tenue) ; déblocage récursif du dossier extrait par l'installeur et le script de mise à jour ; contrôle ajouté à l'intégration continue (marque du Web posée sur les scripts de désinstallation et de mise à jour, absente après installation).
+
+Reste à faire : migration sur un vrai Mac (fiche TM-10, point 3).
+
+Écarts au cahier des charges : aucun.

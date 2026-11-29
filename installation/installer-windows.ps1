@@ -7,6 +7,7 @@ $source = Get-SourceNovIa $Source
 $etape = 0
 try {
     Write-Host "Installation de nov-ia (source : $source)"
+    Unblock-Archive
     $etape = 1; Write-Etape 1 "Installation de uv"
     $uv = Install-Uv
     $etape = 2; Write-Etape 2 "Installation de Python $VersionPython géré par uv"

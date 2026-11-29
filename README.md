@@ -31,11 +31,11 @@ Comptage par l'API Anthropic (`count_tokens`, modèle claude-opus-5-5, estimatio
 
 Dans le profil de l'utilisateur, sans droits d'administrateur.
 
-- **Windows** : télécharger https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip, l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
+- **Windows** : télécharger https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.1.zip, l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
 - **macOS** : ouvrir le Terminal (touches Cmd et Espace, taper « Terminal », puis Entrée ; ou, dans le Finder : Applications, puis Utilitaires, puis Terminal), y coller la ligne suivante et appuyer sur Entrée :
 
   ```
-  cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/installer-macos.command
+  cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.1.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/installer-macos.command
   ```
 
 Une installation d'ocr-md (ancien nom de l'outil, jusqu'à la 1.0.0) est retirée automatiquement ; sa configuration est reprise.
@@ -48,7 +48,7 @@ Désinstaller (les dossiers `_MD` produits ne sont jamais touchés ; la configur
 - **macOS** : ouvrir le Terminal comme pour l'installation, y coller la ligne suivante, appuyer sur Entrée et répondre aux questions :
 
   ```
-  cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/desinstaller-macos.command
+  cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.1.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/desinstaller-macos.command
   ```
 
 En ligne de commande : `nov-ia DOSSIER` (Markdown seul), `nov-ia --sortie les-deux DOSSIER` (Markdown et PDF consultable), `nov-ia --metadonnees completes DOSSIER` (front matter complet), `nov-ia --aide`.
