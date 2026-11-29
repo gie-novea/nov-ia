@@ -35,6 +35,19 @@ def profil_isole(monkeypatch, tmp_path):
     monkeypatch.setattr(plateforme, "fichier_configuration", lambda: tmp_path / "profil" / "config.toml")
 
 
+@pytest.fixture(autouse=True)
+def libreoffice_masque(request, monkeypatch):
+    """LibreOffice éventuellement installé sur le poste ne doit pas changer les résultats :
+    il est masqué, sauf pour les tests marqués « libreoffice » (conversion réelle)."""
+    if request.node.get_closest_marker("libreoffice") is None:
+        from ocr_md import formats
+        monkeypatch.setattr(formats, "libreoffice", lambda: None)
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "libreoffice: test qui utilise le LibreOffice réel du poste")
+
+
 @pytest.fixture(scope="session")
 def jeu_de_test(tmp_path_factory):
     """Jeu de test synthétique généré une fois par session : (racine, manifeste)."""

@@ -72,7 +72,7 @@ def test_guides_utilisateur(plateforme):
     texte = (RACINE / "docs" / f"guide-utilisateur-{plateforme}.md").read_text(encoding="utf-8")
     assert texte.count("[CAPTURE :") >= 4
     assert len(texte.split()) <= 650  # une page A4 une fois mis en page
-    for sujet in ("_OCR", "_AVERTISSEMENTS.md", "fenêtre de fin", "douteuses", "non converties", "en erreur",
+    for sujet in ("_MD", "_AVERTISSEMENTS.md", "fenêtre de fin", "douteuses", "non converties", "en erreur",
                   "Claude", "Refaire l'OCR des pages douteuses"):
         assert sujet.lower() in texte.lower(), sujet
     # Commandes : seulement l'encadré « Refaire l'OCR » et, sous macOS, la ligne d'installation

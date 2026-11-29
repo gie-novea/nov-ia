@@ -1,4 +1,4 @@
-"""Sorties : dossier miroir `_OCR`, nommage, règle de relance, écritures atomiques
+"""Sorties : dossier miroir `_MD`, nommage, règle de relance, écritures atomiques
 (EX-50 à EX-53, EX-63, EX-65).
 
 Toutes les écritures passent par `Ecrivain` : chaque sortie est d'abord écrite sous un nom
@@ -12,7 +12,9 @@ import pathlib
 import sys
 import time
 
-NOM_DOSSIER_OCR = "_OCR"
+NOM_DOSSIER_OCR = "_MD"  # dossier de sortie (nom historique de la constante)
+NOM_DOSSIER_ANCIEN = "_OCR"  # versions antérieures à la 1.0.0rc4 : renommé en _MD à la première relance
+NOMS_DOSSIERS_SORTIE = frozenset({NOM_DOSSIER_OCR, NOM_DOSSIER_ANCIEN})  # jamais parcourus ni retraités
 MARQUE_TEMPORAIRE = ".ocr-md-tmp-"
 LONGUEUR_SURE = 240  # au-delà, forme étendue \\?\ sous Windows (limite historique : 260)
 
@@ -39,7 +41,7 @@ def nom_md(source: pathlib.Path) -> str:
 
 
 def dossier_destination(element) -> pathlib.Path:
-    """Dossier miroir de la source dans `_OCR` (EX-50)."""
+    """Dossier miroir de la source dans `_MD` (EX-50)."""
     relatif_dossier = pathlib.PurePosixPath(element.relatif).parent
     return element.parent / NOM_DOSSIER_OCR / pathlib.Path(*relatif_dossier.parts)
 
@@ -51,7 +53,8 @@ def sorties_prevues(element, sortie: str) -> dict[str, pathlib.Path]:
     prevues = {}
     if sortie in ("pdf", "les-deux") and element.type in ("pdf", "image"):
         prevues["pdf"] = dossier / nom_pdf(element.source, element.type)
-    if sortie in ("md", "les-deux") and element.type in ("pdf", "image", "docx", "xlsx", "pptx"):
+    if sortie in ("md", "les-deux") and element.type in ("pdf", "image", "docx", "xlsx", "pptx", "odt", "rtf",
+                                                          "html", "epub", "txt", "md", "csv", "doc", "xls", "ppt"):
         prevues["md"] = dossier / nom_md(element.source)
     return prevues
 

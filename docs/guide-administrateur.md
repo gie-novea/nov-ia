@@ -4,7 +4,7 @@ Destiné au référent technique qui installe l'outil, le règle et traite les i
 
 ## 1. Ce que fait l'outil
 
-ocr-md rend lisibles les pièces d'un pli de candidature (PDF, images, .docx, .xlsx, .xlsm, .pptx, et le contenu des archives .zip) : il produit, dans un dossier `_OCR` placé à côté du dossier traité, un PDF consultable (texte sélectionnable et cherchable) et un Markdown destiné à une IA, avec un rapport (`ocr_rapport.csv`), un fichier d'avertissements (`_AVERTISSEMENTS.md`) et un journal (`ocr_journal.log`). La reconnaissance de caractères (OCR) utilise le moteur du système : `Windows.Media.Ocr` sous Windows, Apple Vision sous macOS. Aucun document ne quitte le poste : l'outil ne se connecte jamais au réseau pendant un traitement (EX-03).
+ocr-md est un convertisseur Markdown généraliste pour l'IA (recentrage du 29/11/2026) : il convertit en masse des documents de toute nature (PDF natifs et scannés, images, .docx, .xlsx, .xlsm, .pptx, .odt, .rtf, .html, .epub, .txt, .md, .csv, contenu des archives .zip ; .doc, .xls, .ppt, .pps si LibreOffice est installé) en Markdown compact destiné à une IA, en signalant les incertitudes. Il produit, dans un dossier `_MD` placé à côté du dossier traité, un Markdown par document et, sur demande (`--sortie les-deux` ou `pdf`), un PDF consultable pour les PDF et les images, avec un rapport (`ocr_rapport.csv`), un fichier d'avertissements (`_AVERTISSEMENTS.md`) et un journal (`ocr_journal.log`). La reconnaissance de caractères (OCR) utilise le moteur du système : `Windows.Media.Ocr` sous Windows, Apple Vision sous macOS ; les formats ODT, RTF, HTML et EPUB passent par pandoc, embarqué dans l'installation (paquet `pypandoc-binary`). Aucun document ne quitte le poste : l'outil ne se connecte jamais au réseau pendant un traitement (EX-03). Le front matter est compact par défaut (six champs) ; `--metadonnees completes` donne le schéma complet. Un dossier `_OCR` d'une version antérieure est renommé en `_MD` à la première relance.
 
 ## 2. Prérequis
 
@@ -19,14 +19,14 @@ ocr-md rend lisibles les pièces d'un pli de candidature (PDF, images, .docx, .x
 
 ## 3. Installation
 
-La source de distribution est l'archive d'une étiquette publiée sur GitHub, installée par `uv` sans Git. Pendant la recette, c'est la version candidate `v1.0.0-rc1` (`https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0-rc1.zip`, publication marquée « pre-release ») ; la version finale `v1.0.0` sera publiée après la recette et le recalibrage des seuils (section 4). Les scripts sont idempotents : les relancer répare une installation sans créer de doublon.
+La source de distribution est l'archive d'une étiquette publiée sur GitHub, installée par `uv` sans Git. Pendant la recette, c'est la version candidate `v1.0.0-rc4` (`https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0-rc4.zip`, publication marquée « pre-release ») ; la version finale `v1.0.0` sera publiée après la recette et le recalibrage des seuils (section 4). Les scripts sont idempotents : les relancer répare une installation sans créer de doublon.
 
 **Windows.** Télécharger l'archive ci-dessus, l'extraire, puis double-cliquer sur `installation\installer-windows.cmd`. Si Windows affiche un avertissement de sécurité sur un fichier téléchargé (SmartScreen, « Le fichier provient d'un autre ordinateur »), choisir « Exécuter quand même », ou cocher « Débloquer » dans les propriétés de l'archive avant de l'extraire.
 
 **macOS (méthode principale).** Ouvrir le Terminal (Applications, Utilitaires) et coller la ligne suivante, qui télécharge l'archive par `curl` (donc sans mise en quarantaine par Gatekeeper) et lance le script d'installation :
 
 ```
-cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0-rc1.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/installer-macos.command
+cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0-rc4.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/installer-macos.command
 ```
 
 **macOS (secours).** Extraire l'archive téléchargée par le navigateur, puis double-cliquer sur `installation/installer-macos.command`. Si macOS refuse de l'ouvrir (« développeur non identifié »), faire clic droit sur le fichier, puis « Ouvrir », puis confirmer « Ouvrir ».
@@ -48,15 +48,15 @@ L'étiquette installée est un paramètre unique, en tête de `installation/comm
 3. sur chaque poste de recette : télécharger l'archive `v1.0.0`, l'extraire et lancer `installation\mettre-a-jour-windows.cmd` ou `installation/mettre-a-jour-macos.command` (ou, sous macOS, la nouvelle ligne d'installation du guide, qui réinstalle sans doublon) ; contrôler que `ocr-md --version` affiche `1.0.0` et que la configuration est conservée ;
 4. diffuser aux membres les guides désignant `v1.0.0`.
 
-Une nouvelle version candidate (`v1.0.0-rc2`, version `1.0.0rc2`) suit les mêmes étapes, publiée en « pre-release ».
+La version définitive (`v1.0.0`, version `1.0.0`) suit les mêmes étapes, publiée comme version stable ; les corrections ultérieures donnent des `v1.0.x`.
 
 **Version des règles et retraitement.** Chaque version de l'outil porte une version des règles (colonne `version_regles` du rapport, champ du front matter), incrémentée à chaque changement de verdict ou de format de sortie. Après une mise à jour qui la change, la relance d'un dossier déjà traité retraite tous ses fichiers, sans `--forcer` ; une mise à jour qui ne la change pas ne retraite rien. Les archives .zip inchangées (même taille, même date) sont ignorées en bloc à la relance, sans réextraction.
 
-**Doublons** (EX-84). Dans un même dossier `_OCR`, un fichier identique octet pour octet à un autre (empreinte SHA-256, colonne `sha256` du rapport) n'est converti qu'une fois. Le fichier retenu est le premier hors archive, dans l'ordre alphabétique des chemins, puis le premier des archives : quand `Candidatures.zip` reproduit le dossier `Candidatures`, ce sont les fichiers du dossier qui sont convertis. Les copies ont le statut `doublon`, la colonne `doublon_de` désigne le fichier retenu ; elles n'ont aucune sortie et figurent dans la rubrique « Doublons » de `_AVERTISSEMENTS.md`. Le passage de la version des règles 2 à 3 (détection des doublons) retraite un dossier déjà traité par la rc2 ; les sorties des fichiers devenus doublons sont supprimées.
+**Doublons** (EX-84). Dans un même dossier `_MD`, un fichier identique octet pour octet à un autre (empreinte SHA-256, colonne `sha256` du rapport) n'est converti qu'une fois. Le fichier retenu est le premier hors archive, dans l'ordre alphabétique des chemins, puis le premier des archives : quand `Candidatures.zip` reproduit le dossier `Candidatures`, ce sont les fichiers du dossier qui sont convertis. Les copies ont le statut `doublon`, la colonne `doublon_de` désigne le fichier retenu ; elles n'ont aucune sortie et figurent dans la rubrique « Doublons » de `_AVERTISSEMENTS.md`. Le passage de la version des règles 2 à 3 (détection des doublons) retraite un dossier déjà traité par la rc2 ; les sorties des fichiers devenus doublons sont supprimées.
 
 ## 5. Désinstallation
 
-`installation\desinstaller-windows.cmd` ou `installation/desinstaller-macos.command` : retrait des trois raccourcis, désinstallation de l'outil (`uv tool uninstall`), suppression du dossier temporaire ; suppression du fichier de configuration après confirmation ; désinstallation de `uv` et de ses Pythons proposée, jamais imposée (d'autres outils peuvent en dépendre). Les dossiers `_OCR` produits ne sont jamais touchés (EX-73).
+`installation\desinstaller-windows.cmd` ou `installation/desinstaller-macos.command` : retrait des trois raccourcis, désinstallation de l'outil (`uv tool uninstall`), suppression du dossier temporaire ; suppression du fichier de configuration après confirmation ; désinstallation de `uv` et de ses Pythons proposée, jamais imposée (d'autres outils peuvent en dépendre). Les dossiers `_MD` produits ne sont jamais touchés (EX-73).
 
 ## 6. Connexions réseau de l'installation et de la mise à jour
 
@@ -82,8 +82,8 @@ Liste établie d'après le fonctionnement de `uv` et de GitHub ; à confirmer en
 | Python 3.12 | `uv python dir` | `uv python dir` |
 | Configuration | `%APPDATA%\ocr-md\config.toml` | `~/Library/Application Support/ocr-md/config.toml` |
 | Dossier temporaire | `%LOCALAPPDATA%\ocr-md\temp` | `~/Library/Caches/ocr-md/temp` |
-| Raccourcis | `%APPDATA%\Microsoft\Windows\SendTo\OCR - ….lnk` | `~/Library/Services/OCR - ….workflow` |
-| Sorties | dossier `_OCR` à côté du dossier ou du fichier traité | idem |
+| Raccourcis | `%APPDATA%\Microsoft\Windows\SendTo\Convertir en Markdown….lnk` (deux entrées) et `Convertir en Markdown.lnk` sur le Bureau (dépôt de fichiers) | `~/Library/Services/Convertir en Markdown….workflow` (deux Actions rapides), application de dépôt `~/Applications/Convertir en Markdown.app` et son lien sur le Bureau |
+| Sorties | dossier `_MD` à côté du dossier ou du fichier traité | idem |
 
 `ocr-md verifier` affiche les emplacements de la configuration et du dossier temporaire et contrôle qu'ils sont accessibles en écriture.
 
@@ -171,13 +171,13 @@ uv run python tests/calibrage.py DOSSIER --moteur systeme
 
 1. préparer le gabarit, prérempli d'un échantillon de pages tiré du journal (pages douteuses par l'image, images médiocres, pages bonnes, pages douteuses par le texte) :
    ```
-   uv run python tests/recalibrage.py gabarit "CHEMIN\_OCR" --nombre 20 --sortie verite-terrain.csv
+   uv run python tests/recalibrage.py gabarit "CHEMIN\_MD" --nombre 20 --sortie verite-terrain.csv
    ```
    Un gabarit vide est aussi fourni : `docs/gabarit-verite-terrain.csv` (colonnes `fichier`, `page`, `verdict`, séparateur point-virgule, ouvrable dans Excel) ;
 2. ouvrir chaque page dans le PDF d'origine et remplir la colonne `verdict` : « correct », « erreurs ponctuelles » (ou « erreurs ») ou « mauvais » ;
 3. calculer les seuils proposés :
    ```
-   uv run python tests/recalibrage.py calibrer "CHEMIN\_OCR" verite-terrain.csv
+   uv run python tests/recalibrage.py calibrer "CHEMIN\_MD" verite-terrain.csv
    ```
    Le script affiche, page par page, les mesures, le jugement, le verdict actuel et le verdict proposé, le nombre d'erreurs avant et après, et un extrait de fichier de configuration TOML à reporter dans `config.toml` (section 8). « Erreurs ponctuelles » ne compte pas par défaut (`--ponctuelles bonne` ou `--ponctuelles douteuse` pour lui donner un sens) ; une page « mauvais » jugée bonne coûte deux fois une fausse alerte (`--poids-oubli`).
 
@@ -197,7 +197,7 @@ Incidents courants :
 - **Fichiers kDrive « en ligne uniquement »** : l'outil tente le téléchargement pendant `delai_hydratation_s` secondes, puis met le fichier en erreur (message ci-dessous). Rendre le dossier disponible hors ligne dans le client kDrive, puis relancer.
 - **Chemins longs (Windows)** : pris en charge sans réglage (forme étendue des chemins) ; si une erreur persiste, rapprocher le dossier de la racine du disque.
 - **Sélection de très nombreux fichiers (Windows)** : au-delà de 90 % de la longueur maximale de la ligne de commande, l'outil le signale ; sélectionner plutôt le dossier.
-- **Fenêtre absente** : sans affichage possible, l'outil montre une notification en fin de lot et écrit sa progression dans `_OCR/_EN_COURS.txt`.
+- **Fenêtre absente** : sans affichage possible, l'outil montre une notification en fin de lot et écrit sa progression dans `_MD/_EN_COURS.txt`.
 
 ## 11. Messages de l'outil
 
@@ -210,7 +210,10 @@ Chaque message du rapport, de la fenêtre de fin ou de la ligne de commande, ave
 - « lecture impossible : … ». Cause : fichier verrouillé, supprimé ou inaccessible pendant le traitement. Remède : fermer l'application qui l'utilise, vérifier les droits, relancer.
 - « fichier ou dossier introuvable ». Cause : chemin passé en argument inexistant (déplacé ou renommé entre la sélection et le traitement). Remède : relancer sur l'emplacement actuel.
 - « format non pris en charge ». Cause : extension inconnue de l'outil. Remède : convertir la pièce en PDF si elle doit être lue.
-- « ancien format Office : l'enregistrer au format .docx, .xlsx ou .pptx, ou en PDF, puis relancer ». Cause : .doc, .xls, .ppt, .pps. Remède : celui du message.
+- « ancien format Office : installer LibreOffice pour qu'il soit converti automatiquement, ou l'enregistrer au format .docx, .xlsx ou .pptx, ou en PDF, puis relancer ». Cause : .doc, .xls, .ppt, .pps sans LibreOffice sur le poste. Remède : installer LibreOffice (détecté automatiquement, y compris dans le profil), ou celui du message.
+- « conversion par LibreOffice impossible : ouvrir le fichier dans son application, l'enregistrer au format récent, puis relancer ». Cause : LibreOffice n'a pas converti le fichier (endommagé, protégé, délai de 300 s dépassé). Remède : celui du message.
+- « convertisseur pandoc introuvable : relancer le script d'installation ». Cause : installation incomplète (paquet `pypandoc-binary` absent). Remède : celui du message.
+- « document … endommagé ou illisible : l'ouvrir dans son application, l'enregistrer de nouveau, puis relancer » ; « conversion interrompue après … s : document trop volumineux ou endommagé ». Cause : pandoc n'a pas converti un document ODT, RTF, HTML ou EPUB. Remède : celui du message.
 - « e-mail non pris en charge : enregistrer les pièces jointes et les traiter séparément ». Cause : .eml, .msg. Remède : celui du message.
 - « PDF protégé par mot de passe ». Cause : PDF chiffré. Remède : obtenir une version sans mot de passe auprès de l'expéditeur.
 - « PDF endommagé ». Cause : fichier tronqué ou corrompu, irrécupérable. Remède : demander une nouvelle copie.
@@ -222,7 +225,7 @@ Chaque message du rapport, de la fenêtre de fin ou de la ligne de commande, ave
 - « archive trop volumineuse une fois décompressée (… Mo, maximum … Mo) : l'extraire, puis traiter le dossier extrait ». Cause : contenu au-delà de `archive_taille_max_mo`. Remède : celui du message, ou relever le paramètre (section 8).
 - « archive contenue dans une archive elle-même contenue dans une archive : l'extraire, puis traiter le dossier extrait ». Cause : troisième niveau d'archive (un seul niveau d'imbrication est extrait). Remède : celui du message.
 - « archive compressée par une méthode non prise en charge : l'extraire, puis traiter le dossier extrait ». Cause : méthode de compression que Python ne lit pas (Deflate64, par exemple). Remède : celui du message.
-- « la copie produite dans _OCR ne conserve pas la validité de la signature ; l'original signé reste la référence ». Cause : PDF signé électroniquement. Remède : aucun ; citer l'original pour toute question de signature.
+- « la copie produite dans _MD ne conserve pas la validité de la signature ; l'original signé reste la référence ». Cause : PDF signé électroniquement. Remède : aucun ; citer l'original pour toute question de signature.
 - « image illisible ou endommagée ». Cause : image corrompue ou format interne non lu. Remède : réenregistrer l'image (PNG ou JPEG).
 - « image de faible qualité : … ». Cause : page reconnue à partir d'une image de très basse résolution, ou d'une image médiocre (basse résolution, floue, peu contrastée ou bruitée) dont le texte reconnu est aussi limite (causes en clair, page par page) ; la page est douteuse. Remède : vérifier sur l'original ; demander un meilleur scan si la page compte.
 - « fichier Office protégé par mot de passe : l'enregistrer sans mot de passe dans son application, puis relancer ». Remède : celui du message.
@@ -245,7 +248,7 @@ Chaque message du rapport, de la fenêtre de fin ou de la ligne de commande, ave
 **Diagnostic et raccourcis (`ocr-md verifier`, scripts)**
 
 - « aucun moteur OCR du système sur la plateforme … » ; « bibliothèque du moteur OCR absente : … » ; « création du moteur Windows.Media.Ocr impossible (… ». Cause : moteur indisponible ou installation incomplète. Remède : relancer le script d'installation ; sous Windows, vérifier le module OCR français.
-- « lanceur … » ; « création du raccourci … ». Cause : installation incomplète ou dossier « Envoyer vers » inaccessible. Remède : relancer le script d'installation.
+- « lanceur … » ; « création du raccourci … » ; « création de l'application … ». Cause : installation incomplète ou dossier « Envoyer vers », Bureau ou `~/Applications` inaccessible, ou `osacompile` en échec (macOS). Remède : relancer le script d'installation.
 - « raccourcis disponibles sous Windows et macOS seulement ». Cause : autre système. Remède : aucun.
 
 ## 12. Licence et code source

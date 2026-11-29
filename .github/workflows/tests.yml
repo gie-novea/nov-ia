@@ -121,11 +121,12 @@ jobs:
           OCR_MD_SOURCE: https://github.com/${{ github.repository }}/archive/${{ github.sha }}.zip
         run: |
           $sendto = Join-Path $env:APPDATA "Microsoft\Windows\SendTo"
-          function Get-Raccourcis { @(Get-ChildItem -LiteralPath $sendto -Filter "OCR - *.lnk") }
+          $bureau = [Environment]::GetFolderPath('Desktop')
+          function Get-Raccourcis { @(Get-ChildItem -LiteralPath $sendto -Filter "Convertir en Markdown*.lnk") + @(Get-ChildItem -LiteralPath $bureau -Filter "Convertir en Markdown.lnk") }
           installation\installer-windows.cmd
           if ($LASTEXITCODE -ne 0) { throw "installation en échec" }
           (Get-Raccourcis).Name
-          if ((Get-Raccourcis).Count -ne 3) { throw "trois raccourcis attendus" }
+          if ((Get-Raccourcis).Count -ne 3) { throw "trois raccourcis attendus (deux entrées « Envoyer vers », un sur le Bureau)" }
           foreach ($d in (uv tool dir), (uv python dir)) { "poids : {0:N0} Mo  {1}" -f ((Get-ChildItem $d -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB), $d }
           installation\installer-windows.cmd
           if ($LASTEXITCODE -ne 0 -or (Get-Raccourcis).Count -ne 3) { throw "seconde installation en échec ou doublon" }
@@ -144,15 +145,16 @@ jobs:
           OCR_MD_SOURCE: https://github.com/${{ github.repository }}/archive/${{ github.sha }}.zip
         run: |
           set -e
-          compter() { ls -d "$HOME/Library/Services/OCR - "*.workflow 2>/dev/null | wc -l | tr -d ' '; }
+          compter() { ls -d "$HOME/Library/Services/Convertir en Markdown"*.workflow "$HOME/Applications/Convertir en Markdown.app" "$HOME/Desktop/Convertir en Markdown.app" 2>/dev/null | wc -l | tr -d ' '; }
           ./installation/installer-macos.command
           ls "$HOME/Library/Services"
-          [ "$(compter)" = "3" ] || { echo "trois Actions rapides attendues"; exit 1; }
-          for w in "$HOME/Library/Services/OCR - "*.workflow; do plutil -lint "$w/Contents/document.wflow" "$w/Contents/Info.plist"; done
+          [ "$(compter)" = "4" ] || { echo "deux Actions rapides, l'application de dépôt et son lien attendus"; exit 1; }
+          for w in "$HOME/Library/Services/Convertir en Markdown"*.workflow; do plutil -lint "$w/Contents/document.wflow" "$w/Contents/Info.plist"; done
+          osadecompile "$HOME/Applications/Convertir en Markdown.app" | grep -q "on open"
           du -sh "$(uv tool dir)" "$(uv python dir)" | sed 's/^/poids : /'
           ./installation/installer-macos.command
-          [ "$(compter)" = "3" ] || { echo "doublon après la seconde installation"; exit 1; }
+          [ "$(compter)" = "4" ] || { echo "doublon après la seconde installation"; exit 1; }
           ./installation/mettre-a-jour-macos.command
           ./installation/desinstaller-macos.command oui non
-          [ "$(compter)" = "0" ] || { echo "Actions rapides restantes"; exit 1; }
+          [ "$(compter)" = "0" ] || { echo "raccourcis restants"; exit 1; }
           if uv tool list | grep -q "ocr-md"; then echo "outil encore installé"; exit 1; fi

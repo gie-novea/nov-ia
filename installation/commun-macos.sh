@@ -3,7 +3,7 @@
 
 # Étiquette installée : paramètre unique, à changer ici seulement pour passer d'une version
 # candidate à la version finale (guide administrateur, section 4).
-ETIQUETTE="v1.0.0-rc1"
+ETIQUETTE="v1.0.0-rc4"
 # Source de distribution (EX-69) : archive de l'étiquette publiée sur GitHub, installée par uv
 # sans Git (décision du commanditaire du 27/11/2026).
 # Elle peut être remplacée par le premier argument du script (chemin d'un dossier ou d'un

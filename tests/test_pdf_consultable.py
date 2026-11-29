@@ -43,6 +43,7 @@ def par_chemin(m, chemin):
 
 def lancer(parametres, m, *arguments, moteur=None, arret=None):
     moteur = moteur or MoteurFactice(m["ocr_factice"])
+    arguments = arguments if "--sortie" in map(str, arguments) else ("--sortie", "les-deux", *arguments)  # ancien défaut
     options = cli.analyser([str(a) for a in arguments])
     bilan = traitement.BilanLot()
     code = traitement.executer(options, parametres, moteur=moteur, arret=arret, bilan=bilan)
@@ -51,11 +52,11 @@ def lancer(parametres, m, *arguments, moteur=None, arret=None):
 
 def sortie(copie, relatif, suffixe=""):
     """Sortie d'un fichier quand les dossiers du jeu (pdf, images...) sont passés en entrée."""
-    return copie / "_OCR" / (relatif + suffixe)
+    return copie / "_MD" / (relatif + suffixe)
 
 
 def lignes(copie):
-    return {l.chemin_relatif: l for l in rapport.lire(copie / "_OCR").values()}
+    return {l.chemin_relatif: l for l in rapport.lire(copie / "_MD").values()}
 
 
 def pdftotext(chemin):
@@ -219,7 +220,7 @@ def test_calque_sur_page_pivotee(tmp_path, parametres, rotation):
     moteur = MoteurFactice({"4242": fab.verite_ocr(src[0], 300, transfo, taille)})
     options = cli.analyser(["--sortie", "pdf", str(tmp_path / "P" / "pivote.pdf")])
     traitement.executer(options, parametres, moteur=moteur)
-    resultat = pymupdf.open(tmp_path / "P" / "_OCR" / "pivote.pdf")[0]
+    resultat = pymupdf.open(tmp_path / "P" / "_MD" / "pivote.pdf")[0]
     assert moteur.appels == [4242]
     for mot in ("groupement", "réalisera", "MOTROTATION01"):
         assert resultat.search_for(mot), mot
@@ -233,7 +234,7 @@ def test_pdf_natif_copie_a_l_identique(jeu, parametres):
     lancer(parametres, m, "--sortie", "pdf", copie / "pdf" / "01_natif.pdf", copie / "pdf" / "20_couche_saine.pdf")
     for nom in ("01_natif.pdf", "20_couche_saine.pdf"):
         a = hashlib.sha256((copie / "pdf" / nom).read_bytes()).hexdigest()
-        b = hashlib.sha256((copie / "pdf" / "_OCR" / nom).read_bytes()).hexdigest()
+        b = hashlib.sha256((copie / "pdf" / "_MD" / nom).read_bytes()).hexdigest()
         assert a == b
 
 
@@ -241,13 +242,13 @@ def test_pdf_natif_copie_a_l_identique(jeu, parametres):
 def test_metadonnees_d_avertissement(jeu, parametres):
     copie, m = jeu
     lancer(parametres, m, "--sortie", "pdf", copie / "pdf" / "02_scanne.pdf", copie / "erreurs")
-    sain = pymupdf.open(copie / "pdf" / "_OCR" / "02_scanne.pdf").metadata
+    sain = pymupdf.open(copie / "pdf" / "_MD" / "02_scanne.pdf").metadata
     assert sain["keywords"].startswith("qualite_texte=bonne; pages_ocr=1,2,3,4; moteur_ocr=factice; ocr-md")
-    douteux = pymupdf.open(copie / "_OCR" / "erreurs" / "13b_tronque_recuperable.pdf").metadata
+    douteux = pymupdf.open(copie / "_MD" / "erreurs" / "13b_tronque_recuperable.pdf").metadata
     assert douteux["subject"].startswith("TEXTE DOUTEUX pages 1, 2, 3, 4 : ne pas citer ces pages sans vérification")
     assert douteux["keywords"].startswith("qualite_texte=douteuse; pages_douteuses=1,2,3,4; origine=")
     if shutil.which("pdfinfo"):
-        info = subprocess.run(["pdfinfo", "-enc", "UTF-8", str(copie / "pdf" / "_OCR" / "02_scanne.pdf")],
+        info = subprocess.run(["pdfinfo", "-enc", "UTF-8", str(copie / "pdf" / "_MD" / "02_scanne.pdf")],
                               capture_output=True).stdout.decode("utf-8")
         assert "qualite_texte=bonne" in info
 
@@ -269,11 +270,11 @@ def test_metadonnees_d_origine_conservees():
 def test_images_en_pdf(jeu, parametres):
     copie, m = jeu
     lancer(parametres, m, copie / "images")
-    tiff = pymupdf.open(copie / "_OCR" / "images" / "10_trois_trames.tiff.pdf")
+    tiff = pymupdf.open(copie / "_MD" / "images" / "10_trois_trames.tiff.pdf")
     assert tiff.page_count == 3
-    md = (copie / "_OCR" / "images" / "10_trois_trames.tiff.md").read_text(encoding="utf-8")
+    md = (copie / "_MD" / "images" / "10_trois_trames.tiff.md").read_text(encoding="utf-8")
     assert [l for l in md.splitlines() if l.startswith("<!-- page ")] == [f"<!-- page {i} : texte issu d'OCR ; vérifier chiffres et références sur l'original -->" for i in (1, 2, 3)]
-    jpeg = pymupdf.open(copie / "_OCR" / "images" / "10_exif6.jpg.pdf")
+    jpeg = pymupdf.open(copie / "_MD" / "images" / "10_exif6.jpg.pdf")
     page = jpeg[0]
     assert page.rect.height > page.rect.width  # redressé
     pix = page.get_pixmap(dpi=100, colorspace=pymupdf.csGRAY)
@@ -298,7 +299,7 @@ def test_page_a0_resolution_reduite(tmp_path, parametres):
     moteur = MoteurLimite({})
     options = cli.analyser(["--sortie", "pdf", str(tmp_path / "P" / "a0.pdf")])
     assert traitement.executer(options, parametres, moteur=moteur) == 0
-    journal = (tmp_path / "P" / "_OCR" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")
+    journal = (tmp_path / "P" / "_MD" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")
     assert "résolution réduite de 300 à 213 dpi" in journal
     assert "langue fr-FR" in journal and "300 dpi" in journal
 
@@ -321,9 +322,9 @@ def test_pdf_temporaire_supprime_en_sortie_md(jeu, parametres, cas):
            arret=arret)
     temporaire = plateforme.dossier_temporaire()
     assert not temporaire.exists() or not any(temporaire.iterdir())
-    assert not list((copie / "pdf" / "_OCR").glob("*.pdf")) if (copie / "pdf" / "_OCR").exists() else True
+    assert not list((copie / "pdf" / "_MD").glob("*.pdf")) if (copie / "pdf" / "_MD").exists() else True
     if cas == "reussi":
-        assert (copie / "pdf" / "_OCR" / "02_scanne.pdf.md").is_file()
+        assert (copie / "pdf" / "_MD" / "02_scanne.pdf.md").is_file()
 
 
 @pytest.mark.exigence("EX-71", "EX-12")
@@ -337,7 +338,7 @@ def test_moteur_indisponible(jeu, parametres, monkeypatch):
     monkeypatch.setattr(ocr, "moteur_systeme", absent)
     options = cli.analyser(["--sortie", "pdf", str(copie / "pdf" / "01_natif.pdf"), str(copie / "pdf" / "02_scanne.pdf")])
     assert traitement.executer(options, parametres) == 1
-    l = rapport.lire(copie / "pdf" / "_OCR")
+    l = rapport.lire(copie / "pdf" / "_MD")
     assert l["01_natif.pdf"].statut == "natif"
     assert l["02_scanne.pdf"].statut == "erreur" and l["02_scanne.pdf"].message == ocr.message_moteur_absent()
     # Lot ne contenant que des fichiers à reconnaître : aucun n'a pu être traité, code 3 (EX-12).

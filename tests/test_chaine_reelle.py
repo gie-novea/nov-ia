@@ -46,13 +46,13 @@ def test_pdf_consultable_avec_le_moteur_reel(jeu_de_test, tmp_path, parametres):
         shutil.copyfile(racine / rel, parent / rel)
     options = cli.analyser(["--sortie", "les-deux", str(parent / "pdf"), str(parent / "images")])
     assert traitement.executer(options, parametres) == 0
-    lignes = rapport.lire(parent / "_OCR")
-    journal = (parent / "_OCR" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")
+    lignes = rapport.lire(parent / "_MD")
+    journal = (parent / "_MD" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")
     assert moteur.description().split(" (")[0] in journal  # « Apple Vision » ou « Windows.Media.Ocr »
     for rel in FICHIERS:
         f = next(x for x in m["fichiers"] if x["chemin"] == rel)
         nom_pdf = rel if rel.endswith(".pdf") else rel + ".pdf"
-        pages = texte_pages(parent / "_OCR" / nom_pdf)
+        pages = texte_pages(parent / "_MD" / nom_pdf)
         for n, cat in enumerate(f["categories"]):
             if cat != "image":
                 continue
@@ -60,7 +60,7 @@ def test_pdf_consultable_avec_le_moteur_reel(jeu_de_test, tmp_path, parametres):
             print(f"{moteur.nom} : {rel} page {n + 1} : {taux:.1%} (PDF consultable)")
             assert taux >= SEUIL, (rel, n + 1, taux)
         assert lignes[rel].pages_ocr == tuple(i + 1 for i, c in enumerate(f["categories"]) if c == "image")
-        md = (parent / "_OCR" / (rel + ".md")).read_text(encoding="utf-8")
+        md = (parent / "_MD" / (rel + ".md")).read_text(encoding="utf-8")
         assert md.count("<!-- page ") == f["pages"]
 
 
@@ -79,9 +79,9 @@ def test_page_a0_avec_windows_media_ocr(tmp_path, parametres):
     doc.save(tmp_path / "P" / "a0.pdf")
     options = cli.analyser(["--sortie", "pdf", str(tmp_path / "P" / "a0.pdf")])
     assert traitement.executer(options, parametres) == 0
-    journal = (tmp_path / "P" / "_OCR" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")
+    journal = (tmp_path / "P" / "_MD" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")
     assert f"dimension maximale du moteur : {moteur.dimension_max()} px" in journal
-    texte = pymupdf.open(tmp_path / "P" / "_OCR" / "a0.pdf")[0].get_text()
+    texte = pymupdf.open(tmp_path / "P" / "_MD" / "a0.pdf")[0].get_text()
     assert taux_retrouves(fab.LIGNES_COURANTES, texte) >= SEUIL
 
 
@@ -99,7 +99,7 @@ def test_ventilation_du_temps_par_page(jeu_de_test, tmp_path, parametres):
         shutil.copyfile(racine / rel, parent / rel)
     options = cli.analyser(["--sortie", "pdf", str(parent / "pdf")])
     assert traitement.executer(options, parametres) == 0
-    journal = (parent / "_OCR" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")
+    journal = (parent / "_MD" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")
     mesures = [tuple(float(x) for x in m) for m in re.findall(
         r"durée par page reconnue \(\d+ page\(s\)\) : rendu ([\d.]+) s, reconnaissance ([\d.]+) s, calque ([\d.]+) s",
         journal)]
@@ -149,7 +149,7 @@ def test_verdicts_avec_le_moteur_reel(jeu_de_test, tmp_path, parametres):
     for rel in ("pdf/02_scanne.pdf", "pdf/05_illisible.pdf", "pdf/18_ligatures.pdf", "pdf/21_moyennement_degrade.pdf"):
         shutil.copyfile(racine / rel, parent / rel)
     traitement.executer(cli.analyser(["--sortie", "pdf", str(parent / "pdf")]), parametres)
-    lignes = rapport.lire(parent / "_OCR")
+    lignes = rapport.lire(parent / "_MD")
     print({k: (l.statut, l.pages_douteuses, l.motif_douteux) for k, l in lignes.items()})
     assert lignes["pdf/05_illisible.pdf"].pages_douteuses == (2,)
     # Pages moyennement dégradées : douteuses par la qualité de l'image, quel que soit le moteur.

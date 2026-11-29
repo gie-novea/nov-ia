@@ -42,16 +42,16 @@ def test_archives_extraites_hors_de_la_source_et_contenu_traite(dossier_archives
     code, bilan = lancer(parametres, "--sortie", "les-deux", "--sans-interface", c)
     assert empreintes(c) == avant  # rien n'est écrit dans la source, aucune extraction à côté
     assert not any(p.name == "Pièces" for p in c.rglob("*"))
-    lignes = rapport.lire(c.parent / "_OCR")
+    lignes = rapport.lire(c.parent / "_MD")
     attendus = m["archives"]
     assert {k: l.statut for k, l in lignes.items()} == attendus
-    ocr = c.parent / "_OCR" / "archives"
-    # sorties dans l'arborescence _OCR, sous le nom de l'archive ; nom cp850 décodé
+    ocr = c.parent / "_MD" / "archives"
+    # sorties dans l'arborescence _MD, sous le nom de l'archive ; nom cp850 décodé
     assert (ocr / "22_dossier.zip" / "DC1.pdf").is_file() and (ocr / "22_dossier.zip" / "DC1.pdf.md").is_file()
     assert (ocr / "22_dossier.zip" / "Pièces" / "Mémoire.pdf.md").is_file()
     assert (ocr / "22_dossier.zip" / "annexes.zip" / "Attestation.pdf.md").is_file()
     # garde-fous : remontée et métadonnées du Finder écartées
-    assert not (c.parent / "_OCR" / "evasion.pdf").exists() and not any(c.parent.rglob("evasion.pdf*"))
+    assert not (c.parent / "_MD" / "evasion.pdf").exists() and not any(c.parent.rglob("evasion.pdf*"))
     assert not any("__MACOSX" in k for k in lignes)
     assert lignes["archives/22_chiffree.zip"].message == archives.MESSAGE_CHIFFREE
     assert lignes["archives/22_dossier.zip/secret.pdf"].message == archives.MESSAGE_FICHIER_CHIFFRE
@@ -62,7 +62,7 @@ def test_archives_extraites_hors_de_la_source_et_contenu_traite(dossier_archives
     # le dossier de travail est supprimé
     assert not (plateforme.dossier_temporaire() / f"processus-{os.getpid()}").exists()
     assert code == traitement.ERREUR_FICHIER  # l'archive « faux » est en erreur
-    texte = (c.parent / "_OCR" / avertissements.NOM_AVERTISSEMENTS).read_text(encoding="utf-8")
+    texte = (c.parent / "_MD" / avertissements.NOM_AVERTISSEMENTS).read_text(encoding="utf-8")
     assert "archives/22_dossier.zip/ancien.doc" in texte
 
 
@@ -89,7 +89,7 @@ def test_taille_decompressee_bornee(tmp_path, parametres):
     f.write_text("intervalle_tentatives_s = 0\narchive_taille_max_mo = 2\n", encoding="utf-8")
     p = config.charger(f, fichier_utilisateur=tmp_path / "absent.toml")
     lancer(p, "--sans-interface", source)
-    l = rapport.lire(source.parent / "_OCR")["gros.zip"]
+    l = rapport.lire(source.parent / "_MD")["gros.zip"]
     assert l.statut == "non_pris_en_charge" and l.message.startswith("archive trop volumineuse")
 
 
@@ -135,9 +135,9 @@ def test_classeur_a_macros_lu_comme_un_xlsx(jeu_de_test, tmp_path, parametres):
     source.parent.mkdir()
     shutil.copyfile(racine / f["chemin"], source)
     lancer(parametres, "--sans-interface", source)
-    l = rapport.lire(source.parent / "_OCR")["08b_macros.xlsm"]
+    l = rapport.lire(source.parent / "_MD")["08b_macros.xlsm"]
     assert (l.type, l.statut, l.sorties) == ("xlsx", "natif", ("08b_macros.xlsm.md",))
-    texte = (source.parent / "_OCR" / "08b_macros.xlsm.md").read_text(encoding="utf-8")
+    texte = (source.parent / "_MD" / "08b_macros.xlsm.md").read_text(encoding="utf-8")
     for t in f["textes_attendus"]:
         assert t in texte
     for t in f["textes_absents"]:

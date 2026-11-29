@@ -97,7 +97,7 @@ def test_doublons_des_fichiers_en_erreur(jeu_de_test, tmp_path, parametres):
     for nom in ("c_faux.pdf", "d_faux.pdf"):
         shutil.copyfile(racine / "erreurs" / "faux_pdf.pdf", lot / nom)
     traitement.executer(cli.analyser(["--sortie", "les-deux", "--sans-interface", str(lot)]), parametres)
-    lignes = {k.removeprefix("L/"): v for k, v in rapport.lire(tmp_path / "_OCR").items()}
+    lignes = {k.removeprefix("L/"): v for k, v in rapport.lire(tmp_path / "_MD").items()}
     assert (lignes["a_tronque.pdf"].statut, lignes["c_faux.pdf"].statut) == ("erreur", "erreur")
     assert lignes["b_tronque.pdf"].statut == rapport.STATUT_DOUBLON
     assert lignes["b_tronque.pdf"].doublon_de == "L/a_tronque.pdf"

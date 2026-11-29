@@ -3,7 +3,7 @@ contenu comme des fichiers ordinaires.
 
 Le contenu d'une archive `dossier/nom.zip` est extrait dans un dossier de travail temporaire
 du profil (jamais à côté de la source) ; chaque fichier extrait devient un élément de chemin
-relatif `dossier/nom.zip/…`, dont les sorties prennent place dans `_OCR/dossier/nom.zip/…`
+relatif `dossier/nom.zip/…`, dont les sorties prennent place dans `_MD/dossier/nom.zip/…`
 et dont la ligne du rapport porte ce chemin. Le dossier de travail est supprimé après le
 traitement de l'archive.
 

@@ -76,6 +76,7 @@ class Generateur:
         self.exclus = []
         self.archives = {}
         self.doublons = {}
+        self.formats = {}
         self._prochain_id = 1
 
     # -------------------------------------------------------------- outils internes
@@ -830,6 +831,26 @@ class Generateur:
         self.enregistrer(numero="11", chemin=rel, type="autre", pages=None, statut="non_pris_en_charge",
                          message_attendu="format non pris en charge")
 
+    def f29_formats(self):
+        """Dossier formats/ (recentrage du 29/11/2026) : documents convertis par pandoc (ODT,
+        RTF, HTML, EPUB), texte (TXT, en Windows-1252), Markdown (copié à l'identique), tableau
+        CSV. Chaque fichier porte un mot unique ; le HTML porte un script et un pixel de suivi qui
+        ne doivent pas passer dans le Markdown."""
+        from tests.donnees import formats as fmt
+        contenus = {
+            "rapport.odt": fmt.odt("MOTFORMATODT"), "contrat.rtf": fmt.rtf("MOTFORMATRTF"),
+            "facture.html": fmt.html("MOTFORMATHTML"), "page.htm": fmt.html("MOTFORMATHTM", avec_script=False),
+            "guide.epub": fmt.epub("MOTFORMATEPUB"),
+            "notes.txt": "Notes de réunion : décisions prises.\r\nMOTFORMATTXT\r\n".encode("cp1252"),
+            "lisez-moi.md": "---\ntitre: déjà converti\n---\n\n# Lisez-moi\n\nMOTFORMATMD\n".encode("utf-8"),
+            "factures.csv": fmt.csv_point_virgule("MOTFORMATCSV"),
+        }
+        for nom, octets in contenus.items():
+            self.chemin(f"formats/{nom}").write_bytes(octets)
+            ext = nom.rsplit(".", 1)[1]
+            self.formats[f"formats/{nom}"] = {"type": "html" if ext == "htm" else ext,
+                                               "mot": "MOTFORMAT" + ext.upper()}
+
     def f22_archives(self):
         """Fichier 22 (recette du 27/11/2026) : archives .zip. Le contenu attendu (chemins
         relatifs, statuts) est au manifeste sous « archives », les membres n'existant pas
@@ -1012,8 +1033,8 @@ class Generateur:
         pdf_natif("lot/Lot 1/Candidat B/Offre/Mémoire technique.pdf", "MOTLOTB")
         pdf_scanne("lot/Lot 1/Candidat B/DC2.pdf", "MOTLOTBDC")
         # Éléments à exclure du parcours (EX-14) : ils ne doivent pas figurer au rapport.
-        exclus = {"lot/Lot 1/_OCR/DC1.pdf.md": "ancienne sortie",
-                  "lot/Lot 1/Candidat A/_OCR/vieux.pdf": "%PDF-ancienne sortie",
+        exclus = {"lot/Lot 1/_MD/DC1.pdf.md": "ancienne sortie",
+                  "lot/Lot 1/Candidat A/_MD/vieux.pdf": "%PDF-ancienne sortie",
                   "lot/Lot 1/Candidat A/.DS_Store": "", "lot/Lot 1/Candidat B/Thumbs.db": "",
                   "lot/Lot 1/desktop.ini": "", "lot/Lot 1/Candidat B/~$moire technique.docx": "",
                   "lot/Lot 1/Candidat A/.cache cachée.pdf": "%PDF-"}
@@ -1023,7 +1044,7 @@ class Generateur:
 
     # -------------------------------------------------------------- 16, 17 (à la demande)
     def f16_chemin_long(self, longueur_cible=300):
-        segments, total = [], len(str((self.racine / "long" / "_OCR").resolve()))
+        segments, total = [], len(str((self.racine / "long" / "_MD").resolve()))
         while total < longueur_cible:
             seg = f"dossier intermédiaire de profondeur {len(segments) + 1:02d}"
             segments.append(seg)
@@ -1066,7 +1087,8 @@ class Generateur:
                   self.f11_non_pris_en_charge, self.f12_chemins_accentues, self.f13_f14_erreurs, self.f15_lot,
                   self.f18_ligatures, self.f19_mention_plateforme, self.f20_couche_saine,
                   self.f21_moyennement_degrade, self.f22_archives, self.f23_doublons, self.f24_page_tournee,
-                  self.f25_page_mixte, self.f26_formulaire_sans_nom, self.f27_identifiants, self.f28_texte_partiel):
+                  self.f25_page_mixte, self.f26_formulaire_sans_nom, self.f27_identifiants, self.f28_texte_partiel,
+                  self.f29_formats):
             f()
         if chemin_long:
             self.f16_chemin_long()
@@ -1074,6 +1096,7 @@ class Generateur:
             self.f17_volumineux()
         manifeste = {"version": VERSION_MANIFESTE, "graine": self.graine, "dpi_scans": DPI,
                      "fichiers": self.fichiers, "exclus": self.exclus, "archives": self.archives, "doublons": self.doublons,
+                     "formats": self.formats,
                      "ocr_factice": self.ocr_factice}
         (self.racine / "manifeste.json").write_text(json.dumps(manifeste, ensure_ascii=False, indent=1), encoding="utf-8")
         return manifeste

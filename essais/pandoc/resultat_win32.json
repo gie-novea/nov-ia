@@ -1,0 +1,46 @@
+{
+ "plateforme": "win32 AMD64",
+ "pandoc": "pandoc 3.9",
+ "formats": {
+  "odt": {
+   "code": 0,
+   "duree_s": 0.05,
+   "mot_unique": true,
+   "accents": true,
+   "tableau": true,
+   "script_ou_html": false,
+   "erreur": "",
+   "debut": "# Rapport d’activité\n\nRapport annuel : synthèse des activités de l’exercice.\n\nLe présent document décrit les résultats, les contrats signés et les factures émises.\n\nLes montants sont exprimés en euros hors taxes ; la TVA applicable figure en annexe.\n\nMOTESSAIODT\n\n|         |             |\n|---------"
+  },
+  "rtf": {
+   "code": 0,
+   "duree_s": 0.04,
+   "mot_unique": true,
+   "accents": true,
+   "tableau": false,
+   "script_ou_html": false,
+   "erreur": "",
+   "debut": "**Contrat de prestation**\n\nRapport annuel : synthèse des activités de l’exercice.\n\nLe présent document décrit les résultats, les contrats signés et les factures émises.\n\nLes montants sont exprimés en euros hors taxes ; la TVA applicable figure en annexe.\n\nMOTESSAIRTF\n"
+  },
+  "html": {
+   "code": 0,
+   "duree_s": 0.04,
+   "mot_unique": true,
+   "accents": true,
+   "tableau": true,
+   "script_ou_html": false,
+   "erreur": "",
+   "debut": "# Facture n° 2026-042\n\nRapport annuel : synthèse des activités de l’exercice.\n\nLe présent document décrit les résultats, les contrats signés et les factures émises.\n\nLes montants sont exprimés en euros hors taxes ; la TVA applicable figure en annexe.\n\nMOTESSAIHTML\n\n|         |             |\n|-------"
+  },
+  "epub": {
+   "code": 0,
+   "duree_s": 0.04,
+   "mot_unique": true,
+   "accents": true,
+   "tableau": false,
+   "script_ou_html": false,
+   "erreur": "",
+   "debut": "# Guide de l’utilisateur\n\nRapport annuel : synthèse des activités de l’exercice.\n\nLe présent document décrit les résultats, les contrats signés et les factures émises.\n\nLes montants sont exprimés en euros hors taxes ; la TVA applicable figure en annexe.\n\nMOTESSAIEPUB\n"
+  }
+ }
+}

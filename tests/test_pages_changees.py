@@ -23,7 +23,7 @@ def markdown(dossier, nom, pages):
 @pytest.mark.exigence("EX-76")
 def test_pages_changees_sans_afficher_de_texte(tmp_path, capsys):
     pc = module()
-    ocr = tmp_path / "_OCR"
+    ocr = tmp_path / "_MD"
     (ocr / "Lot").mkdir(parents=True)
     markdown(ocr, "Lot/a.pdf", {1: "Montant 1O0 €", 2: "Texte stable"})
     gabarit = tmp_path / "verite.csv"

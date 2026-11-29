@@ -3,7 +3,7 @@
 Copyright (C) 2026 GIE NOVEA. Logiciel libre sous licence GNU AGPL-3.0 (fichier LICENSE).
 """
 
-__version__ = "1.0.0rc2"
+__version__ = "1.0.0rc4"
 
 # Version des règles (EX-52, décision du commanditaire du 27/11/2026) : incrémentée à chaque
 # changement de verdict ou de format de sortie. Inscrite au rapport et au front matter ; un
@@ -22,8 +22,10 @@ __version__ = "1.0.0rc2"
 #       erreur (empreinte au rapport) ;
 #   6 : rc3 après la vérité terrain n° 2 du 28/11/2026 : contrôle des identifiants et des
 #       montants (motif identifiant_invalide, repère dans le Markdown), indicateur texte_partiel,
-#       repli en texte simple d'un Markdown qui répète ou colle des mots absents du calque.
-VERSION_REGLES = 6
+#       repli en texte simple d'un Markdown qui répète ou colle des mots absents du calque ;
+#   7 : rc4, recentrage du 29/11/2026 : Markdown seul par défaut, dossier _MD, front matter
+#       compact, nouveaux formats, identifiants signalés sans rendre la page douteuse.
+VERSION_REGLES = 7
 
 LICENCE = "GNU AGPL-3.0"
 # Adresse du code source correspondant à la version installée (EX-78) : dépôt public, dont

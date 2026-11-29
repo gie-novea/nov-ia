@@ -12,7 +12,7 @@ from tests import recalibrage
 
 @pytest.fixture
 def journal_du_jeu(jeu_de_test, tmp_path):
-    """Dossier pdf du jeu traité par le moteur factice : (dossier _OCR, manifeste)."""
+    """Dossier pdf du jeu traité par le moteur factice : (dossier _MD, manifeste)."""
     racine, m = jeu_de_test
     c = tmp_path / "P" / "pdf"
     shutil.copytree(racine / "pdf", c)
@@ -21,7 +21,7 @@ def journal_du_jeu(jeu_de_test, tmp_path):
     p = config.charger(f, fichier_utilisateur=tmp_path / "absent.toml")
     moteur = MoteurFactice(m["ocr_factice"], nom="windows-media-ocr", avec_confiance=False)
     traitement.executer(cli.analyser(["--sortie", "md", "--sans-interface", str(c)]), p, moteur=moteur)
-    return tmp_path / "P" / "_OCR", m
+    return tmp_path / "P" / "_MD", m
 
 
 @pytest.mark.exigence("EX-76")

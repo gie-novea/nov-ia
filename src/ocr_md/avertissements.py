@@ -1,7 +1,7 @@
 """Signalement des textes douteux (EX-33, EX-46 à EX-49, section 11).
 
 Front matter YAML, bloc d'avertissement en tête du Markdown, métadonnées du PDF
-consultable et fichier `_AVERTISSEMENTS.md` d'un dossier `_OCR`. La liste des pages
+consultable et fichier `_AVERTISSEMENTS.md` d'un dossier `_MD`. La liste des pages
 douteuses est la même partout (EX-49) : elle vient du résultat du traitement du fichier.
 """
 
@@ -58,12 +58,17 @@ CHAMPS = (("version_schema", False), ("source", True), ("type_source", False), (
           ("pages_couche_existante", False), ("motifs_douteux", False), ("pages_recuperees", False),
           ("pages_totales", False), ("qualite_image", False))
 FACULTATIFS = {"motifs_douteux", "pages_recuperees", "pages_totales", "qualite_image"}
+# Front matter compact, par défaut (recentrage du 29/11/2026) : moins de tokens ; le schéma
+# complet s'obtient par l'option --metadonnees completes.
+CHAMPS_COMPACTS = ("source", "pages", "qualite_texte", "pages_ocr", "pages_douteuses", "origine_texte")
 
 
-def front_matter(champs: dict) -> str:
+def front_matter(champs: dict, complet: bool = True) -> str:
     """Bloc YAML délimité par « --- », champs dans l'ordre de la section 11.1."""
     lignes = ["---"]
     for nom, libre in CHAMPS:
+        if not complet and nom not in CHAMPS_COMPACTS:
+            continue
         if nom in FACULTATIFS and champs.get(nom) in (None, [], ()):
             continue
         lignes.append(f"{nom}: {_valeur(champs[nom], libre)}")
@@ -150,10 +155,10 @@ def valeur_revisions(revisions: bool, commentaires: int) -> str:
 
 
 def document_markdown(champs: dict, corps: str, *, pages_couche_douteuses=(), pages_outil_douteuses=(),
-                      repare=None, mention: str = "") -> str:
+                      repare=None, mention: str = "", complet: bool = False) -> str:
     """Front matter, bloc d'avertissement si le document est douteux, mention des révisions
     et commentaires d'un .docx s'il y a lieu, puis le corps."""
-    texte = front_matter(champs) + "\n"
+    texte = front_matter(champs, complet) + "\n"
     if champs["qualite_texte"] == "douteuse":
         texte += bloc_avertissement(pages_couche_douteuses, pages_outil_douteuses, repare) + "\n"
     if mention:
@@ -232,7 +237,7 @@ def contenu_avertissements(lignes, parent: pathlib.Path) -> str:
     erreurs = [l for l in lignes if l.statut == "erreur"]
     doublons = [l for l in lignes if l.statut == STATUT_DOUBLON]
     identifiants = [l for l in lignes if l.identifiants_a_verifier and l.statut != STATUT_DOUBLON]
-    sortie = ["---", "version_schema: 1", "type: avertissements", 'dossier: "_OCR"',
+    sortie = ["---", "version_schema: 1", "type: avertissements", 'dossier: "_MD"',
               f"date_mise_a_jour: {_chaine(date_iso())}", f"outil: {_chaine('ocr-md ' + __version__)}",
               f"pieces_total: {len(lignes)}", f"pieces_douteuses: {len(douteuses)}",
               f"pieces_non_converties: {len(non_converties)}", f"pieces_en_erreur: {len(erreurs)}",

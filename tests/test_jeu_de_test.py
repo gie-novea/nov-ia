@@ -162,7 +162,7 @@ def test_lot_et_exclusions(jeu_de_test):
     lot = [f["chemin"] for f in par_numero(m, "15")]
     assert any(c.count("/") >= 4 for c in lot)  # trois niveaux sous « lot »
     assert m["exclus"] and all((racine / c).exists() for c in m["exclus"])
-    assert any("/_OCR/" in c for c in m["exclus"])
+    assert any("/_MD/" in c for c in m["exclus"])
 
 
 @pytest.mark.exigence("EX-74")

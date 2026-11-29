@@ -2,7 +2,7 @@
 
 Le référent juge à l'œil une vingtaine de pages traitées par ocr-md (« correct », « erreurs
 ponctuelles » ou « mauvais ») ; le script relit les mesures de ces pages dans le journal du
-dossier `_OCR` (`ocr_journal.log`, rotations comprises) et cherche les seuils qui donnent le
+dossier `_MD` (`ocr_journal.log`, rotations comprises) et cherche les seuils qui donnent le
 moins d'erreurs de verdict par rapport à ce jugement, avec la marge la plus large.
 
 Deux commandes :
@@ -20,7 +20,7 @@ Le script s'exécute en local ; il lit des noms de fichiers et des nombres, jama
 documents. Ses sorties contiennent des noms de fichiers : ne pas les versionner.
 
 Doublons (EX-84) : un fichier identique à un autre du lot ne compte qu'une fois, dans le
-gabarit comme dans le recalibrage. Ils sont reconnus par le rapport du dossier `_OCR`
+gabarit comme dans le recalibrage. Ils sont reconnus par le rapport du dossier `_MD`
 (statut « doublon », ou même empreinte SHA-256) et, pour un journal antérieur à la détection
 des doublons, par des mesures identiques sur toutes leurs pages. Le fichier retenu est celui
 hors archive, puis le premier par chemin ; le jugement porté sur un doublon est reporté sur

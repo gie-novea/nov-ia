@@ -56,7 +56,8 @@ jobs:
           VERSION="$("$HOME/.local/bin/ocr-md" --version | head -n 1)"
           echo "$VERSION"
           [ "$VERSION" = "ocr-md $ATTENDUE" ] || { echo "version installée inattendue"; exit 1; }
-          [ "$(ls -d "$HOME/Library/Services/OCR - "*.workflow | wc -l | tr -d ' ')" = "3" ] || { echo "trois Actions rapides attendues"; exit 1; }
+          [ "$(ls -d "$HOME/Library/Services/Convertir en Markdown"*.workflow | wc -l | tr -d ' ')" = "2" ] || { echo "deux Actions rapides attendues"; exit 1; }
+          [ -d "$HOME/Applications/Convertir en Markdown.app" ] || { echo "application de dépôt attendue"; exit 1; }
           bash /tmp/ocr-md-*/installation/desinstaller-macos.command oui oui
 
       # Windows : archive téléchargée et extraite comme par un utilisateur, puis scripts lancés
@@ -85,9 +86,10 @@ jobs:
           $version = (& $ocrmd --version | Select-Object -First 1).Trim()
           $version
           if ($version -ne "ocr-md $env:ATTENDUE") { throw "version installée inattendue" }
-          $lnk = @(Get-ChildItem (Join-Path $env:APPDATA "Microsoft\Windows\SendTo") -Filter "OCR - *.lnk")
+          $lnk = @(Get-ChildItem (Join-Path $env:APPDATA "Microsoft\Windows\SendTo") -Filter "Convertir en Markdown*.lnk")
           $lnk.Name
-          if ($lnk.Count -ne 3) { throw "trois raccourcis attendus" }
+          if ($lnk.Count -ne 2) { throw "deux entrées « Envoyer vers » attendues" }
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Desktop')) "Convertir en Markdown.lnk"))) { throw "raccourci du Bureau attendu" }
 
       - name: Désinstallation (Windows)
         if: runner.os == 'Windows'

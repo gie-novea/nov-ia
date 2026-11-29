@@ -22,7 +22,7 @@ try {
     $etape = 5; Write-Etape 5 "Vérification des prérequis"
     Invoke-Verification $ocrmd
     Write-Host ""
-    Write-Host "Installation terminée : $(Get-VersionOcrMd $ocrmd). Clic droit sur un fichier ou un dossier, puis « Envoyer vers » (sous Windows 11 : « Afficher d'autres options »), puis « OCR - ... »." -ForegroundColor Green
+    Write-Host "Installation terminée : $(Get-VersionOcrMd $ocrmd). Glisser des fichiers ou des dossiers sur l'icône « Convertir en Markdown » du Bureau, ou clic droit, puis « Envoyer vers » (sous Windows 11 : « Afficher d'autres options »), puis « Convertir en Markdown »." -ForegroundColor Green
     $code = 0
 } catch {
     Write-Host ""

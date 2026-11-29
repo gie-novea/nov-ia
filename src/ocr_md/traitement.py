@@ -1,6 +1,6 @@
 """Orchestration du traitement d'un lot (section 3.2).
 
-Pour chaque dossier parent des éléments passés en entrée : création du dossier `_OCR`,
+Pour chaque dossier parent des éléments passés en entrée : création du dossier `_MD`,
 nettoyage des temporaires d'une exécution interrompue, journal, puis pour chaque fichier :
 règle de relance, contrôles préalables, détection des doublons (EX-84), traitement par le
 traiteur du type, écriture atomique des sorties et réécriture du rapport après chaque fichier
@@ -50,10 +50,22 @@ def _message_parent_non_inscriptible(parent) -> str:
             "en écriture, puis relancer")
 
 
-def creer_dossier_ocr(dossier_ocr) -> None:
-    """Crée le dossier _OCR dans le dossier parent ; OSError si le parent n'est pas
-    inscriptible (l'outil n'écrit alors nulle part ailleurs, EX-50)."""
+def creer_dossier_ocr(dossier_ocr) -> bool:
+    """Crée le dossier _MD dans le dossier parent ; OSError si le parent n'est pas
+    inscriptible (l'outil n'écrit alors nulle part ailleurs, EX-50). Un dossier _OCR d'une
+    version antérieure, sans _MD à côté, est renommé en _MD : rapport, journal et sorties
+    sont repris, la relance ne retraite que ce qui doit l'être. Renvoie True s'il a été
+    renommé (si le renommage échoue, un _MD neuf est créé et le _OCR laissé tel quel)."""
+    ancien = pathlib.Path(dossier_ocr).parent / sorties.NOM_DOSSIER_ANCIEN
+    renomme = False
+    if not os.path.exists(sorties.chemin_systeme(dossier_ocr)) and os.path.isdir(sorties.chemin_systeme(ancien)):
+        try:
+            os.rename(sorties.chemin_systeme(ancien), sorties.chemin_systeme(dossier_ocr))
+            renomme = True
+        except OSError:
+            pass
     os.makedirs(sorties.chemin_systeme(dossier_ocr), exist_ok=True)
+    return renomme
 
 
 class FournisseurMoteur:
@@ -156,7 +168,7 @@ def _traiter_groupe(groupe, options, parametres, traiteurs, arret, moteur, bilan
                     suivi) -> tuple[int, int]:
     dossier_ocr = groupe.dossier_ocr
     try:
-        creer_dossier_ocr(dossier_ocr)
+        renomme = creer_dossier_ocr(dossier_ocr)
     except OSError:
         message = _message_parent_non_inscriptible(groupe.parent)
         bilan.messages.append(message)
@@ -177,6 +189,9 @@ def _traiter_groupe(groupe, options, parametres, traiteurs, arret, moteur, bilan
             journal.avertissement(f"AVERTISSEMENT : {correctifs.ETAT.raison}")
         if parametres.sources:
             journal.info("fichiers de configuration lus : " + " ; ".join(parametres.sources))
+        if renomme:
+            journal.info(f"dossier {sorties.NOM_DOSSIER_ANCIEN} d'une version antérieure renommé en "
+                         f"{sorties.NOM_DOSSIER_OCR}")
         if nettoyes:
             journal.info(f"{nettoyes} fichier(s) temporaire(s) d'une exécution interrompue supprimé(s)")
         lignes = rapport.lire(dossier_ocr)
@@ -306,7 +321,7 @@ def _developper_archive(element, precedente, parametres, arret, journal):
 
 
 # ------------------------------------------------------------------------------ archives inchangées
-NOM_ETAT_ARCHIVES = ".ocr-md-archives.json"  # état des archives extraites, dans le dossier _OCR
+NOM_ETAT_ARCHIVES = ".ocr-md-archives.json"  # état des archives extraites, dans le dossier _MD
 
 
 def lire_etat_archives(dossier_ocr) -> dict:

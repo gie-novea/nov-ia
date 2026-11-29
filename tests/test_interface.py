@@ -54,7 +54,7 @@ def ligne(statut="natif", action="traite"):
 @pytest.mark.exigence("EX-16", "EX-17")
 def test_fenetre_progression_puis_fin(tk_racine, tmp_path):
     import threading
-    bilan = traitement.BilanLot(dossiers_ocr=[tmp_path / "_OCR"])
+    bilan = traitement.BilanLot(dossiers_ocr=[tmp_path / "_MD"])
     vus, lu = {}, threading.Event()
 
     def executer(arret, suivi):
@@ -124,7 +124,7 @@ def test_traitement_reel_avec_fenetre(tk_racine, tmp_path):
     options = cli.analyser([str(tmp_path / "P")])
     code = interface.executer_avec_fenetre(options, parametres(tmp_path), fermeture_auto_s=0.2)
     assert code == 0
-    assert (tmp_path / "_OCR" / "P" / "a.pdf.md").is_file()
+    assert (tmp_path / "_MD" / "P" / "a.pdf.md").is_file()
 
 
 @pytest.mark.exigence("EX-16")
@@ -144,7 +144,7 @@ def test_repli_sans_tkinter(tmp_path, monkeypatch):
     code = interface.executer_avec_fenetre(cli.analyser([str(tmp_path / "P")]), parametres(tmp_path))
     assert code == 0 and "Fichiers traités : 1" in notes[0]
     assert en_cours and en_cours[0].startswith("Fichier 1 sur 1 : P/a.pdf")
-    assert not (tmp_path / "_OCR" / interface.NOM_EN_COURS).exists()
+    assert not (tmp_path / "_MD" / interface.NOM_EN_COURS).exists()
 
 
 def test_suivi_console(capsys):
@@ -165,7 +165,7 @@ def test_selection_proche_de_la_limite_signalee(tmp_path, monkeypatch, capsys):
     code = cli.main(["--sans-interface", "--sortie", "pdf", str(tmp_path / "P")])
     assert code == 0  # avertissement sans effet sur le code de retour
     assert cli.MESSAGE_LIGNE_LONGUE in capsys.readouterr().err
-    assert cli.MESSAGE_LIGNE_LONGUE in rapport.lire(tmp_path / "_OCR")["P/a.pdf"].message
+    assert cli.MESSAGE_LIGNE_LONGUE in rapport.lire(tmp_path / "_MD")["P/a.pdf"].message
 
 
 # ------------------------------------------------------------------------------ premier lancement
@@ -184,6 +184,8 @@ def dossier_raccourcis(tmp_path, monkeypatch):
         pytest.skip("raccourcis sous Windows et macOS seulement")
     d = tmp_path / "raccourcis"
     monkeypatch.setattr(raccourcis, "dossier_raccourcis", lambda: d)
+    monkeypatch.setattr(raccourcis, "bureau", lambda: tmp_path / "Bureau")
+    monkeypatch.setattr(raccourcis, "dossier_applications", lambda: tmp_path / "Applications")
     cible = tmp_path / ("ocr-mdw.exe" if sys.platform == "win32" else "ocr-md")
     cible.write_bytes(b"")
     monkeypatch.setattr(raccourcis, "lanceur", lambda: cible)
@@ -193,29 +195,41 @@ def dossier_raccourcis(tmp_path, monkeypatch):
 
 
 @pytest.mark.exigence("EX-13", "EX-15", "EX-70", "EX-71")
-def test_raccourcis_crees_relus_recrees_et_retires(dossier_raccourcis):
+def test_raccourcis_crees_relus_recrees_et_retires(dossier_raccourcis, tmp_path):
     d, cible = dossier_raccourcis
-    (d).mkdir()
+    d.mkdir()
     (d / "Autre raccourci.txt").write_text("à conserver", encoding="utf-8")
+    extension = ".lnk" if sys.platform == "win32" else ".workflow"
+    for ancien in raccourcis.ANCIENS_LIBELLES:  # entrées d'une version antérieure : retirées
+        (d / f"{ancien}{extension}").mkdir() if extension == ".workflow" else (d / f"{ancien}{extension}").write_bytes(b"")
     raccourcis.creer()
     raccourcis.creer()  # seconde installation : pas de doublon
     noms = sorted(p.name for p in d.iterdir())
-    extension = ".lnk" if sys.platform == "win32" else ".workflow"
     assert noms == sorted(["Autre raccourci.txt"] + [libelle + extension for _, libelle in raccourcis.ENTREES])
+    assert [l for _, l in raccourcis.ENTREES] == ["Convertir en Markdown", "Convertir en Markdown + PDF consultable"]
     assert raccourcis.etat()[0]
-    for sortie, libelle in raccourcis.ENTREES:
-        chemin = d / f"{libelle}{extension}"
+    for r in raccourcis.liste():
         if sys.platform == "win32":
-            assert raccourcis.lire_lnk(chemin) == (str(cible), f"--sortie {sortie}")
-        else:
-            assert raccourcis.lire_workflow(chemin) == f'"{cible}" --sortie {sortie} "$@"\n'
+            assert raccourcis.lire_lnk(r.chemin) == (str(cible), f"--sortie {r.sortie}")
+        elif r.genre == "menu":
+            assert raccourcis.lire_workflow(r.chemin) == f'"{cible}" --sortie {r.sortie} "$@"\n'
             for plist in ("Info.plist", "document.wflow"):
-                assert subprocess.run(["plutil", "-lint", str(chemin / "Contents" / plist)]).returncode == 0
-            with open(chemin / "Contents" / "Info.plist", "rb") as f:
+                assert subprocess.run(["plutil", "-lint", str(r.chemin / "Contents" / plist)]).returncode == 0
+            with open(r.chemin / "Contents" / "Info.plist", "rb") as f:
                 service = plistlib.load(f)["NSServices"][0]
-            assert service["NSMenuItem"]["default"] == libelle and service["NSSendFileTypes"] == ["public.item"]
+            assert service["NSMenuItem"]["default"] == r.libelle and service["NSSendFileTypes"] == ["public.item"]
+        elif r.genre == "application":  # application de dépôt compilée par osacompile
+            assert (r.chemin / "Contents" / "Info.plist").is_file()
+            assert raccourcis.lire_application(r.chemin) == (str(cible), "--sortie md")
+            source = subprocess.run(["osadecompile", str(r.chemin)], capture_output=True, text=True).stdout
+            assert "on open" in source and str(cible) in source
+        else:
+            assert r.chemin.is_symlink() and r.chemin.resolve() == (tmp_path / "Applications" / "Convertir en Markdown.app").resolve()
+    bureau = [r for r in raccourcis.liste() if r.genre == "bureau"]
+    assert len(bureau) == 1 and bureau[0].chemin.parent == tmp_path / "Bureau" and bureau[0].sortie == "md"
     retires = raccourcis.supprimer()
-    assert len(retires) == 3 and [p.name for p in d.iterdir()] == ["Autre raccourci.txt"]
+    assert len(retires) == len(raccourcis.liste()) and [p.name for p in d.iterdir()] == ["Autre raccourci.txt"]
+    assert not any(r.chemin.exists() or r.chemin.is_symlink() for r in raccourcis.liste())
     assert not raccourcis.etat()[0]
 
 
@@ -232,6 +246,6 @@ def test_raccourci_pointant_ailleurs_detecte(dossier_raccourcis, monkeypatch, tm
 
 def test_sous_commande_raccourcis(dossier_raccourcis, capsys):
     assert cli.main(["raccourcis", "--creer"]) == 0
-    assert capsys.readouterr().out.count("raccourci créé") == 3
+    assert capsys.readouterr().out.count("raccourci créé") == len(raccourcis.liste())
     assert cli.main(["raccourcis", "--supprimer"]) == 0
-    assert capsys.readouterr().out.count("raccourci retiré") == 3
+    assert capsys.readouterr().out.count("raccourci retiré") == len(raccourcis.liste())

@@ -142,7 +142,7 @@ def bilan(lignes) -> dict[str, int]:
 
 
 class Journal:
-    """Journal d'un dossier _OCR : noms de fichiers, numéros de page, nombres et messages
+    """Journal d'un dossier _MD : noms de fichiers, numéros de page, nombres et messages
     techniques seulement (EX-66). Rotation au-delà de 5 Mo."""
 
     def __init__(self, dossier_ocr: pathlib.Path):

@@ -38,7 +38,7 @@ def traite(jeu_de_test, tmp_path, parametres):
 
 
 def md(copie, rel):
-    return (copie / "_OCR" / (rel + ".md")).read_text(encoding="utf-8")
+    return (copie / "_MD" / (rel + ".md")).read_text(encoding="utf-8")
 
 
 def pages_md(texte):
@@ -92,7 +92,7 @@ def test_page_sans_texte_et_repere_douteux(traite):
     copie, _, _ = traite
     pages = pages_md(md(copie, "pdf/03_mixte.pdf"))
     assert pages[6].strip() == markdown_pdf.PAGE_SANS_TEXTE
-    corps = markdown_pdf.convertir(str(copie / "_OCR" / "pdf" / "03_mixte.pdf"), pages_douteuses=[2, 6])
+    corps = markdown_pdf.convertir(str(copie / "_MD" / "pdf" / "03_mixte.pdf"), pages_douteuses=[2, 6])
     lignes = corps.split("\n")
     assert "<!-- page 2 : TEXTE DOUTEUX, ne pas citer sans vérification sur l'original -->" in lignes
     i = lignes.index("<!-- page 6 : TEXTE DOUTEUX, ne pas citer sans vérification sur l'original -->")
@@ -108,7 +108,7 @@ def test_markdown_fidele_au_pdf_consultable(traite):
     for f in m["fichiers"]:
         if not f["chemin"].startswith("pdf/") or f["statut"] == "erreur":
             continue
-        pdf = copie / "_OCR" / f["chemin"]
+        pdf = copie / "_MD" / f["chemin"]
         reference = subprocess.run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"],
                                    capture_output=True).stdout.decode("utf-8").split("\f")
         pages = pages_md(md(copie, f["chemin"]))
@@ -139,8 +139,8 @@ def test_conversion_markdown_n_appelle_aucun_moteur(traite, monkeypatch):
     from ocr_md.calque import AdaptateurOcr
     for rel in ("pdf/02_scanne.pdf", "pdf/03_mixte.pdf", "pdf/04_couche_degradee.pdf"):
         adaptateur = AdaptateurOcr()
-        markdown_pdf.convertir(str(copie / "_OCR" / rel), adaptateur=adaptateur)
-        sans_texte = [p.number + 1 for p in pymupdf.open(copie / "_OCR" / rel) if not p.get_text().strip()]
+        markdown_pdf.convertir(str(copie / "_MD" / rel), adaptateur=adaptateur)
+        sans_texte = [p.number + 1 for p in pymupdf.open(copie / "_MD" / rel) if not p.get_text().strip()]
         assert set(adaptateur.appels) <= set(sans_texte), rel
     assert moteur.nombre_appels == appels_avant
 
@@ -157,7 +157,7 @@ def test_pieds_de_page_conserves(traite):
 @pytest.mark.exigence("EX-43")
 def test_aucune_image_exportee(traite):
     copie, _, _ = traite
-    sorties = list((copie / "_OCR").rglob("*"))
+    sorties = list((copie / "_MD").rglob("*"))
     assert not [p for p in sorties if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".tif", ".tiff")]
     assert all("data:image" not in p.read_text(encoding="utf-8") for p in sorties if p.suffix == ".md")
 
@@ -208,10 +208,10 @@ def test_page_scannee_avec_mention_de_depot(traite):
     for n in (1, 2):
         assert f["mots_uniques"][n - 1] in pages[n]
         assert pages[n].count(f["mention_native"]) == 1
-    journal = (copie / "_OCR" / "ocr_journal.log").read_text(encoding="utf-8")
+    journal = (copie / "_MD" / "ocr_journal.log").read_text(encoding="utf-8")
     assert "repli de PV-05" in journal
     from ocr_md import rapport
-    lignes = rapport.lire(copie / "_OCR")
+    lignes = rapport.lire(copie / "_MD")
     assert lignes["pdf/19_mention_plateforme.pdf"].pages_texte_simple == (1, 2)
     assert lignes["pdf/06b_tableaux_scannes.pdf"].pages_texte_simple == (2, 3, 4)
     assert lignes["pdf/02_scanne.pdf"].pages_texte_simple == ()
@@ -225,7 +225,7 @@ def test_tableaux_rendu_impose(jeu_de_test, tmp_path, parametres, rendu):
     shutil.copyfile(racine / "pdf/06_tableaux.pdf", tmp_path / "P" / "t.pdf")
     options = cli.analyser(["--sortie", "md", "--tableaux", rendu, str(tmp_path / "P" / "t.pdf")])
     assert traitement.executer(options, parametres, moteur=MoteurFactice({})) == 0
-    pages = pages_md((tmp_path / "P" / "_OCR" / "t.pdf.md").read_text(encoding="utf-8"))
+    pages = pages_md((tmp_path / "P" / "_MD" / "t.pdf.md").read_text(encoding="utf-8"))
     if rendu == "md":
         assert all("<table" not in pages[n] for n in pages)
     else:

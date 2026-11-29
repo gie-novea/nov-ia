@@ -4,14 +4,14 @@
   progression ; bouton « Annuler » (arrêt après la page en cours, EX-17). Fermer la fenêtre
   pendant le traitement vaut annulation.
 - Fin : nombres de fichiers traités, signalés, en erreur, ignorés car à jour (et annulés),
-  emplacement des dossiers `_OCR`, bouton « Ouvrir le dossier » ; messages généraux (moteur OCR
+  emplacement des dossiers `_MD`, bouton « Ouvrir le dossier » ; messages généraux (moteur OCR
   absent, dossier parent non inscriptible, sélection proche de la limite de la ligne de
   commande, prérequis manquants au premier lancement). La fenêtre ne se ferme pas seule s'il
   existe des fichiers signalés ou en erreur, ou un message ; sinon, elle se ferme après
   `FERMETURE_AUTO_S` secondes.
 - Le traitement tourne dans un fil secondaire ; la fenêtre lit sa progression dans une file.
 - Repli si tkinter manque ou si aucun affichage n'est possible : notification du système en
-  fin de traitement et fichier `_EN_COURS.txt` dans chaque dossier `_OCR` pendant le lot.
+  fin de traitement et fichier `_EN_COURS.txt` dans chaque dossier `_MD` pendant le lot.
 """
 
 import os
@@ -71,7 +71,7 @@ def ouvrir_dossier(dossier: pathlib.Path) -> None:
 
 # ------------------------------------------------------------------------------ repli sans tkinter
 class SuiviFichierEnCours(Suivi):
-    """Repli de REC-02 : progression écrite dans `_EN_COURS.txt` du dossier `_OCR` en cours."""
+    """Repli de REC-02 : progression écrite dans `_EN_COURS.txt` du dossier `_MD` en cours."""
 
     def __init__(self, dossiers: list[pathlib.Path]):
         self.dossiers = dossiers

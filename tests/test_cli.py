@@ -63,7 +63,7 @@ def test_qualite_annoncee_pour_la_v1_1(capsys):
 def test_valeurs_par_defaut():
     o = cli.analyser(["a.pdf"])
     assert (o.sortie, o.refaire_ocr, o.pages, o.forcer, o.tableaux, o.sans_interface, o.config) == \
-        ("les-deux", None, (), False, "auto", False, None)
+        ("md", None, (), False, "auto", False, None)
 
 
 @pytest.mark.exigence("EX-11", "EX-39")

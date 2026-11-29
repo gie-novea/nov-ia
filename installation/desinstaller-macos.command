@@ -1,7 +1,7 @@
 #!/bin/bash
 # Désinstallation d'ocr-md sous macOS (EX-73) : Actions rapides retirées, outil désinstallé,
 # dossier temporaire supprimé ; configuration supprimée après confirmation ; désinstallation de
-# uv et de ses Pythons proposée sans être imposée. Les dossiers _OCR ne sont jamais touchés.
+# uv et de ses Pythons proposée sans être imposée. Les dossiers _MD (et _OCR) ne sont jamais touchés.
 # Arguments facultatifs (essais) : réponse pour la configuration, puis pour uv (« oui » ou « non »).
 ICI="$(cd "$(dirname "$0")" && pwd)"
 . "$ICI/commun-macos.sh"
@@ -17,9 +17,11 @@ desinstaller() {
     if [ -n "$OCRMD" ]; then
         "$OCRMD" raccourcis --supprimer
     else
-        for nom in "OCR - Rendre lisible (PDF)" "OCR - Convertir en Markdown" "OCR - Les deux"; do
+        for nom in "Convertir en Markdown" "Convertir en Markdown + PDF consultable"                    "OCR - Rendre lisible (PDF)" "OCR - Convertir en Markdown" "OCR - Les deux"; do
             rm -rf "$HOME/Library/Services/$nom.workflow"
         done
+        rm -rf "$HOME/Applications/Convertir en Markdown.app"
+        rm -f "$HOME/Desktop/Convertir en Markdown.app"
         echo "Actions rapides retirées (outil absent)."
     fi
     etape 2 "Désinstallation de l'outil"
@@ -47,7 +49,7 @@ desinstaller() {
     else
         echo "uv conservé."
     fi
-    printf '\nDésinstallation terminée. Les dossiers _OCR produits n'"'"'ont pas été touchés.\n'
+    printf '\nDésinstallation terminée. Les dossiers _MD produits n'"'"'ont pas été touchés.\n'
 }
 
 if desinstaller; then CODE=0; else

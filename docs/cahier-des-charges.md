@@ -23,6 +23,10 @@ Claude Code n'a accès ni aux échanges préparatoires ni aux personnes qui les 
 
 ## 1. Objet, périmètre, hors périmètre
 
+### 1.0 Recentrage : convertisseur Markdown généraliste (décision du commanditaire du 29/11/2026)
+
+ocr-md est un « convertisseur Markdown ++ » généraliste : il prépare en masse des documents de toute nature pour une IA (rapports, contrats, factures, comptes rendus, archives, plis de consultation…), en Markdown compact, pour consommer moins de tokens et d'énergie qu'avec les originaux, en signalant les incertitudes (pages mal reconnues, identifiants et montants mal lus). Il se déploie sans droits d'administrateur sur PC et Mac, et aucun document ne quitte le poste. Les plis de consultation, objet d'origine décrit ci-dessous, ne sont plus qu'un cas d'usage. Conséquences, détaillées dans les exigences : sortie par défaut Markdown seul, PDF consultable en option (EX-11, EX-13) ; dossier de sortie `_MD` (un `_OCR` d'une version antérieure est renommé, EX-50) ; raccourci de dépôt sur le Bureau (EX-13) ; formats ODT, RTF, HTML, EPUB, TXT, MD, CSV, et DOC, XLS, PPT, PPS par LibreOffice s'il est présent (EX-18, EX-19) ; front matter compact par défaut (section 11.1) ; identifiants et montants invalides signalés localement, sans rendre la page douteuse (EX-36) ; critère d'acceptation des 30 % de pages OCR douteuses abandonné.
+
 ### 1.1 Objet
 
 Les équipes des membres du GIE NOVEA reçoivent en masse des PDF de tiers : plis de candidatures et d'offres de marchés publics, pièces de dossiers d'aménagement, actes. Une partie de ces PDF est scannée et ne contient aucune couche texte. Claude (claude.ai, Cowork, skills) lit mal ou pas du tout ces documents. La documentation d'Anthropic indique que Claude analyse le texte et les éléments visuels des PDF de 100 pages ou moins, et le texte seul de 101 à 1 000 pages ; les fichiers de projet sont limités à 30 Mo (source : https://support.claude.com/en/articles/8241126-upload-files-to-claude). Au-delà de 100 pages, un PDF sans couche texte est donc inexploitable.
@@ -142,7 +146,7 @@ Cette lecture conjointe des deux décisions est une interprétation du rédacteu
  [7] Assemblage : front matter, avertissements, repères de page
                                      |
                                      v
- [8] Écriture dans le dossier miroir _OCR ; ocr_rapport.csv ; _AVERTISSEMENTS.md ; journal
+ [8] Écriture dans le dossier miroir _MD ; ocr_rapport.csv ; _AVERTISSEMENTS.md ; journal
                                      |
                                      v
  [9] Fenêtre ou notification de fin (traités, signalés, en erreur, emplacement)
@@ -200,7 +204,7 @@ Dépendances pressenties pour la v1 : PyMuPDF et PyMuPDF4LLM (AGPL), Pillow (ima
 ```
 ocr-md [OPTIONS] CHEMIN [CHEMIN ...]
 
-  --sortie pdf|md|les-deux     sortie demandée (défaut : les-deux)
+  --sortie pdf|md|les-deux     sortie demandée (défaut : md, Markdown seul ; décision du 29/11/2026)
   --refaire-ocr[=PORTEE]       refaire l'OCR : douteuses (défaut si l'option est
                                donnée sans valeur) | tout
   --pages LISTE                pages visées par --refaire-ocr, numérotées à partir
@@ -209,6 +213,8 @@ ocr-md [OPTIONS] CHEMIN [CHEMIN ...]
   --qualite                    mode qualité (Docling), v1.1
   --forcer                     retraiter même si les sorties sont à jour
   --tableaux auto|md|html      rendu des tableaux (défaut : auto)
+  --metadonnees compactes|completes
+                               front matter : six champs (défaut) ou schéma complet
   --sans-interface             aucun affichage graphique ; progression sur la
                                sortie standard
   --config FICHIER             fichier de paramètres (seuils, résolution)
@@ -224,28 +230,27 @@ Sous-commandes :
 **EX-12. Codes de retour.** La commande doit renvoyer : 0 si tous les fichiers pris en charge ont été traités sans erreur (y compris s'il existe des pièces signalées douteuses ou non prises en charge) ; 1 si au moins un fichier est en erreur ; 2 en cas d'erreur d'usage ; 3 si un prérequis bloquant manque : le moteur OCR est indisponible et **aucun** fichier pris en charge n'a pu être traité faute de moteur ; si d'autres fichiers ont été traités, le code est 1 (voir EX-71) (décision du commanditaire du 26/11/2026).
 - CA : tests automatisés des quatre cas.
 
-**EX-13. Trois entrées de menu par plateforme.** L'installation doit créer trois entrées, qui appellent la commande unique avec `--sortie pdf`, `--sortie md` et `--sortie les-deux` :
-- Windows, dans le dossier « Envoyer vers » du profil (`%APPDATA%\Microsoft\Windows\SendTo`) : « Rendre lisible (PDF) », « Convertir en Markdown », « Les deux » ;
-- macOS, sous forme d'Actions rapides du Finder dans la bibliothèque de l'utilisateur : mêmes libellés.
+**EX-13. Entrées de menu et dépôt** (décision du commanditaire du 29/11/2026). L'installation doit créer deux entrées de menu, qui appellent la commande unique avec `--sortie md` et `--sortie les-deux` : « Convertir en Markdown » (principale) et « Convertir en Markdown + PDF consultable » ;
+- Windows : dans le dossier « Envoyer vers » du profil (`%APPDATA%\Microsoft\Windows\SendTo`), plus un raccourci « Convertir en Markdown » sur le Bureau, qui accepte le dépôt de fichiers et de dossiers (glisser-déposer) ;
+- macOS : Actions rapides du Finder dans la bibliothèque de l'utilisateur, mêmes libellés, plus une application de dépôt « Convertir en Markdown » compilée par `osacompile` (outil du système) dans `~/Applications`, sans droits d'administrateur, avec un lien sur le Bureau.
+Les entrées « OCR - … » des versions antérieures sont retirées à l'installation. La sortie `pdf` seule reste accessible en ligne de commande.
+- CA : test automatisé (création, relecture de la cible, seconde création sans doublon, retrait des anciennes entrées, suppression) ; sous macOS, application compilée et décompilable (`osadecompile`) ; CI : installation réelle et comptage des raccourcis ; test manuel TM-02.
 
-Afin que les trois entrées restent groupées et identifiables dans des menus qui en contiennent d'autres, les libellés devraient être préfixés de façon identique, par exemple « OCR - Rendre lisible (PDF) », « OCR - Convertir en Markdown », « OCR - Les deux » (REC-01, proposition).
-- CA : après installation, les trois entrées sont visibles par clic droit sur un fichier, sur plusieurs fichiers et sur un dossier ; chacune lance la commande avec la bonne valeur de `--sortie` (vérifié dans le journal) ; test manuel TM-02.
-
-**EX-14. Entrées multiples et récursivité.** La commande doit accepter un ou plusieurs fichiers et un ou plusieurs dossiers, mélangés ; les dossiers sont parcourus récursivement. Les dossiers nommés `_OCR`, les fichiers cachés, les fichiers temporaires d'Office (préfixe `~$`), `.DS_Store`, `Thumbs.db` et `desktop.ini` sont exclus du parcours et ne figurent pas au rapport.
-- CA : test automatisé avec une arborescence à trois niveaux contenant un dossier `_OCR` issu d'un traitement précédent : aucun fichier de `_OCR` n'est retraité ; tous les autres fichiers apparaissent une fois et une seule dans le rapport.
+**EX-14. Entrées multiples et récursivité.** La commande doit accepter un ou plusieurs fichiers et un ou plusieurs dossiers, mélangés ; les dossiers sont parcourus récursivement. Les dossiers nommés `_MD`, les fichiers cachés, les fichiers temporaires d'Office (préfixe `~$`), `.DS_Store`, `Thumbs.db` et `desktop.ini` sont exclus du parcours et ne figurent pas au rapport.
+- CA : test automatisé avec une arborescence à trois niveaux contenant un dossier `_MD` issu d'un traitement précédent : aucun fichier de `_MD` n'est retraité ; tous les autres fichiers apparaissent une fois et une seule dans le rapport.
 
 **EX-15. Raccourcis sans fenêtre de console.** Lancé depuis un raccourci, l'outil ne doit pas ouvrir de fenêtre de terminal. Sous Windows, le raccourci cible un point d'entrée graphique (exécutable de lancement sans console généré à l'installation du paquet) ; sous macOS, l'Action rapide exécute un script shell qui appelle la commande par son chemin absolu.
 - CA : tests manuels TM-02 : aucune fenêtre de console n'apparaît ; seule la fenêtre de progression de l'outil est visible.
 
 ### 4.2 Retour visuel
 
-**EX-16. Fenêtre de fin.** À la fin de chaque lancement par raccourci, l'outil doit afficher une fenêtre (ou, à défaut, une notification du système) indiquant : le nombre de fichiers traités, le nombre de fichiers signalés (douteux ou non pris en charge), le nombre de fichiers en erreur, le nombre de fichiers ignorés car à jour, le nombre de doublons non retraités lorsqu'il y en a (EX-84, décision du commanditaire, recette du 28/11/2026), et l'emplacement du ou des dossiers `_OCR`, avec un bouton « Ouvrir le dossier ». La fenêtre de fin ne se ferme pas seule lorsqu'il existe des fichiers signalés ou en erreur. Les fichiers signalés et en erreur sont comptés d'après le statut de leur ligne du rapport, y compris les fichiers ignorés car à jour, dont la ligne garde le statut du traitement précédent : une relance ne fait pas disparaître du bilan un fichier douteux ; le bilan du journal est calculé de la même façon (décision du commanditaire, recette du 27/11/2026).
+**EX-16. Fenêtre de fin.** À la fin de chaque lancement par raccourci, l'outil doit afficher une fenêtre (ou, à défaut, une notification du système) indiquant : le nombre de fichiers traités, le nombre de fichiers signalés (douteux ou non pris en charge), le nombre de fichiers en erreur, le nombre de fichiers ignorés car à jour, le nombre de doublons non retraités lorsqu'il y en a (EX-84, décision du commanditaire, recette du 28/11/2026), et l'emplacement du ou des dossiers `_MD`, avec un bouton « Ouvrir le dossier ». La fenêtre de fin ne se ferme pas seule lorsqu'il existe des fichiers signalés ou en erreur. Les fichiers signalés et en erreur sont comptés d'après le statut de leur ligne du rapport, y compris les fichiers ignorés car à jour, dont la ligne garde le statut du traitement précédent : une relance ne fait pas disparaître du bilan un fichier douteux ; le bilan du journal est calculé de la même façon (décision du commanditaire, recette du 27/11/2026).
 - CA : test manuel TM-03 ; les nombres affichés sont égaux à ceux calculés depuis `ocr_rapport.csv`, y compris à la relance d'un dossier dont des fichiers douteux sont à jour.
 
 **EX-17. Progression.** Pendant le traitement, l'outil doit afficher la progression : fichier en cours, rang du fichier sur le total, page en cours pendant l'OCR. Un bouton « Annuler » arrête proprement le lot après la page en cours : les sorties achevées sont conservées, aucune sortie partielle ne subsiste (EX-53), le rapport mentionne les fichiers non traités.
 - CA : test manuel TM-03 sur un lot de 20 fichiers ; test automatisé de l'annulation (signal d'arrêt injecté) vérifiant l'absence de fichier partiel et la cohérence du rapport.
 
-**REC-02.** L'interface devrait être réalisée avec `tkinter` (bibliothèque standard) pour ne rien ajouter aux dépendances. À VÉRIFIER (PV-11) : disponibilité de `tkinter` dans le Python installé par `uv` sur les deux plateformes. Repli : notification du système en fin de traitement (macOS : `osascript -e 'display notification ...'` ; Windows : notification par l'API WinRT déjà présente pour l'OCR) et progression dans un fichier `_OCR/_EN_COURS.txt` mis à jour à chaque fichier.
+**REC-02.** L'interface devrait être réalisée avec `tkinter` (bibliothèque standard) pour ne rien ajouter aux dépendances. À VÉRIFIER (PV-11) : disponibilité de `tkinter` dans le Python installé par `uv` sur les deux plateformes. Repli : notification du système en fin de traitement (macOS : `osascript -e 'display notification ...'` ; Windows : notification par l'API WinRT déjà présente pour l'OCR) et progression dans un fichier `_MD/_EN_COURS.txt` mis à jour à chaque fichier.
 
 ### 4.3 Formats d'entrée
 
@@ -257,21 +262,24 @@ Afin que les trois entrées restent groupées et identifiables dans des menus qu
 | Image | .jpg, .jpeg, .png, .tif, .tiff (TIFF multipage compris) | oui | oui |
 | Office | .docx, .xlsx, .xlsm, .pptx (un .xlsm est lu comme un .xlsx : macros ignorées, jamais exécutées ; décision du commanditaire, recette du 27/11/2026) | non | oui |
 | Archive | .zip : contenu extrait hors de la source, puis traité selon le type de chaque fichier (EX-83) | selon le contenu | selon le contenu |
+| Documents (29/11/2026) | .odt, .rtf, .html, .htm, .epub : convertis par pandoc, embarqué par le paquet `pypandoc-binary` (sortie `gfm-raw_html` sans HTML brut, `--sandbox`, images remplacées par leur texte alternatif) | non | oui |
+| Texte (29/11/2026) | .txt (UTF-8, sinon Windows-1252), .md (copié à l'identique, sans front matter ajouté), .csv (tableau Markdown, séparateur détecté) | non | oui |
+| Anciens formats Office (29/11/2026) | .doc, .xls, .ppt, .pps : convertis en .docx, .xlsx, .pptx par LibreOffice s'il est présent sur le poste (détection automatique), puis lus comme ces formats | non | oui |
 
 Le type est déterminé par l'extension puis confirmé par la signature du fichier (premiers octets) ; en cas de désaccord (par exemple un .pdf qui n'en est pas un), le fichier est mis en `erreur` avec un message explicite.
 - CA : un test par extension, dont une extension en majuscules et un TIFF de trois pages ; un faux PDF (fichier texte renommé) est signalé en `erreur` avec le message « le contenu du fichier ne correspond pas à son extension ».
 
 **EX-19. Formats non pris en charge, signalés.** Tout fichier d'un autre format doit donner lieu à une ligne du rapport avec le statut `non_pris_en_charge` et un message adapté :
-- .doc, .xls, .ppt, .pps : « ancien format Office : l'enregistrer au format .docx, .xlsx ou .pptx, ou en PDF, puis relancer » ;
+- .doc, .xls, .ppt, .pps, si LibreOffice est absent du poste : « ancien format Office : installer LibreOffice pour qu'il soit converti automatiquement, ou l'enregistrer au format .docx, .xlsx ou .pptx, ou en PDF, puis relancer » ;
 - .eml, .msg : « e-mail non pris en charge : enregistrer les pièces jointes et les traiter séparément » ;
 - autres : « format non pris en charge ».
-Ces fichiers sont comptés dans les « signalés » de la fenêtre de fin et listés dans `_AVERTISSEMENTS.md` (section « Pièces non converties »), afin qu'une IA sache que le dossier `_OCR` est incomplet.
+Ces fichiers sont comptés dans les « signalés » de la fenêtre de fin et listés dans `_AVERTISSEMENTS.md` (section « Pièces non converties »), afin qu'une IA sache que le dossier `_MD` est incomplet.
 - CA : test automatisé avec un .doc, un .msg et un .rar : trois lignes `non_pris_en_charge`, aucun fichier de sortie, mention dans `_AVERTISSEMENTS.md`, code de retour 0 (le .zip, traité depuis la recette du 27/11/2026, est remplacé par un .rar).
 
 **EX-20. Sortie demandée sans objet.** Lorsque la sortie demandée est `pdf` et que le fichier est un .docx, .xlsx ou .pptx, l'outil ne doit rien produire pour ce fichier et l'indiquer au rapport (statut `natif`, colonne `sorties` vide, message « pas de PDF consultable pour ce format : utiliser Convertir en Markdown »). Ce cas est compté dans les « signalés ».
 - CA : test automatisé.
 
-**EX-21. PDF protégés, endommagés ou signés.** Un PDF chiffré exigeant un mot de passe à l'ouverture, ou illisible, doit être mis en `erreur` avec un message clair (« PDF protégé par mot de passe », « PDF endommagé ») sans arrêter le lot. Un PDF portant une signature électronique est traité normalement ; le message du rapport précise « la copie produite dans _OCR ne conserve pas la validité de la signature ; l'original signé reste la référence ».
+**EX-21. PDF protégés, endommagés ou signés.** Un PDF chiffré exigeant un mot de passe à l'ouverture, ou illisible, doit être mis en `erreur` avec un message clair (« PDF protégé par mot de passe », « PDF endommagé ») sans arrêter le lot. Un PDF portant une signature électronique est traité normalement ; le message du rapport précise « la copie produite dans _MD ne conserve pas la validité de la signature ; l'original signé reste la référence ».
 
 **PDF réparé à l'ouverture** (décision du commanditaire du 26/11/2026). Un PDF endommagé que la bibliothèque répare à l'ouverture est traité ainsi : si aucune page ne contient plus de contenu (texte, image ou dessin), le fichier est en `erreur` avec le message « PDF endommagé » ; si au moins une page est récupérée, le fichier est traité normalement mais signalé : statut `douteux`, toutes ses pages dans `pages_douteuses` (le contenu peut être incomplet partout), motif `pdf_repare`, champs `pages_recuperees` et `pages_totales` du front matter (section 11.1), paragraphe C du bloc d'avertissement (section 11.3), mention dans `_AVERTISSEMENTS.md`, et message du rapport : « PDF endommagé et réparé : N pages sur M récupérées, contenu possiblement incomplet » (N : pages ayant un contenu, M : pages du document réparé). Le jeu de test comporte un PDF tronqué partiellement récupérable (fichier 13b).
 
@@ -282,7 +290,7 @@ Ces fichiers sont comptés dans les « signalés » de la fenêtre de fin et lis
 - CA : test automatisé sur le fichier 13c du jeu de test (arbre des pages détruit, aucune page pour MuPDF ni pypdf) : statut `douteux`, motif `pdf_repare`, message conforme, mot unique de chaque page présent dans le Markdown ; attributs hérités d'un arbre détruit conservés (taille de page, police).
 - CA : tests automatisés avec un PDF chiffré, un PDF tronqué irrécupérable (`erreur`) et un PDF tronqué partiellement récupérable (`douteux`, motif `pdf_repare`, message du rapport conforme) ; À VÉRIFIER par Claude Code : la détection d'une signature avec PyMuPDF (champs de signature) ; à défaut, le message est omis et la limite est documentée dans le guide.
 
-**EX-83. Archives .zip** (décision du commanditaire, recette du 27/11/2026). Une archive .zip doit être extraite dans un dossier de travail temporaire du profil, jamais dans la source ni à côté d'elle, puis chacun de ses fichiers traité selon son type, comme un fichier ordinaire : ses sorties prennent place dans l'arborescence `_OCR`, sous un dossier portant le nom de l'archive (`_OCR/…/nom.zip/…`), et sa ligne du rapport porte le chemin `…/nom.zip/chemin dans l'archive`. Le dossier de travail est supprimé après le traitement de l'archive. La règle de relance (EX-52) compare les sorties à la date de l'archive. Pour une page douteuse d'un fichier d'archive, la commande de `_AVERTISSEMENTS.md` désigne l'archive. Garde-fous :
+**EX-83. Archives .zip** (décision du commanditaire, recette du 27/11/2026). Une archive .zip doit être extraite dans un dossier de travail temporaire du profil, jamais dans la source ni à côté d'elle, puis chacun de ses fichiers traité selon son type, comme un fichier ordinaire : ses sorties prennent place dans l'arborescence `_MD`, sous un dossier portant le nom de l'archive (`_MD/…/nom.zip/…`), et sa ligne du rapport porte le chemin `…/nom.zip/chemin dans l'archive`. Le dossier de travail est supprimé après le traitement de l'archive. La règle de relance (EX-52) compare les sorties à la date de l'archive. Pour une page douteuse d'un fichier d'archive, la commande de `_AVERTISSEMENTS.md` désigne l'archive. Garde-fous :
 - taille décompressée totale bornée par `archive_taille_max_mo` (2 048 Mo), contrôlée sur les tailles déclarées puis pendant l'extraction (une archive qui ment sur ses tailles est arrêtée et mise en `erreur`) ; au-delà : `non_pris_en_charge` ;
 - un seul niveau d'imbrication : une archive contenue dans une archive est extraite ; une archive contenue dans celle-ci ne l'est pas (`non_pris_en_charge`) ;
 - noms de fichiers sans l'indicateur UTF-8 : décodés en UTF-8 s'ils en forment, sinon en cp850 (archives de l'Explorateur de Windows en français) et non en cp437 ;
@@ -290,10 +298,10 @@ Ces fichiers sont comptés dans les « signalés » de la fenêtre de fin et lis
 - archive entièrement chiffrée : `non_pris_en_charge`, message « archive chiffrée par mot de passe : l'extraire avec son mot de passe, puis traiter le dossier extrait » ; fichier chiffré dans une archive qui ne l'est pas entièrement : sa propre ligne `non_pris_en_charge` ; méthode de compression non prise en charge : `non_pris_en_charge` ; archive illisible : `erreur` (« archive .zip endommagée »).
 Aucun fichier d'une archive n'est exécuté. Une archive extraite n'a pas de ligne propre dans le rapport ; une archive en erreur ou non prise en charge en a une (type `zip`).
 
-**Relance d'une archive inchangée** (décision du commanditaire du 27/11/2026). L'outil garde, dans un fichier caché du dossier `_OCR` (`.ocr-md-archives.json`), la taille, la date de modification et la version des règles de chaque archive extraite, avec la liste des lignes du rapport de son contenu. À la relance, une archive de même taille, même date et même version des règles est ignorée en bloc, sans réextraction, si chaque fichier de son contenu a sa ligne (ni en erreur, ni annulée, à la version des règles en vigueur) et des sorties demandées plus récentes que l'archive : les lignes passent à `ignore_a_jour`. Sinon (archive modifiée, autre sortie demandée, `--forcer`, `--refaire-ocr`), elle est extraite et son contenu examiné fichier par fichier selon EX-52.
+**Relance d'une archive inchangée** (décision du commanditaire du 27/11/2026). L'outil garde, dans un fichier caché du dossier `_MD` (`.ocr-md-archives.json`), la taille, la date de modification et la version des règles de chaque archive extraite, avec la liste des lignes du rapport de son contenu. À la relance, une archive de même taille, même date et même version des règles est ignorée en bloc, sans réextraction, si chaque fichier de son contenu a sa ligne (ni en erreur, ni annulée, à la version des règles en vigueur) et des sorties demandées plus récentes que l'archive : les lignes passent à `ignore_a_jour`. Sinon (archive modifiée, autre sortie demandée, `--forcer`, `--refaire-ocr`), elle est extraite et son contenu examiné fichier par fichier selon EX-52.
 - CA : test automatisé sur le fichier 22 du jeu de test : source inchangée octet pour octet, sorties et lignes attendues, nom cp850 restitué, remontée et `__MACOSX` écartés, archive chiffrée, fichier chiffré et troisième niveau `non_pris_en_charge`, faux .zip en `erreur`, dossier de travail supprimé ; relance d'une archive inchangée sans extraction, puis extraction après changement de la sortie demandée, de la date ou de la taille ; archive dépassant la taille maximale ; archive mentant sur ses tailles.
 
-**EX-84. Doublons d'un lot** (décision du commanditaire, recette du 28/11/2026). Au sein d'un lot, un fichier pris en charge dont le contenu est identique, octet pour octet, à celui d'un fichier déjà retenu ne doit pas être retraité. L'identité est établie par l'empreinte SHA-256 de la source, calculée à chaque traitement et inscrite au rapport (colonne `sha256`). Le fichier retenu est le premier rencontré dans l'ordre suivant : d'abord les fichiers hors archive, dans l'ordre du parcours, puis le contenu des archives .zip (EX-83) ; ainsi, quand une archive reproduit un dossier du lot (`Candidatures.zip` et `Candidatures/`), les fichiers du dossier sont convertis et ceux de l'archive sont des doublons. Un fichier non pris en charge ou lui-même doublon n'est jamais retenu : sa copie est traitée normalement. Un fichier en erreur est retenu dès que son empreinte a été calculée, c'est-à-dire pour une erreur signalée par l'outil à l'ouverture ou au traitement (PDF endommagé ou protégé, fichier illisible), ou pour un contenu qui ne correspond pas à l'extension (décision du commanditaire, retraitement de la rc2 du 28/11/2026) : sa copie identique est un doublon de lui, au lieu de retomber dans la même erreur ; sa ligne du rapport porte son empreinte. Un fichier non disponible localement ou impossible à lire n'a pas d'empreinte et n'est pas retenu ; une erreur inattendue (défaut de l'outil, écriture impossible) ne retient pas le fichier. La ligne du rapport d'un doublon porte le statut `doublon`, le chemin relatif du fichier retenu (colonne `doublon_de`), le message « contenu identique à CHEMIN : non retraité », et aucune sortie ; les sorties d'un traitement précédent du doublon sont supprimées, celles du fichier retenu faisant foi. Le doublon figure dans la rubrique « Doublons » de `_AVERTISSEMENTS.md` (section 11.5) et dans la fenêtre de fin ; il n'est ni signalé ni en erreur et ne change pas le code de retour. Le lot s'entend ici des fichiers d'un même dossier `_OCR` (EX-50), qui partagent un rapport.
+**EX-84. Doublons d'un lot** (décision du commanditaire, recette du 28/11/2026). Au sein d'un lot, un fichier pris en charge dont le contenu est identique, octet pour octet, à celui d'un fichier déjà retenu ne doit pas être retraité. L'identité est établie par l'empreinte SHA-256 de la source, calculée à chaque traitement et inscrite au rapport (colonne `sha256`). Le fichier retenu est le premier rencontré dans l'ordre suivant : d'abord les fichiers hors archive, dans l'ordre du parcours, puis le contenu des archives .zip (EX-83) ; ainsi, quand une archive reproduit un dossier du lot (`Candidatures.zip` et `Candidatures/`), les fichiers du dossier sont convertis et ceux de l'archive sont des doublons. Un fichier non pris en charge ou lui-même doublon n'est jamais retenu : sa copie est traitée normalement. Un fichier en erreur est retenu dès que son empreinte a été calculée, c'est-à-dire pour une erreur signalée par l'outil à l'ouverture ou au traitement (PDF endommagé ou protégé, fichier illisible), ou pour un contenu qui ne correspond pas à l'extension (décision du commanditaire, retraitement de la rc2 du 28/11/2026) : sa copie identique est un doublon de lui, au lieu de retomber dans la même erreur ; sa ligne du rapport porte son empreinte. Un fichier non disponible localement ou impossible à lire n'a pas d'empreinte et n'est pas retenu ; une erreur inattendue (défaut de l'outil, écriture impossible) ne retient pas le fichier. La ligne du rapport d'un doublon porte le statut `doublon`, le chemin relatif du fichier retenu (colonne `doublon_de`), le message « contenu identique à CHEMIN : non retraité », et aucune sortie ; les sorties d'un traitement précédent du doublon sont supprimées, celles du fichier retenu faisant foi. Le doublon figure dans la rubrique « Doublons » de `_AVERTISSEMENTS.md` (section 11.5) et dans la fenêtre de fin ; il n'est ni signalé ni en erreur et ne change pas le code de retour. Le lot s'entend ici des fichiers d'un même dossier `_MD` (EX-50), qui partagent un rapport.
 
 À la relance (EX-52), un fichier à jour dont l'empreinte inscrite au rapport est déjà retenue pour un autre fichier du lot devient un doublon ; un doublon est relu et son empreinte recalculée : il reste doublon (`ignore_a_jour`) tant que son fichier retenu existe avec la même empreinte, sinon il est traité. Une archive inchangée (EX-83) reste ignorée en bloc si chacun de ses doublons garde son fichier retenu et si aucun de ses fichiers retenus n'est devenu le doublon d'un fichier hors archive ; sinon elle est extraite. `--forcer` et `--refaire-ocr` ne retraitent pas un doublon. Le recalibrage des seuils (EX-76) compte une seule fois un fichier et ses doublons, reconnus par le rapport (statut, empreinte) ou, pour un journal antérieur à la détection, par des mesures identiques sur toutes leurs pages.
 - CA : test automatisé sur le fichier 23 du jeu de test : statut `doublon` et fichier retenu attendus pour la copie du dossier et les deux fichiers de l'archive, aucune sortie pour eux, empreintes égales à celle du fichier retenu, rubrique « Doublons » et nombre de la fenêtre de fin ; relance sans retraitement ni extraction ; disparition du fichier retenu, sa copie traitée et le membre de l'archive rattaché à elle ; archive traitée seule puis avec son dossier frère, sorties de ses doublons supprimées ; `--forcer` sans effet sur un doublon ; recalibrage comptant une fois un fichier et ses doublons.
@@ -338,7 +346,7 @@ Une page `native` qui contient en outre une grande image (tampon, plan, photogra
 - CA : sur un PC disposant du pack OCR français, le PDF scanné du jeu de test est reconnu ; `moteur_ocr` vaut `windows-media-ocr` ; test manuel TM-04 du cas « pack absent ».
 
 **EX-28. PDF temporaire en sortie Markdown seule.** Lorsque la sortie demandée est `md`, le PDF consultable intermédiaire doit être créé dans un dossier temporaire propre à l'outil dans le profil utilisateur, puis supprimé dès le Markdown écrit, y compris en cas d'erreur ou d'annulation. Au démarrage, l'outil supprime les résidus temporaires de ses exécutions précédentes.
-- CA : test automatisé : après un traitement `--sortie md` (réussi, en erreur simulée, annulé), le dossier temporaire de l'outil est vide et `_OCR` ne contient aucun PDF.
+- CA : test automatisé : après un traitement `--sortie md` (réussi, en erreur simulée, annulé), le dossier temporaire de l'outil est vide et `_MD` ne contient aucun PDF.
 
 ### 4.6 PDF consultable
 
@@ -351,7 +359,7 @@ Une page `native` qui contient en outre une grande image (tampon, plan, photogra
 **EX-31. Pages natives intactes.** Les pages `native` et `couche_existante` non retraitées ne doivent recevoir aucun calque et leur texte existant ne doit pas être altéré.
 - CA : sur le PDF mixte du jeu de test, le texte extrait des pages natives est identique avant et après.
 
-**EX-32. PDF sans page à reconnaître.** Lorsque la sortie `pdf` est demandée pour un PDF dont aucune page n'est reconnue et dont aucune page n'est douteuse, l'outil doit copier le fichier à l'identique dans `_OCR` (copie octet pour octet), afin que le dossier `_OCR` soit complet et utilisable seul.
+**EX-32. PDF sans page à reconnaître.** Lorsque la sortie `pdf` est demandée pour un PDF dont aucune page n'est reconnue et dont aucune page n'est douteuse, l'outil doit copier le fichier à l'identique dans `_MD` (copie octet pour octet), afin que le dossier `_MD` soit complet et utilisable seul.
 - CA : empreinte SHA-256 de la copie identique à celle de la source.
 
 **EX-33. Métadonnées d'avertissement.** Le PDF consultable d'un document douteux doit porter, sans modification visuelle :
@@ -426,7 +434,7 @@ Le verdict, les indicateurs calculés et le motif (nom du ou des indicateurs dé
 - CA : sur le PDF natif du jeu de test, le pied de page « Page x sur y » figure dans le Markdown de chaque page.
 
 **EX-43. Images non exportées.** En v1, les images contenues dans les pages ne doivent être ni exportées en fichiers ni incorporées en base64 dans le Markdown (`write_images=False`, `embed_images=False`).
-- CA : aucun fichier image dans `_OCR` ; aucune chaîne `data:image` dans les Markdown.
+- CA : aucun fichier image dans `_MD` ; aucune chaîne `data:image` dans les Markdown.
 
 **EX-44. Règle de rendu des tableaux.** Avec `--tableaux auto` (défaut), la règle est la suivante, appliquée page par page :
 1. un tableau est rendu en **tableau Markdown** (syntaxe compatible GitHub) lorsqu'il est simple : aucune cellule fusionnée, une seule ligne d'en-tête ;
@@ -456,7 +464,7 @@ La spécification complète (schéma, valeurs, exemples) est en section 11. Les 
 **EX-47. Avertissement en tête des Markdown douteux.** Lorsqu'un document comporte au moins une page douteuse, le front matter doit être suivi du bloc d'avertissement en prose à l'impératif défini en section 11.3, adapté à l'origine du texte et listant les pages concernées.
 - CA : sur les documents douteux du jeu de test, le bloc est présent immédiatement après le front matter, cite exactement les pages de `pages_douteuses`, et son texte est celui du modèle correspondant à `origine_texte` ; il est absent des documents sains.
 
-**EX-48. Fichier `_AVERTISSEMENTS.md`.** L'outil doit maintenir, à la racine de chaque dossier `_OCR`, un fichier `_AVERTISSEMENTS.md` conforme à la section 11.5, rédigé pour être compris par une IA sans autre contexte : consigne générale, liste des pièces douteuses avec leurs pages et le motif, liste des pièces non converties, liste des pièces en erreur, liste des doublons avec la pièce retenue (EX-84, décision du commanditaire, recette du 28/11/2026). Le fichier est régénéré à chaque traitement à partir de `ocr_rapport.csv` ; il existe même s'il n'y a rien à signaler (il l'indique alors explicitement), afin que son absence ne soit jamais interprétée comme une absence de problème.
+**EX-48. Fichier `_AVERTISSEMENTS.md`.** L'outil doit maintenir, à la racine de chaque dossier `_MD`, un fichier `_AVERTISSEMENTS.md` conforme à la section 11.5, rédigé pour être compris par une IA sans autre contexte : consigne générale, liste des pièces douteuses avec leurs pages et le motif, liste des pièces non converties, liste des pièces en erreur, liste des doublons avec la pièce retenue (EX-84, décision du commanditaire, recette du 28/11/2026). Le fichier est régénéré à chaque traitement à partir de `ocr_rapport.csv` ; il existe même s'il n'y a rien à signaler (il l'indique alors explicitement), afin que son absence ne soit jamais interprétée comme une absence de problème.
 - CA : après traitement du jeu de test, le fichier liste exactement les pièces dont le statut est `douteux`, `non_pris_en_charge`, `erreur` ou `doublon` dans le rapport ; après traitement d'un dossier ne contenant que des documents sains, il contient la phrase « Aucune pièce de ce dossier n'est signalée. ».
 
 **EX-49. Cohérence des trois niveaux.** Pour un même document, la liste des pages douteuses doit être identique dans le front matter, dans le bloc d'avertissement, dans les repères de page, dans les métadonnées du PDF consultable, dans `_AVERTISSEMENTS.md` et dans `ocr_rapport.csv`.
@@ -464,10 +472,10 @@ La spécification complète (schéma, valeurs, exemples) est en section 11. Les 
 
 ### 4.11 Emplacement des sorties, nommage, relance
 
-**EX-50. Dossier miroir `_OCR`.** Pour chaque élément passé en entrée (fichier ou dossier), les sorties doivent être écrites dans un dossier nommé `_OCR`, créé dans le **dossier parent** de cet élément, donc à côté de lui :
-- pour un dossier `…/Parent/Lot 1/` : sorties dans `…/Parent/_OCR/Lot 1/`, en reproduisant l'arborescence (par exemple un sous-dossier par candidat) ;
-- pour un fichier `…/Parent/DC2.pdf` : sorties dans `…/Parent/_OCR/`.
-Les éléments d'une même sélection qui ont des parents différents donnent chacun lieu à un dossier `_OCR` dans leur parent respectif. Chaque dossier `_OCR` contient son propre `ocr_rapport.csv`, son `_AVERTISSEMENTS.md` et son journal. Les chemins relatifs inscrits dans le rapport et dans le champ `source` sont relatifs au dossier parent (exemple : `Lot 1/Candidat B/DC2.pdf`), avec la barre oblique `/` comme séparateur sur les deux plateformes. Si le dossier parent n'est pas accessible en écriture, l'outil s'arrête pour cet élément avec un message clair et propose, dans la fenêtre de fin, de relancer après avoir copié le dossier dans un emplacement accessible en écriture ; il n'écrit jamais ailleurs de sa propre initiative.
+**EX-50. Dossier miroir `_MD`.** Pour chaque élément passé en entrée (fichier ou dossier), les sorties doivent être écrites dans un dossier nommé `_MD`, créé dans le **dossier parent** de cet élément, donc à côté de lui : Depuis le 29/11/2026 (décision du commanditaire), le dossier s'appelle `_MD` ; un dossier `_OCR` d'une version antérieure, sans `_MD` à côté, est renommé en `_MD` à la première relance (rapport, journal et sorties repris) ; un `_OCR` ou un `_MD` n'est jamais parcouru comme une source.
+- pour un dossier `…/Parent/Lot 1/` : sorties dans `…/Parent/_MD/Lot 1/`, en reproduisant l'arborescence (par exemple un sous-dossier par candidat) ;
+- pour un fichier `…/Parent/DC2.pdf` : sorties dans `…/Parent/_MD/`.
+Les éléments d'une même sélection qui ont des parents différents donnent chacun lieu à un dossier `_MD` dans leur parent respectif. Chaque dossier `_MD` contient son propre `ocr_rapport.csv`, son `_AVERTISSEMENTS.md` et son journal. Les chemins relatifs inscrits dans le rapport et dans le champ `source` sont relatifs au dossier parent (exemple : `Lot 1/Candidat B/DC2.pdf`), avec la barre oblique `/` comme séparateur sur les deux plateformes. Si le dossier parent n'est pas accessible en écriture, l'outil s'arrête pour cet élément avec un message clair et propose, dans la fenêtre de fin, de relancer après avoir copié le dossier dans un emplacement accessible en écriture ; il n'écrit jamais ailleurs de sa propre initiative.
 - CA : tests automatisés des deux cas et du cas « parents différents » ; test du dossier parent en lecture seule (code de retour 1, message explicite, aucune écriture ailleurs).
 
 **EX-51. Nommage des sorties.** Les noms de sortie doivent être déterministes et sans collision :
@@ -538,12 +546,12 @@ Aucune mesure n'existe à ce jour. Les valeurs ci-dessous sont des **objectifs**
 4. ne jamais traiter le fichier substitut de 1 Ko comme s'il était le document (contrôle de signature de EX-18).
 - CA : test automatisé avec un fichier simulé (substitut de 1 Ko portant l'extension .pdf, lecture bloquante simulée) : statut `erreur`, message ci-dessus, lot poursuivi ; test manuel TM-07 sur un dossier kDrive réel en Lite Sync, sur Mac et sur PC.
 
-**EX-65. Dossier `_OCR` sur un espace synchronisé.** L'outil doit tolérer qu'un fichier de sortie soit momentanément verrouillé par le client de synchronisation ou par un antivirus : trois nouvelles tentatives espacées avant de déclarer l'erreur.
+**EX-65. Dossier `_MD` sur un espace synchronisé.** L'outil doit tolérer qu'un fichier de sortie soit momentanément verrouillé par le client de synchronisation ou par un antivirus : trois nouvelles tentatives espacées avant de déclarer l'erreur.
 - CA : test avec verrou simulé relâché après deux secondes : écriture réussie.
 
 ### 5.3 Journalisation
 
-**EX-66. Journal.** Chaque dossier `_OCR` doit contenir un journal `ocr_journal.log` (UTF-8, ajouts successifs, rotation au-delà de 5 Mo) : date et heure, version de l'outil et des moteurs, options, paramètres effectifs, puis pour chaque fichier la classification des pages, les indicateurs de qualité, les durées, les erreurs avec leur trace. Le journal ne doit contenir **aucun texte extrait des documents** (confidentialité) : seulement des noms de fichiers, des numéros de page, des nombres et des messages techniques.
+**EX-66. Journal.** Chaque dossier `_MD` doit contenir un journal `ocr_journal.log` (UTF-8, ajouts successifs, rotation au-delà de 5 Mo) : date et heure, version de l'outil et des moteurs, options, paramètres effectifs, puis pour chaque fichier la classification des pages, les indicateurs de qualité, les durées, les erreurs avec leur trace. Le journal ne doit contenir **aucun texte extrait des documents** (confidentialité) : seulement des noms de fichiers, des numéros de page, des nombres et des messages techniques.
 - CA : après traitement du jeu de test, une recherche des phrases sentinelles contenues dans les documents de test ne trouve aucune occurrence dans le journal.
 
 ### 5.4 Configuration
@@ -595,8 +603,8 @@ Lorsque le moteur OCR manque, l'outil ne bloque pas tout : il traite les fichier
 **EX-72. Mise à jour.** Le dépôt doit fournir `installation/mettre-a-jour-windows.cmd` et `installation/mettre-a-jour-macos.command`, qui réinstallent l'outil dans sa dernière version depuis la source de distribution (`uv tool install --force` ou `uv tool upgrade` selon la source), recréent les raccourcis, relancent `ocr-md verifier` et affichent l'ancienne et la nouvelle version. La mise à jour conserve le fichier de configuration de l'utilisateur. L'outil ne se met jamais à jour seul et ne vérifie pas l'existence de nouvelles versions (EX-03).
 - CA : passage d'une version n à n+1 sur un poste : `ocr-md --version` affiche n+1 ; configuration conservée ; raccourcis fonctionnels.
 
-**EX-73. Désinstallation.** Le dépôt doit fournir `installation/desinstaller-windows.cmd` et `installation/desinstaller-macos.command`, qui suppriment les raccourcis, désinstallent l'outil (`uv tool uninstall`), suppriment le dossier temporaire et, après confirmation, le fichier de configuration et les modèles du mode qualité. Ils proposent, sans l'imposer, de désinstaller `uv` et ses Pythons (d'autres outils peuvent en dépendre). Les dossiers `_OCR` produits ne sont jamais touchés.
-- CA : après désinstallation, aucune entrée de menu ne subsiste ; aucun fichier de l'outil ne reste dans le profil hors éléments conservés à la demande de l'utilisateur ; les dossiers `_OCR` existants sont intacts.
+**EX-73. Désinstallation.** Le dépôt doit fournir `installation/desinstaller-windows.cmd` et `installation/desinstaller-macos.command`, qui suppriment les raccourcis, désinstallent l'outil (`uv tool uninstall`), suppriment le dossier temporaire et, après confirmation, le fichier de configuration et les modèles du mode qualité. Ils proposent, sans l'imposer, de désinstaller `uv` et ses Pythons (d'autres outils peuvent en dépendre). Les dossiers `_MD` produits ne sont jamais touchés.
+- CA : après désinstallation, aucune entrée de menu ne subsiste ; aucun fichier de l'outil ne reste dans le profil hors éléments conservés à la demande de l'utilisateur ; les dossiers `_MD` existants sont intacts.
 
 ### 6.2 Prérequis
 
@@ -636,11 +644,11 @@ Lorsque le moteur OCR manque, l'outil ne bloque pas tout : il traite les fichier
 | 13b | PDF tronqué partiellement récupérable | fichier tronqué dont la réparation laisse au moins une page lisible et au moins une page perdue | `douteux`, motif `pdf_repare` |
 | 13c | PDF à l'arbre des pages détruit (retraitement de la rc2 du 28/11/2026) | objet de l'arbre des pages écrasé, objets page intacts : MuPDF et pypdf n'y voient aucune page | `douteux`, motif `pdf_repare`, pages récupérées par reconstruction de l'arbre des pages |
 | 14 | Faux PDF de 1 Ko | substitut simulant un fichier non synchronisé | `erreur` |
-| 15 | Arborescence de lot | `Lot 1/Candidat A/…`, `Lot 1/Candidat B/…`, trois niveaux, un dossier `_OCR` préexistant | miroir exact |
+| 15 | Arborescence de lot | `Lot 1/Candidat A/…`, `Lot 1/Candidat B/…`, trois niveaux, un dossier `_MD` préexistant | miroir exact |
 | 16 | Chemin long (Windows) | chemin de sortie de 300 caractères | traité |
 | 17 | PDF volumineux | 1 000 pages scannées simulées (généré à la demande, hors dépôt) | test de mémoire |
 | 18 | PDF scanné riche en ligatures, 2 pages | texte courant dense en « maître d'œuvre », « l'œuvre », « cœur », « sœur », « vœu », « Lætitia », « ex æquo », avec apostrophes typographiques | `ocrise`, aucune page douteuse, sous Apple Vision comme sous `Windows.Media.Ocr` |
-| 22 | Archives .zip (recette du 27/11/2026) | archive contenant deux PDF natifs (dont un nom codé en cp850 sans indicateur UTF-8), un .doc, un fichier chiffré, une remontée « ../ », des métadonnées `__MACOSX`, et une archive imbriquée contenant un PDF et une archive de troisième niveau ; archive entièrement chiffrée ; faux .zip | contenu traité dans `_OCR/…/nom.zip/…` ; chiffrés et troisième niveau `non_pris_en_charge` ; faux .zip en `erreur` |
+| 22 | Archives .zip (recette du 27/11/2026) | archive contenant deux PDF natifs (dont un nom codé en cp850 sans indicateur UTF-8), un .doc, un fichier chiffré, une remontée « ../ », des métadonnées `__MACOSX`, et une archive imbriquée contenant un PDF et une archive de troisième niveau ; archive entièrement chiffrée ; faux .zip | contenu traité dans `_MD/…/nom.zip/…` ; chiffrés et troisième niveau `non_pris_en_charge` ; faux .zip en `erreur` |
 | 23 | Doublons (recette du 28/11/2026) | dossier `Candidatures` (deux PDF natifs, plus une copie de l'un dans un autre sous-dossier) et archive `Candidatures.zip` reproduisant les deux PDF et en ajoutant un troisième | copie du dossier et deux fichiers de l'archive en `doublon`, rattachés aux fichiers du dossier ; troisième fichier de l'archive `natif` |
 | 24 | Page scannée tournée (recette du 28/11/2026) | page scannée dont l'image est tournée de 90 degrés (texte montant), sur une page à l'italienne | `ocrise` ; rotation de 270 degrés retenue et journalisée ; calque couché dans le sens du texte, page inchangée ; Markdown dans l'ordre de lecture |
 | 25 | Page mixte (recette du 28/11/2026) | page scannée portant aussi un titre et une mention de dépôt en texte natif visible, que le moteur relit | `ocrise` ; titre et mention présents une seule fois dans le PDF consultable et le Markdown ; qualité mesurée sans eux |
@@ -659,7 +667,7 @@ Lorsque le moteur OCR manque, l'outil ne bloque pas tout : il traite les fichier
 3. **tests d'installation** scriptés autant que possible (installation dans un profil temporaire, création et suppression des raccourcis).
 - CA : `uv run pytest` réussit sur macOS et sur Windows (niveaux 1 et 2) et sur Linux (niveau 1) ; `tests/TRACABILITE.md` ne laisse aucune exigence automatisable sans test ; les exigences vérifiées seulement par test manuel y sont marquées comme telles.
 
-**EX-76. Calibrage des seuils.** Claude Code doit fournir un script `tests/calibrage.py` qui calcule les indicateurs de EX-35 et EX-36 sur le jeu de test et produit un tableau (par page : indicateurs, verdict, vérité terrain). Les valeurs par défaut des seuils livrés doivent être celles qui donnent zéro erreur de verdict sur le jeu de test, avec la marge la plus large ; elles sont documentées dans le guide administrateur avec ce tableau. Le script doit pouvoir être relancé sur un dossier de documents réels par le référent, en local, pour ajuster les seuils en recette. En complément (recette du 27/11/2026), le script `tests/recalibrage.py` prépare un gabarit CSV de vérité terrain (fichier relatif, page, verdict du référent : « correct », « erreurs ponctuelles » ou « mauvais ») à partir du journal d'un dossier `_OCR`, puis recalcule les seuils de l'image et du texte qui minimisent les erreurs de verdict par rapport à ce gabarit, et les propose sous forme d'extrait de fichier de configuration. Les doublons (EX-84) sont exclus de l'échantillon et ne comptent qu'une fois.
+**EX-76. Calibrage des seuils.** Claude Code doit fournir un script `tests/calibrage.py` qui calcule les indicateurs de EX-35 et EX-36 sur le jeu de test et produit un tableau (par page : indicateurs, verdict, vérité terrain). Les valeurs par défaut des seuils livrés doivent être celles qui donnent zéro erreur de verdict sur le jeu de test, avec la marge la plus large ; elles sont documentées dans le guide administrateur avec ce tableau. Le script doit pouvoir être relancé sur un dossier de documents réels par le référent, en local, pour ajuster les seuils en recette. En complément (recette du 27/11/2026), le script `tests/recalibrage.py` prépare un gabarit CSV de vérité terrain (fichier relatif, page, verdict du référent : « correct », « erreurs ponctuelles » ou « mauvais ») à partir du journal d'un dossier `_MD`, puis recalcule les seuils de l'image et du texte qui minimisent les erreurs de verdict par rapport à ce gabarit, et les propose sous forme d'extrait de fichier de configuration. Les doublons (EX-84) sont exclus de l'échantillon et ne comptent qu'une fois.
 - CA : tableau de calibrage présent dans le guide administrateur ; le script s'exécute sur un dossier arbitraire et n'écrit que des nombres (aucun texte de document) dans sa sortie.
 
 ### 7.3 Critères d'acceptation globaux
@@ -681,7 +689,7 @@ Claude Code doit livrer ces tests sous forme de fiches à cocher (`docs/recette-
 | TM-04 | PC sans pack OCR français : message de EX-71 ; puis, après installation du pack par l'administrateur, traitement réussi | Windows |
 | TM-05 | PDF consultable : recherche et sélection de texte accentué dans Aperçu, Adobe Acrobat Reader, navigateur ; copier-coller d'un paragraphe | toutes |
 | TM-06 | Traitement complet, poste déconnecté du réseau | toutes |
-| TM-07 | Dossier kDrive en Lite Sync avec fichiers « en ligne uniquement » : comportement conforme à EX-64 ; dossier `_OCR` créé dans kDrive et synchronisé sans conflit | toutes |
+| TM-07 | Dossier kDrive en Lite Sync avec fichiers « en ligne uniquement » : comportement conforme à EX-64 ; dossier `_MD` créé dans kDrive et synchronisé sans conflit | toutes |
 | TM-08 | Lot réel anonymisé ou non confidentiel de 50 plis : relevé de performance (EX-58), relecture par sondage de 20 pages reconnues, relevé des faux positifs et faux négatifs de « texte douteux » | toutes |
 | TM-09 | Dépôt des sorties d'un pli dans Claude : une question posée sur une page douteuse donne une réponse qui mentionne la réserve ; une citation à la page est exacte | une |
 | TM-10 | Mise à jour puis désinstallation | toutes |
@@ -790,7 +798,7 @@ Chaque point indique : ce qui a été vérifié sur le web le 26 novembre 2026, 
 - **Vérifié** : « Envoyer vers » exécute la cible du raccourci avec le fichier sur la ligne de commande et conserve les options de la cible (https://devblogs.microsoft.com/oldnewthing/20170403-00/?p=95885/). Une Action rapide recevant « fichiers et dossiers », avec « Exécuter un script shell » et l'entrée « comme arguments », transmet tous les éléments sélectionnés par `"$@"` ; le `PATH` y est minimal, d'où l'usage de chemins absolus ; macOS peut demander l'autorisation d'accéder aux dossiers Bureau, Documents, Téléchargements (https://developer.apple.com/forums/thread/742419).
 - **À VÉRIFIER** : (a) Windows : transmission de toute une sélection multiple en un seul lancement et limite de longueur de la ligne de commande (plusieurs dizaines de chemins longs) ; création du `.lnk` sans droits d'administrateur depuis Python ; visibilité sous Windows 11 (menu « Afficher d'autres options ») ; (b) macOS : un lot `.workflow` écrit par script dans `~/Library/Services` est reconnu par le Finder sans intervention (rafraîchissement des services, activation éventuelle dans Réglages Système, rubrique Extensions) ; format exact du lot sur les versions de macOS visées ; comportement des autorisations d'accès aux fichiers pour un processus lancé par une Action rapide, notamment vers un dossier kDrive.
 - **Méthode** : prototype de `ocr-md raccourcis --creer` et TM-02 avec 1, 30 et 200 fichiers sélectionnés.
-- **Repli** : (1) Windows : si la sélection est tronquée ou refusée, le guide recommande de sélectionner le dossier plutôt que les fichiers, et l'outil détecte un lancement multiple simultané (verrou par dossier `_OCR`) pour fusionner les demandes en un seul traitement ; (2) macOS : si le lot écrit par script n'est pas reconnu, livraison de trois fichiers `.workflow` prêts à l'emploi que l'utilisateur installe par double-clic, ou procédure illustrée de création manuelle dans l'application Raccourcis, décrite dans le guide ; (3) dans tous les cas, la commande reste utilisable par glisser-déposer sur un lanceur placé sur le Bureau.
+- **Repli** : (1) Windows : si la sélection est tronquée ou refusée, le guide recommande de sélectionner le dossier plutôt que les fichiers, et l'outil détecte un lancement multiple simultané (verrou par dossier `_MD`) pour fusionner les demandes en un seul traitement ; (2) macOS : si le lot écrit par script n'est pas reconnu, livraison de trois fichiers `.workflow` prêts à l'emploi que l'utilisateur installe par double-clic, ou procédure illustrée de création manuelle dans l'application Raccourcis, décrite dans le guide ; (3) dans tous les cas, la commande reste utilisable par glisser-déposer sur un lanceur placé sur le Bureau.
 
 ### PV-03. Pack OCR français de Windows
 
@@ -843,7 +851,7 @@ Chaque point indique : ce qui a été vérifié sur le web le 26 novembre 2026, 
 - **Méthode** : TM-07, avec un petit script de diagnostic livré dans `tests/` qui affiche, pour un fichier donné, ses attributs, sa taille déclarée, ses blocs alloués et le résultat d'une lecture de 1 Ko avec délai.
 - **Repli** : si aucune détection préalable n'est fiable, s'en tenir au contrôle de signature (EX-18) et au délai de lecture (EX-64), avec le même message ; le guide utilisateur recommande dans tous les cas de rendre le dossier « toujours disponible » avant de lancer un lot.
 
-### PV-10. Client de synchronisation et dossier `_OCR`
+### PV-10. Client de synchronisation et dossier `_MD`
 
 - **À VÉRIFIER** : création d'un grand nombre de fichiers dans un dossier kDrive synchronisé pendant le traitement (verrous, conflits, ralentissement) ; comportement des fichiers temporaires renommés (EX-53).
 - **Méthode** : TM-07 et TM-08 dans un dossier kDrive.
@@ -892,12 +900,14 @@ Cette section est normative. Elle est reprise telle quelle dans `docs/specificat
 
 ### 11.1 Schéma du front matter (version 1)
 
+**Front matter compact par défaut** (décision du commanditaire du 29/11/2026) : seuls les champs `source`, `pages`, `qualite_texte`, `pages_ocr`, `pages_douteuses` et `origine_texte` sont écrits, dans cet ordre relatif ; l'option `--metadonnees completes` écrit tous les champs du tableau ci-dessous. Les repères de page et les avertissements sont inchangés. Le schéma JSON n'exige que les six champs compacts. Un fichier .md source est recopié sans front matter.
+
 Le front matter est un bloc YAML délimité par deux lignes `---`, en tête de fichier, encodé en UTF-8 sans marque d'ordre d'octets, avec des fins de ligne LF. Les champs apparaissent dans l'ordre du tableau. Les chaînes libres (`source`, `date_conversion`, `outil`, `moteur_md`, `origine_texte`) sont entre guillemets doubles ; les valeurs énumérées (`type_source`, `moteur_ocr`, `qualite_texte` et les éléments de `motifs_douteux`) sont écrites sans guillemets ; `origine_texte`, bien qu'à valeurs normalisées, reste entre guillemets car ses valeurs contiennent des deux-points et des apostrophes (correction du 26/11/2026 par le commanditaire) ; les listes sont en notation en ligne (`[3, 4, 9]`) ; une liste vide s'écrit `[]`.
 
 | Champ | Type | Obligatoire | Valeurs et règles |
 |---|---|---|---|
 | `version_schema` | entier | oui | `1` (ajout du rédacteur, voir annexe B) |
-| `source` | chaîne | oui | chemin du fichier source relatif au dossier parent du dossier `_OCR`, séparateur `/`, par exemple `"Lot 1/Candidat B/DC2.pdf"` |
+| `source` | chaîne | oui | chemin du fichier source relatif au dossier parent du dossier `_MD`, séparateur `/`, par exemple `"Lot 1/Candidat B/DC2.pdf"` |
 | `type_source` | chaîne | oui | `pdf`, `image`, `docx`, `xlsx`, `pptx` (ajout du rédacteur) |
 | `pages` | entier ou `null` | oui | nombre de pages du PDF ou de trames de l'image ; nombre de diapositives pour un .pptx ; `null` pour .docx et .xlsx |
 | `date_conversion` | chaîne | oui | date et heure locales au format ISO 8601 avec décalage horaire, par exemple `"2026-11-26T14:32:05+01:00"` |
@@ -1020,7 +1030,7 @@ Structure imposée (les listes sont triées par chemin) :
 ---
 version_schema: 1
 type: avertissements
-dossier: "_OCR"
+dossier: "_MD"
 date_mise_a_jour: "2026-11-26T14:40:12+01:00"
 outil: "ocr-md 1.0.0"
 pieces_total: 42
@@ -1113,7 +1123,7 @@ Lors d'une relance portant sur une partie seulement des éléments d'un dossier 
 
 #### Exemple 1 : document sain (PDF natif)
 
-Fichier `_OCR/Lot 1/Candidat A/Mémoire technique.pdf.md` :
+Fichier `_MD/Lot 1/Candidat A/Mémoire technique.pdf.md` :
 
 ```markdown
 ---
@@ -1154,7 +1164,7 @@ Le groupement propose une équipe de maîtrise d'œuvre composée de…
 
 #### Exemple 2 : document douteux (couche OCR de l'expéditeur)
 
-Fichier `_OCR/Lot 1/Candidat B/DC2.pdf.md` (extrait : pages 1 à 4 sur 14) :
+Fichier `_MD/Lot 1/Candidat B/DC2.pdf.md` (extrait : pages 1 à 4 sur 14) :
 
 ```markdown
 ---
@@ -1198,7 +1208,7 @@ Chiffre d'affa1res g1obal H T : 1 2S4 0O0 eur0s
 Eff ectifs m0yens annue1s
 ```
 
-Métadonnées du PDF consultable correspondant (`_OCR/Lot 1/Candidat B/DC2.pdf`) :
+Métadonnées du PDF consultable correspondant (`_MD/Lot 1/Candidat B/DC2.pdf`) :
 
 ```
 Sujet     : TEXTE DOUTEUX pages 3, 4, 9 : ne pas citer ces pages sans vérification sur l'original.
@@ -1213,7 +1223,7 @@ Lot 1/Candidat B/DC2.pdf;pdf;14;douteux;;3 4 9;taux_mots_inconnus taux_melange_c
 
 #### Exemple 3 : document mixte (pages natives et pages reconnues par l'outil, dont une douteuse)
 
-Fichier `_OCR/Lot 1/Candidat C/Candidature complète.pdf.md` (6 pages : 1 à 3 natives, 4 et 5 scannées, 6 vide) :
+Fichier `_MD/Lot 1/Candidat C/Candidature complète.pdf.md` (6 pages : 1 à 3 natives, 4 et 5 scannées, 6 vide) :
 
 ```markdown
 ---
@@ -1311,14 +1321,14 @@ Le même document, lorsque la page 5 est correctement reconnue, porte `qualite_t
 Ces choix ne figurent pas dans les décisions du commanditaire. Ils ont été arrêtés pour rendre le document exécutable et peuvent être révisés sans remettre en cause le reste.
 
 1. **Articulation entre « OCR une seule fois », « Markdown à partir du PDF consultable » et « `ocr_function` »** (section 3.1) : l'adaptateur conforme à `ocr_function` est appliqué par l'outil lui-même pour fabriquer le PDF consultable, puis passé à PyMuPDF4LLM comme garde-fou, sans nouvelle reconnaissance.
-2. **Emplacement exact du dossier miroir** (EX-50) : un dossier `_OCR` unique dans le dossier parent de l'élément traité, contenant un sous-dossier au nom du dossier traité ; pour des fichiers sélectionnés isolément, `_OCR` dans leur dossier.
+2. **Emplacement exact du dossier miroir** (EX-50) : un dossier `_MD` unique dans le dossier parent de l'élément traité, contenant un sous-dossier au nom du dossier traité ; pour des fichiers sélectionnés isolément, `_MD` dans leur dossier.
 3. **Nommage des sorties** (EX-51) : extension de la source conservée dans le nom du Markdown (`DC2.pdf.md`), pour éviter les collisions.
 4. **Champs ajoutés au front matter** au-delà du minimum demandé : `version_schema`, `type_source`, `outil`, `pages_couche_existante`, `motifs_douteux` ; valeurs normalisées de `origine_texte` (section 11.2).
 5. **Colonnes ajoutées au rapport** : `motif_douteux`, `origine_texte`, `action`, `date_traitement`, `version_outil`.
 6. **Options ajoutées à la commande** : `--forcer`, `--pages`, `--tableaux`, `--sans-interface`, `--config`, sous-commandes `verifier` et `raccourcis` ; portée `douteuses` ou `tout` de `--refaire-ocr`.
 7. **Préfixe commun des libellés de menu** (REC-01) et absence de quatrième entrée pour `--refaire-ocr` (REC-04).
 8. **Repères propres aux fichiers Office** (`feuille`, `diapositive`) et `pages: null` pour .docx et .xlsx.
-9. **Copie à l'identique des PDF natifs sains** dans `_OCR` lorsque la sortie PDF est demandée (EX-32).
+9. **Copie à l'identique des PDF natifs sains** dans `_MD` lorsque la sortie PDF est demandée (EX-32).
 10. **Python 3.12 figé** (EX-09) et projection PyWinRT préférée à `winocr` (REC-03), déduits des vérifications.
 11. **Valeurs par défaut des seuils et objectifs chiffrés** (EX-22, EX-35, EX-36, EX-58, section 7.3) : valeurs de départ ou objectifs, non mesurés.
 12. **Licence du projet** : AGPL-3.0, par cohérence avec PyMuPDF (EX-78).

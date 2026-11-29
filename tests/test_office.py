@@ -28,6 +28,8 @@ def parametres_avec(tmp_path, texte=""):
 
 
 def lancer(p, *arguments):
+    if "--metadonnees" not in map(str, arguments):  # ces tests lisent le front matter complet
+        arguments = ("--metadonnees", "completes", *arguments)
     return traitement.executer(cli.analyser([str(a) for a in arguments]), p)
 
 
@@ -52,12 +54,12 @@ def office(jeu_de_test, tmp_path_factory):
     p = config.charger(fichier_utilisateur=base / "absent.toml")
     code = lancer(p, copie)
     fichiers = {f["chemin"]: f for f in m["fichiers"] if f["chemin"].startswith("office/")}
-    return copie, fichiers, rapport.lire(copie.parent / "_OCR"), code
+    return copie, fichiers, rapport.lire(copie.parent / "_MD"), code
 
 
 def md_de(office, nom):
     copie, *_ = office
-    return lire_md(copie.parent / "_OCR" / "office" / f"{nom}.md")
+    return lire_md(copie.parent / "_MD" / "office" / f"{nom}.md")
 
 
 # ------------------------------------------------------------------------------ CA de EX-45
@@ -103,7 +105,7 @@ def test_docx_revisions_et_commentaires_signales(office):
     copie, fichiers, lignes, _ = office
     f = fichiers["office/07_memoire.docx"]
     champs, corps = md_de(office, "07_memoire.docx")
-    texte = (copie.parent / "_OCR" / "office" / "07_memoire.docx.md").read_text(encoding="utf-8")
+    texte = (copie.parent / "_MD" / "office" / "07_memoire.docx.md").read_text(encoding="utf-8")
     apres_front_matter = texte.split("\n---\n", 1)[1].lstrip("\n")
     assert aplati(apres_front_matter.split("\n\n", 1)[0]) == f["mention_revisions"]
     assert "Délai d’exécution proposé : dix-huit mois." in corps and "vingt-quatre mois" not in corps
@@ -195,7 +197,7 @@ def test_feuille_tronquee_au_dela_de_xlsx_lignes_max(tmp_path):
     classeur(tmp_path / "P" / "grand.xlsx", 30)
     p = parametres_avec(tmp_path, "xlsx_lignes_max = 10\n")
     lancer(p, tmp_path / "P" / "grand.xlsx")
-    _, corps = lire_md(tmp_path / "P" / "_OCR" / "grand.xlsx.md")
+    _, corps = lire_md(tmp_path / "P" / "_MD" / "grand.xlsx.md")
     assert "|Ligne 10|" in corps and "Ligne 11" not in corps
     assert "*(feuille tronquée : seules les 10 premières lignes sur 30 sont reprises" in corps
 
@@ -230,9 +232,9 @@ def test_docx_endommage_et_office_protege(tmp_path, jeu_de_test):
     (d / "protege.xlsx").write_bytes(cfb)
     shutil.copyfile(racine / "office" / "09_presentation.pptx", d / "sain.pptx")
     code = lancer(parametres_avec(tmp_path), d)
-    lignes = rapport.lire(tmp_path / "_OCR")
+    lignes = rapport.lire(tmp_path / "_MD")
     assert (lignes["P/abime.docx"].statut, lignes["P/abime.docx"].message) == ("erreur", MESSAGE_ILLISIBLE)
     assert lignes["P/protege.xlsx"].message == inventaire.MESSAGE_OFFICE_PROTEGE
     assert lignes["P/sain.pptx"].statut == "natif" and code == 1
-    assert not (tmp_path / "_OCR" / "P" / "abime.docx.md").exists()
-    assert "abime.docx : XMLSyntaxError" in (tmp_path / "_OCR" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")
+    assert not (tmp_path / "_MD" / "P" / "abime.docx.md").exists()
+    assert "abime.docx : XMLSyntaxError" in (tmp_path / "_MD" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")

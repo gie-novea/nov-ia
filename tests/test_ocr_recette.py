@@ -30,7 +30,7 @@ def traiter(jeu_de_test, tmp_path, numero, parametres=None, *options):
     moteur = MoteurFactice(m["ocr_factice"])
     traitement.executer(cli.analyser(["--sortie", "les-deux", "--sans-interface", *options, str(source)]),
                         parametres or parametres_essai(tmp_path), moteur=moteur)
-    ocr = tmp_path / "P" / "_OCR"
+    ocr = tmp_path / "P" / "_MD"
     corps = (ocr / f"{source.name}.md").read_text(encoding="utf-8").split("---", 2)[2]
     journal = (ocr / "ocr_journal.log").read_text(encoding="utf-8")
     return f, source, ocr, corps, journal, moteur

@@ -27,7 +27,7 @@ from . import ResultatTraitement, Traiteur
 
 MESSAGE_PROTEGE = "PDF protégé par mot de passe"
 MESSAGE_ENDOMMAGE = "PDF endommagé"
-MESSAGE_SIGNE = ("la copie produite dans _OCR ne conserve pas la validité de la signature ; "
+MESSAGE_SIGNE = ("la copie produite dans _MD ne conserve pas la validité de la signature ; "
                  "l'original signé reste la référence")
 MOTIF_REPARE = "pdf_repare"
 
@@ -831,7 +831,8 @@ class TraiteurPdf(Traiteur):
                                  f"pages {repli}")
             texte = avertissements.document_markdown(
                 entete["champs"], corps, pages_couche_douteuses=entete["pages_couche_douteuses"],
-                pages_outil_douteuses=entete["pages_outil_douteuses"], repare=entete["repare"])
+                pages_outil_douteuses=entete["pages_outil_douteuses"], repare=entete["repare"],
+                complet=ctx.options.metadonnees == "completes")
             ctx.ecrivain.preparer(ctx.prevues["md"],
                                   lambda c: open(c, "w", encoding="utf-8", newline="\n").write(texte))
         finally:

@@ -48,10 +48,10 @@ def test_doublons_non_retraites(dossier_doublons, parametres):
     c, attendus = dossier_doublons
     code, bilan = lancer(parametres, "--sortie", "les-deux", "--sans-interface", c)
     assert code == traitement.SUCCES
-    lignes = rapport.lire(c.parent / "_OCR")
+    lignes = rapport.lire(c.parent / "_MD")
     assert {k: (l.statut, l.doublon_de) for k, l in lignes.items()} == \
         {k: (v["statut"], v["doublon_de"]) for k, v in attendus.items()}
-    ocr = c.parent / "_OCR"
+    ocr = c.parent / "_MD"
     for rel, v in attendus.items():
         l = lignes[rel]
         assert len(l.sha256) == 64
@@ -106,14 +106,14 @@ def test_fichier_devenu_doublon_perd_ses_sorties(dossier_doublons, parametres):
     c, _ = dossier_doublons
     # l'archive seule : son contenu est traité
     lancer(parametres, "--sortie", "md", "--sans-interface", c / "Candidatures.zip")
-    ocr = c / "_OCR" / "Candidatures.zip" / "Candidatures" / "Candidat A"
+    ocr = c / "_MD" / "Candidatures.zip" / "Candidatures" / "Candidat A"
     assert (ocr / "DC1.pdf.md").is_file()
     # puis l'archive et son dossier frère, depuis le même parent : le dossier l'emporte
     lancer(parametres, "--sortie", "md", "--sans-interface", c / "Candidatures", c / "Candidatures.zip")
-    lignes = rapport.lire(c / "_OCR")
+    lignes = rapport.lire(c / "_MD")
     assert lignes["Candidatures.zip/Candidatures/Candidat A/DC1.pdf"].doublon_de == "Candidatures/Candidat A/DC1.pdf"
     assert not (ocr / "DC1.pdf.md").exists()
-    assert (c / "_OCR" / "Candidatures.zip" / "Candidatures" / "Candidat B" / "Nouveau.pdf.md").is_file()
+    assert (c / "_MD" / "Candidatures.zip" / "Candidatures" / "Candidat B" / "Nouveau.pdf.md").is_file()
 
 
 @pytest.mark.exigence("EX-84")
@@ -139,7 +139,7 @@ def _journal(dossier, fichiers):
 
 @pytest.mark.exigence("EX-84", "EX-76")
 def test_recalibrage_sans_doublons(tmp_path, capsys):
-    ocr = tmp_path / "_OCR"
+    ocr = tmp_path / "_MD"
     # journal antérieur à la détection : « x.zip/a.pdf » a les mêmes mesures que « a.pdf » ;
     # « c.pdf » est un doublon de « b.pdf » d'après le rapport, malgré des mesures différentes
     _journal(ocr, {"x.zip/a.pdf": (0.12, 150), "a.pdf": (0.12, 150), "b.pdf": (0.02, 300), "c.pdf": (0.03, 300)})

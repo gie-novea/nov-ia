@@ -6,12 +6,14 @@ Cette section est normative. Elle est reprise telle quelle dans `docs/specificat
 
 ### 11.1 Schéma du front matter (version 1)
 
+**Front matter compact par défaut** (décision du commanditaire du 29/11/2026) : seuls les champs `source`, `pages`, `qualite_texte`, `pages_ocr`, `pages_douteuses` et `origine_texte` sont écrits, dans cet ordre relatif ; l'option `--metadonnees completes` écrit tous les champs du tableau ci-dessous. Les repères de page et les avertissements sont inchangés. Le schéma JSON n'exige que les six champs compacts. Un fichier .md source est recopié sans front matter.
+
 Le front matter est un bloc YAML délimité par deux lignes `---`, en tête de fichier, encodé en UTF-8 sans marque d'ordre d'octets, avec des fins de ligne LF. Les champs apparaissent dans l'ordre du tableau. Les chaînes libres (`source`, `date_conversion`, `outil`, `moteur_md`, `origine_texte`) sont entre guillemets doubles ; les valeurs énumérées (`type_source`, `moteur_ocr`, `qualite_texte` et les éléments de `motifs_douteux`) sont écrites sans guillemets ; `origine_texte`, bien qu'à valeurs normalisées, reste entre guillemets car ses valeurs contiennent des deux-points et des apostrophes (correction du 26/11/2026 par le commanditaire) ; les listes sont en notation en ligne (`[3, 4, 9]`) ; une liste vide s'écrit `[]`.
 
 | Champ | Type | Obligatoire | Valeurs et règles |
 |---|---|---|---|
 | `version_schema` | entier | oui | `1` (ajout du rédacteur, voir annexe B) |
-| `source` | chaîne | oui | chemin du fichier source relatif au dossier parent du dossier `_OCR`, séparateur `/`, par exemple `"Lot 1/Candidat B/DC2.pdf"` |
+| `source` | chaîne | oui | chemin du fichier source relatif au dossier parent du dossier `_MD`, séparateur `/`, par exemple `"Lot 1/Candidat B/DC2.pdf"` |
 | `type_source` | chaîne | oui | `pdf`, `image`, `docx`, `xlsx`, `pptx` (ajout du rédacteur) |
 | `pages` | entier ou `null` | oui | nombre de pages du PDF ou de trames de l'image ; nombre de diapositives pour un .pptx ; `null` pour .docx et .xlsx |
 | `date_conversion` | chaîne | oui | date et heure locales au format ISO 8601 avec décalage horaire, par exemple `"2026-11-26T14:32:05+01:00"` |
@@ -134,7 +136,7 @@ Structure imposée (les listes sont triées par chemin) :
 ---
 version_schema: 1
 type: avertissements
-dossier: "_OCR"
+dossier: "_MD"
 date_mise_a_jour: "2026-11-26T14:40:12+01:00"
 outil: "ocr-md 1.0.0"
 pieces_total: 42

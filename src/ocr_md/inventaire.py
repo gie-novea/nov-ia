@@ -2,7 +2,7 @@
 
 Parcours récursif des dossiers, exclusions, détermination du type par l'extension puis
 confirmation par la signature du fichier, regroupement par dossier parent (chaque groupe
-donne un dossier `_OCR`), détection des fichiers kDrive non disponibles localement.
+donne un dossier `_MD`), détection des fichiers kDrive non disponibles localement.
 Aucune écriture : les fichiers sources ne sont ouverts qu'en lecture.
 """
 
@@ -16,7 +16,7 @@ import sys
 import unicodedata
 import zipfile
 
-from .sorties import NOM_DOSSIER_OCR, chemin_systeme
+from .sorties import NOM_DOSSIER_OCR, NOMS_DOSSIERS_SORTIE, chemin_systeme
 
 EXTENSIONS = {
     ".pdf": "pdf",
@@ -24,10 +24,17 @@ EXTENSIONS = {
     ".docx": "docx", ".xlsx": "xlsx", ".pptx": "pptx",
     ".xlsm": "xlsx",  # classeur à macros : lu comme un .xlsx, macros ignorées, jamais exécutées
     ".zip": "zip",    # archive : extraite hors de la source, contenu traité (module archives)
+    # Recentrage du 29/11/2026 : documents convertis par pandoc, texte, tableaux CSV
+    ".odt": "odt", ".rtf": "rtf", ".html": "html", ".htm": "html", ".epub": "epub",
+    ".txt": "txt", ".md": "md", ".csv": "csv",
 }
+# Anciens formats Office : convertis si LibreOffice est présent sur le poste (module formats)
+ANCIENS_OFFICE = {".doc": "doc", ".xls": "xls", ".ppt": "ppt", ".pps": "ppt"}
+TYPES_DOCUMENTS = ("docx", "xlsx", "pptx", "odt", "rtf", "html", "epub", "txt", "md", "csv", "doc", "xls", "ppt")
+MESSAGE_ANCIEN_OFFICE = ("ancien format Office : installer LibreOffice pour qu'il soit converti automatiquement, "
+                         "ou l'enregistrer au format .docx, .xlsx ou .pptx, ou en PDF, puis relancer")
 MESSAGES_NON_PRIS_EN_CHARGE = {
-    **dict.fromkeys((".doc", ".xls", ".ppt", ".pps"),
-                    "ancien format Office : l'enregistrer au format .docx, .xlsx ou .pptx, ou en PDF, puis relancer"),
+    **dict.fromkeys(ANCIENS_OFFICE, MESSAGE_ANCIEN_OFFICE),
     **dict.fromkeys((".eml", ".msg"),
                     "e-mail non pris en charge : enregistrer les pièces jointes et les traiter séparément"),
 }
@@ -53,7 +60,7 @@ class ErreurFichier(Exception):
 @dataclasses.dataclass(frozen=True)
 class Element:
     source: pathlib.Path       # chemin du fichier source
-    parent: pathlib.Path       # dossier parent de l'élément passé en entrée (contient _OCR)
+    parent: pathlib.Path       # dossier parent de l'élément passé en entrée (contient _MD)
     relatif: str               # chemin relatif au parent, séparateur « / », forme NFC
     type: str                  # pdf, image, docx, xlsx, pptx, autre
     message: str = ""          # pour « autre » : raison du non-traitement
@@ -66,7 +73,7 @@ class Element:
 
 @dataclasses.dataclass
 class Groupe:
-    """Éléments d'un même dossier parent : un dossier _OCR, un rapport, un journal."""
+    """Éléments d'un même dossier parent : un dossier _MD, un rapport, un journal."""
     parent: pathlib.Path
     elements: list[Element] = dataclasses.field(default_factory=list)
     introuvables: list[str] = dataclasses.field(default_factory=list)  # chemins relatifs
@@ -81,7 +88,7 @@ def nfc(texte: str) -> str:
 
 
 def est_exclu(chemin: pathlib.Path) -> bool:
-    """Dossiers _OCR, fichiers cachés, temporaires d'Office et fichiers système (EX-14)."""
+    """Dossiers _MD, fichiers cachés, temporaires d'Office et fichiers système (EX-14)."""
     nom = chemin.name
     if nom.startswith(".") or nom.startswith("~$") or nom.lower() in NOMS_EXCLUS:
         return True
@@ -99,6 +106,10 @@ def type_par_extension(chemin: pathlib.Path) -> tuple[str, str]:
     ext = chemin.suffix.lower()
     if ext in EXTENSIONS:
         return EXTENSIONS[ext], ""
+    if ext in ANCIENS_OFFICE:
+        from .formats import libreoffice
+        if libreoffice() is not None:
+            return ANCIENS_OFFICE[ext], ""
     return "autre", MESSAGES_NON_PRIS_EN_CHARGE.get(ext, MESSAGE_FORMAT_INCONNU)
 
 
@@ -110,7 +121,7 @@ def _parcourir(dossier: pathlib.Path):
         return
     for e in entrees:
         p = dossier / e.name
-        if e.name == NOM_DOSSIER_OCR or est_exclu(p):
+        if e.name in NOMS_DOSSIERS_SORTIE or est_exclu(p):
             continue
         if e.is_dir(follow_symlinks=False):
             yield from _parcourir(p)
@@ -126,7 +137,7 @@ def inventorier(chemins: list[pathlib.Path]) -> list[Groupe]:
     vus: set[str] = set()
     for brut in chemins:
         element = pathlib.Path(os.path.abspath(brut))
-        if NOM_DOSSIER_OCR in element.parts:
+        if NOMS_DOSSIERS_SORTIE.intersection(element.parts):
             continue  # une sortie d'ocr-md n'est jamais retraitée
         parent = element.parent
         cle = nfc(str(parent)).lower() if sys.platform != "linux" else nfc(str(parent))
@@ -188,6 +199,12 @@ def signature_conforme(type_: str, debut: bytes, chemin: pathlib.Path) -> bool:
                 or debut.startswith(b"II*\x00") or debut.startswith(b"MM\x00*"))
     if type_ == "zip":
         return debut.startswith((b"PK\x03\x04", b"PK\x05\x06"))
+    if type_ in ("odt", "epub"):
+        return debut.startswith(b"PK\x03\x04")
+    if type_ == "rtf":
+        return debut.lstrip(b"\xef\xbb\xbf \r\n\t").startswith(b"{\\rtf")
+    if type_ in ("doc", "xls", "ppt"):
+        return debut.startswith(ENTETE_CFB)
     if type_ in ("docx", "xlsx", "pptx"):
         if not debut.startswith(b"PK\x03\x04"):
             return False

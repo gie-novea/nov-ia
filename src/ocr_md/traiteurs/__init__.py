@@ -69,12 +69,9 @@ class TraiteurNonRealise(Traiteur):
 
 
 def traiteurs_par_defaut() -> dict[str, Traiteur]:
-    from .office import TraiteurOffice
+    from .office import TraiteurCopie, TraiteurOffice
     from .pdf import TraiteurImage, TraiteurPdf
-    return {
-        "pdf": TraiteurPdf(),
-        "image": TraiteurImage(),
-        "docx": TraiteurOffice("docx"),
-        "xlsx": TraiteurOffice("xlsx"),
-        "pptx": TraiteurOffice("pptx"),
-    }
+    traiteurs = {"pdf": TraiteurPdf(), "image": TraiteurImage(), "md": TraiteurCopie()}
+    for type_ in ("docx", "xlsx", "pptx", "odt", "rtf", "html", "epub", "txt", "csv", "doc", "xls", "ppt"):
+        traiteurs[type_] = TraiteurOffice(type_)
+    return traiteurs

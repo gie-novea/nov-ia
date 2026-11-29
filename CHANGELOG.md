@@ -1,13 +1,40 @@
 # Journal des modifications
 
-## [1.0.0rc4] : en préparation, recentrage en convertisseur Markdown généraliste (29/11/2026)
+## [1.0.0rc4] : recentrage en convertisseur Markdown généraliste (29/11/2026)
+
+ocr-md devient un « convertisseur Markdown ++ » généraliste : préparer en masse des documents de toute nature pour l'IA (moins de tokens et d'énergie, avec signalement des incertitudes), déployable sans droits d'administrateur sur PC et Mac. Les plis de consultation ne sont plus qu'un cas d'usage. Version des règles 7.
+
+### Ajouts
+- Formats ODT, RTF, HTML/HTM, EPUB, convertis par pandoc embarqué (paquet `pypandoc-binary`, installé par uv sur Windows et macOS, aucun droit requis) : sortie sans HTML brut, `--sandbox`, images remplacées par leur texte alternatif (pas de pixel de suivi), chemin passé après `--` ; essai `essais/pandoc/`.
+- Formats TXT (UTF-8, sinon Windows-1252), MD (copié à l'identique) et CSV (tableau Markdown, séparateur détecté).
+- DOC, XLS, PPT, PPS convertis par LibreOffice s'il est présent sur le poste (détection automatique, profil temporaire), sinon « non pris en charge » avec un message qui le dit.
+- Raccourci « Convertir en Markdown » sur le Bureau (Windows), sur lequel on dépose fichiers et dossiers ; sous macOS, application de dépôt « Convertir en Markdown » compilée par `osacompile` dans `~/Applications`, avec un lien sur le Bureau.
+- Option `--metadonnees compactes|completes`.
+- Script `tests/recette/mesure_volume.py` (hors paquet) : volume des originaux et des Markdown, tokens estimés par une règle approximative (1 token pour 4 caractères), part du front matter, des repères et des avertissements ; totaux seulement.
 
 ### Modifications
+- Sortie par défaut : Markdown seul (`--sortie md`) ; PDF consultable en option (`--sortie les-deux` ou `pdf`).
+- Entrées de menu : « Convertir en Markdown » et « Convertir en Markdown + PDF consultable » ; les entrées « OCR - … » sont retirées à l'installation.
+- Dossier de sortie renommé `_MD` ; un `_OCR` existant, sans `_MD` à côté, est renommé en `_MD` à la première relance (rapport, journal et sorties repris).
+- Front matter compact par défaut : `source`, `pages`, `qualite_texte`, `pages_ocr`, `pages_douteuses`, `origine_texte` ; schéma complet avec `--metadonnees completes` ; le schéma JSON n'exige que les six champs compacts.
+- Présentation : README, section 1 du cahier, guides utilisateur et administrateur, description du dépôt GitHub.
 - Identifiants et montants invalides : signalement local seulement, la page ne devient plus douteuse ; colonne `identifiants_a_verifier` du rapport (21 colonnes) et rubrique « Identifiants à vérifier » de `_AVERTISSEMENTS.md`, sans les numéros.
 - Critère d'acceptation des 30 % de pages OCR douteuses abandonné ; `texte_partiel` conservé (seuil 15).
 
 ### Corrections
 - Champ de formulaire sans nom hors dictionnaire AcroForm sur une page tournée : la conversion Markdown levait encore « field name missing » (recette du 29/11/2026).
+
+### Choix tranchés par Claude Code (option la plus simple pour l'utilisateur)
+- Texte de la description GitHub : le message du commanditaire qui devait le fournir n'est pas parvenu ; description rédigée d'après la consigne de recentrage.
+- Fichier .md : copié à l'identique, sans front matter ajouté (un front matter déjà présent n'est pas doublé) ; fichier .txt : front matter compact puis texte.
+- Dossier `_OCR` d'une version antérieure : renommé en `_MD` plutôt que copié (rien n'est perdu, rien n'est dupliqué) ; s'il ne peut pas l'être, un `_MD` neuf est créé et `_OCR` laissé tel quel.
+- Images des documents pandoc : remplacées par leur texte alternatif, jamais téléchargées ni extraites.
+- Raccourci du Bureau et application de dépôt : Markdown seul (l'option PDF consultable reste dans les menus).
+- macOS : l'application de dépôt lance l'outil en arrière-plan ; sa fenêtre de progression s'ouvre comme pour une Action rapide.
+- Colonne `identifiants_a_verifier` ajoutée en fin de rapport (21 colonnes), pour qu'un rapport antérieur reste lisible.
+
+### Écarts au cahier des charges
+Aucun : le cahier est mis à jour (section 1.0, EX-11, EX-13, EX-18, EX-19, EX-36, EX-50, section 11.1, colonnes du rapport).
 
 ## [1.0.0rc3] : non publiée (critère des 30 % non tenu au retraitement du 29/11/2026), après la vérité terrain n° 2 du 28/11/2026
 

@@ -50,7 +50,7 @@ def mesurer(dossier: pathlib.Path, moteur, p) -> list[dict]:
     fichiers = [c for c in dossier.rglob("*") if c.is_file() and c.suffix.lower() in (".pdf",) + extensions_images]
     for chemin in sorted(fichiers):
         relatif = chemin.relative_to(dossier).as_posix()
-        if "_OCR" in chemin.parts:
+        if "_MD" in chemin.parts:
             continue
         try:
             # Images : même conversion en PDF que l'outil (EX-34).

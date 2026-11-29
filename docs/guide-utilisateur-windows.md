@@ -1,37 +1,38 @@
-# ocr-md sous Windows : rendre lisibles les pièces d'un pli
+# ocr-md sous Windows : convertir des documents en Markdown pour l'IA
 
-**Installer (une fois).** Télécharger l'archive de l'outil indiquée par le référent, l'extraire, puis double-cliquer sur `installation\installer-windows.cmd`. Attendre le message « Installation terminée ». Si Windows affiche un avertissement de sécurité, choisir « Exécuter quand même ».
+ocr-md prépare en masse des documents de toute nature (rapports, contrats, factures, comptes rendus, archives .zip, plis de consultation…) pour une IA comme Claude : un Markdown compact, moins coûteux en tokens que les originaux, qui signale ce qui est incertain. Tout se passe sur le poste : aucun document n'est envoyé ailleurs.
 
-**Lancer.** Dans l'Explorateur, clic droit sur un dossier (de préférence le dossier du pli entier), ou sur un ou plusieurs fichiers, puis « Envoyer vers » (sous Windows 11 : d'abord « Afficher d'autres options »), puis l'une des trois entrées :
+**Installer (une fois).** Télécharger l'archive de l'outil indiquée par le référent, l'extraire, puis double-cliquer sur `installation\installer-windows.cmd`. Attendre le message « Installation terminée ». Si Windows affiche un avertissement de sécurité, choisir « Exécuter quand même ». Aucun droit d'administrateur n'est nécessaire.
 
-[CAPTURE : menu clic droit de l'Explorateur sous Windows 11, « Afficher d'autres options » ouvert, sous-menu « Envoyer vers » montrant les trois entrées « OCR - … »]
+**Lancer.** Deux façons :
 
-- **OCR - Rendre lisible (PDF)** : un PDF où le texte se sélectionne et se cherche ;
-- **OCR - Convertir en Markdown** : un fichier texte pour une IA comme Claude ;
-- **OCR - Les deux** : les deux à la fois (conseillé).
+- glisser des fichiers ou des dossiers sur l'icône **Convertir en Markdown** du Bureau ;
+- ou, dans l'Explorateur, clic droit sur un dossier ou sur des fichiers, puis « Envoyer vers » (sous Windows 11 : d'abord « Afficher d'autres options »), puis **Convertir en Markdown** ou **Convertir en Markdown + PDF consultable** (ajoute, pour les PDF et les images, un PDF où le texte se sélectionne et se cherche).
 
-Une fenêtre montre le fichier et la page en cours ; « Annuler » arrête proprement après la page en cours.
+[CAPTURE : icône « Convertir en Markdown » du Bureau, un dossier glissé dessus]
 
-[CAPTURE : fenêtre de progression, « Fichier 3 sur 12 : … », page en cours, bouton « Annuler »]
+[CAPTURE : menu clic droit de l'Explorateur, sous-menu « Envoyer vers » montrant les deux entrées « Convertir en Markdown »]
 
-**Où sont les résultats.** Dans un dossier `_OCR` créé à côté du dossier traité, qui reprend son arborescence. Les originaux ne sont jamais modifiés. Relancer l'outil ne retraite que les fichiers nouveaux ou modifiés. Les archives .zip sont décompressées dans `_OCR` (jamais à côté de l'original) et leur contenu est traité comme les autres fichiers.
+Formats lus : PDF (natifs et scannés, reconnus par l'OCR de Windows), images, Word, Excel, PowerPoint, OpenDocument, RTF, HTML, EPUB, texte, CSV, archives .zip ; anciens .doc, .xls, .ppt si LibreOffice est installé. Une fenêtre montre le fichier et la page en cours ; « Annuler » arrête proprement après la page en cours.
 
-**La fenêtre de fin** donne le nombre de fichiers traités, signalés, en erreur et déjà à jour, et un bouton « Ouvrir le dossier ». Elle reste ouverte tant qu'il y a quelque chose à lire.
+**Où sont les résultats.** Dans un dossier `_MD` créé à côté du dossier traité, qui reprend son arborescence. Les originaux ne sont jamais modifiés. Relancer l'outil ne retraite que les fichiers nouveaux ou modifiés. Un dossier `_OCR` d'une version antérieure est renommé en `_MD` et repris.
+
+**La fenêtre de fin** donne le nombre de fichiers traités, signalés, en erreur et déjà à jour, et un bouton « Ouvrir le dossier ».
 
 [CAPTURE : fenêtre de fin avec des fichiers signalés et le bouton « Ouvrir le dossier »]
 
-**Lire `_AVERTISSEMENTS.md` en premier** (à la racine de `_OCR`). Il liste :
+**Lire `_AVERTISSEMENTS.md` en premier** (à la racine de `_MD`). Il liste :
 
-- les **pièces douteuses** : le texte de certaines pages peut être faux (scan de mauvaise qualité, tampon, photocopie). Ne citer aucun montant, aucune date ni aucun nom de ces pages sans le vérifier sur l'original ;
-- les **pièces non converties** (ancien format Word ou Excel, courriel…) : les ouvrir et les enregistrer en .docx, .xlsx ou PDF, puis relancer ;
-- les **pièces en erreur** (PDF protégé par mot de passe, fichier endommagé, fichier kDrive non synchronisé…) : suivre la consigne indiquée, puis relancer ;
-- les **doublons** : fichiers identiques à une autre pièce du lot (par exemple un .zip qui reproduit un dossier), convertis une seule fois ; le résultat est celui de la pièce indiquée en regard.
+- les **pièces douteuses** : le texte de certaines pages peut être faux (scan de mauvaise qualité, tampon, photocopie, manuscrit). Ne citer aucun montant, aucune date ni aucun nom de ces pages sans le vérifier sur l'original ;
+- les **identifiants à vérifier** : SIRET, IBAN, numéro de TVA ou montant mal lu ; dans le Markdown, la mention `identifiant invalide` suit chacun ;
+- les **pièces non converties** (format inconnu, courriel…) et les **pièces en erreur** (PDF protégé, fichier endommagé, fichier kDrive non synchronisé…) : suivre la consigne indiquée, puis relancer ;
+- les **doublons** : fichiers identiques à une autre pièce, convertis une seule fois.
 
 [CAPTURE : fichier `_AVERTISSEMENTS.md` ouvert, rubrique « Pièces dont le texte est douteux »]
 
-**Limites à connaître.** Un chiffre recouvert par un tampon, une signature ou un cachet est souvent perdu ou faux, même sur une page non signalée ; l'écriture manuscrite n'est pas transcrite. Dans le Markdown, la mention `identifiant invalide` suit un SIRET, un IBAN, un numéro de TVA ou un montant mal lu : le vérifier sur l'original.
+**Limites à connaître.** Un chiffre recouvert par un tampon, une signature ou un cachet est souvent perdu ou faux, même sur une page non signalée ; l'écriture manuscrite n'est pas transcrite.
 
-**Que donner à Claude.** Le Markdown (ou, à défaut, le PDF consultable) de chaque pièce utile, et **toujours** `_AVERTISSEMENTS.md` : il dit à Claude quelles pages vérifier.
+**Que donner à Claude.** Le Markdown de chaque document utile, et **toujours** `_AVERTISSEMENTS.md` : il dit à Claude quelles pages vérifier.
 
-> **Refaire l'OCR des pages douteuses** (facultatif, si une pièce importante est signalée). Ouvrir le Terminal Windows et taper, en remplaçant le chemin par celui de la pièce d'origine :
-> `ocr-md --refaire-ocr "C:\chemin\vers\la pièce.pdf"`
+> **Refaire l'OCR des pages douteuses** (facultatif, si un document important est signalé). Ouvrir le Terminal Windows et taper, en remplaçant le chemin par celui du document d'origine :
+> `ocr-md --refaire-ocr "C:\chemin\vers\le document.pdf"`

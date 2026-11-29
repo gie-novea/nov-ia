@@ -2,16 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "ocr-md/front-matter-v1.json",
   "title": "Front matter des Markdown produits par ocr-md, version 1",
-  "description": "Section 11.1 du cahier des charges. L'ordre des champs est vérifié séparément (les schémas JSON ne contraignent pas l'ordre).",
+  "description": "Section 11.1 du cahier des charges. Front matter compact par défaut (six champs obligatoires) ; les autres champs avec --metadonnees completes. L'ordre des champs est vérifié séparément (les schémas JSON ne contraignent pas l'ordre).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version_schema", "source", "type_source", "pages", "date_conversion", "outil", "version_regles", "moteur_md",
-               "moteur_ocr", "pages_ocr", "qualite_texte", "pages_douteuses", "origine_texte",
-               "pages_couche_existante"],
+  "required": ["source", "pages", "qualite_texte", "pages_ocr", "pages_douteuses", "origine_texte"],
   "properties": {
     "version_schema": {"const": 1},
     "source": {"type": "string", "minLength": 1, "pattern": "^[^\\\\]+$"},
-    "type_source": {"enum": ["pdf", "image", "docx", "xlsx", "pptx"]},
+    "type_source": {"enum": ["pdf", "image", "docx", "xlsx", "pptx", "odt", "rtf", "html", "epub", "txt", "csv", "doc", "xls", "ppt"]},
     "pages": {"type": ["integer", "null"], "minimum": 0},
     "date_conversion": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{2}:\\d{2}$"},
     "outil": {"type": "string", "pattern": "^ocr-md \\S+$"},
@@ -44,7 +42,9 @@
   "allOf": [
     {"if": {"properties": {"qualite_texte": {"const": "bonne"}}},
      "then": {"properties": {"pages_douteuses": {"maxItems": 0}}, "not": {"required": ["motifs_douteux"]}},
-     "else": {"properties": {"pages_douteuses": {"minItems": 1}}, "required": ["motifs_douteux"]}},
+     "else": {"properties": {"pages_douteuses": {"minItems": 1}}}},
+    {"if": {"required": ["version_schema"], "properties": {"qualite_texte": {"const": "douteuse"}}},
+     "then": {"required": ["motifs_douteux"]}},
     {"if": {"required": ["pages_recuperees"]}, "then": {"required": ["pages_totales"]}}
   ]
 }

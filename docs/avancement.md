@@ -575,3 +575,22 @@ Retraitement du lot de recette par le commanditaire : 840 pages OCR, 340 douteus
 Décisions du commanditaire (29/11/2026) : critère des 30 % abandonné ; texte_partiel conservé (seuil 15) ; identifiant_invalide ne rend plus la page douteuse (repère local, colonne `identifiants_a_verifier` du rapport, rubrique « Identifiants à vérifier » de `_AVERTISSEMENTS.md`, sans les numéros). Gel levé et changement de cap : l'outil devient un convertisseur Markdown généraliste (rc4, puis v1.0.0), développé en autonomie complète.
 
 Fait (étape A) : signalement local des identifiants ; schéma du front matter sans le motif ; fichier 27 du jeu de test en statut `ocrise` ; cahier (EX-36, section 7.1, colonnes du rapport), guide administrateur, CHANGELOG.
+
+### rc4 : recentrage en convertisseur Markdown généraliste (29/11/2026)
+
+Décision du commanditaire : convertisseur Markdown généraliste, développement en autonomie complète (aucun arrêt de validation ; tests synthétiques et CI quatre plateformes ; étiquette seulement si la CI est verte).
+
+Fait :
+- étape A (commit a2f28e8) : identifiants signalés localement ; critère des 30 % abandonné ; correctif « field name missing » (commit e6756c4) ;
+- sortie par défaut Markdown seul ; dossier `_MD`, reprise d'un `_OCR` existant par renommage ; inventaire qui ne parcourt jamais `_MD` ni `_OCR` ;
+- raccourcis : deux entrées de menu, raccourci de dépôt sur le Bureau (Windows), application de dépôt `osacompile` et lien sur le Bureau (macOS) ; anciennes entrées retirées ; installateurs, désinstallateurs et CI mis à jour ;
+- formats : essai `essais/pandoc/` (pandoc 3.9 embarqué par `pypandoc-binary` 1.17 : roues pour Windows, macOS Intel et Apple Silicon, Linux ; ODT, RTF, HTML, EPUB convertis en 40 ms environ ; aucun script ni pixel distant après filtre) ; module `formats.py` ; TXT, MD, CSV ; DOC, XLS, PPT, PPS par LibreOffice (détection automatique ; test réel sur ce poste, test simulé partout) ; dossier `formats/` du jeu de test (documents fabriqués à la main, sans pandoc) ; `tests/test_formats.py` ;
+- front matter compact par défaut, `--metadonnees completes` ; schéma JSON réduit aux six champs obligatoires ;
+- `tests/recette/mesure_volume.py` et son test ;
+- présentation : README, cahier (section 1.0 et exigences touchées), guides, CHANGELOG ; version 1.0.0rc4, règles 7.
+
+Points tranchés : voir CHANGELOG, rubrique « Choix tranchés par Claude Code ».
+
+Reste à faire : CI verte sur les quatre plateformes, étiquette `v1.0.0-rc4` en préversion ; puis `v1.0.0` si aucune régression n'apparaît.
+
+Écarts au cahier des charges : aucun (cahier mis à jour).

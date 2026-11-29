@@ -21,7 +21,7 @@ PREREQUIS_MANQUANT = 3
 AIDE = """\
 ocr-md [OPTIONS] CHEMIN [CHEMIN ...]
 
-  --sortie pdf|md|les-deux     sortie demandée (défaut : les-deux)
+  --sortie pdf|md|les-deux     sortie demandée (défaut : md, Markdown seul)
   --refaire-ocr[=PORTEE]       refaire l'OCR : douteuses (défaut si l'option est
                                donnée sans valeur) | tout
   --pages LISTE                pages visées par --refaire-ocr, numérotées à partir
@@ -30,6 +30,8 @@ ocr-md [OPTIONS] CHEMIN [CHEMIN ...]
   --qualite                    mode qualité (Docling), v1.1
   --forcer                     retraiter même si les sorties sont à jour
   --tableaux auto|md|html      rendu des tableaux (défaut : auto)
+  --metadonnees compactes|completes
+                               front matter : six champs (défaut) ou schéma complet
   --sans-interface             aucun affichage graphique ; progression sur la
                                sortie standard
   --config FICHIER             fichier de paramètres (seuils, résolution)
@@ -55,6 +57,7 @@ class Options:
     tableaux: str
     sans_interface: bool
     config: pathlib.Path | None
+    metadonnees: str = "compactes"  # front matter : « compactes » ou « completes »
 
 
 _TRADUCTIONS = (
@@ -86,12 +89,13 @@ class _Analyseur(argparse.ArgumentParser):
 def _analyseur_principal() -> _Analyseur:
     a = _Analyseur()
     a.add_argument("chemins", nargs="*")
-    a.add_argument("--sortie", choices=("pdf", "md", "les-deux"), default="les-deux")
+    a.add_argument("--sortie", choices=("pdf", "md", "les-deux"), default="md")
     a.add_argument("--refaire-ocr", dest="refaire_ocr", choices=("douteuses", "tout"))
     a.add_argument("--pages")
     a.add_argument("--qualite", action="store_true")
     a.add_argument("--forcer", action="store_true")
     a.add_argument("--tableaux", choices=("auto", "md", "html"), default="auto")
+    a.add_argument("--metadonnees", choices=("compactes", "completes"), default="compactes")
     a.add_argument("--sans-interface", dest="sans_interface", action="store_true")
     a.add_argument("--config")
     a.add_argument("--version", action="store_true")
@@ -137,7 +141,7 @@ def analyser(arguments: list[str]) -> Options | str:
         pages = analyser_pages(ns.pages)
         refaire = "pages"  # --pages vise ces pages, quelle que soit la portée (EX-39)
     return Options(chemins, ns.sortie, refaire, pages, ns.forcer, ns.tableaux, ns.sans_interface,
-                   pathlib.Path(ns.config) if ns.config else None)
+                   pathlib.Path(ns.config) if ns.config else None, ns.metadonnees)
 
 
 def texte_version() -> str:

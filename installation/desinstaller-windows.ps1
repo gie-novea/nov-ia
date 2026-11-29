@@ -1,6 +1,6 @@
 ﻿# Désinstallation d'ocr-md sous Windows (EX-73) : raccourcis retirés, outil désinstallé,
 # dossier temporaire supprimé ; configuration supprimée après confirmation ; désinstallation de
-# uv et de ses Pythons proposée sans être imposée. Les dossiers _OCR ne sont jamais touchés.
+# uv et de ses Pythons proposée sans être imposée. Les dossiers _MD (et _OCR) ne sont jamais touchés.
 # -SupprimerConfiguration et -DesinstallerUv (« oui » ou « non ») évitent les questions (essais).
 param([string]$SupprimerConfiguration = "", [string]$DesinstallerUv = "")
 
@@ -14,9 +14,12 @@ try {
         & $ocrmd raccourcis --supprimer
     } else {
         $sendto = Join-Path $env:APPDATA "Microsoft\Windows\SendTo"
-        foreach ($nom in "OCR - Rendre lisible (PDF).lnk", "OCR - Convertir en Markdown.lnk", "OCR - Les deux.lnk") {
+        foreach ($nom in "Convertir en Markdown.lnk", "Convertir en Markdown + PDF consultable.lnk",
+                         "OCR - Rendre lisible (PDF).lnk", "OCR - Convertir en Markdown.lnk", "OCR - Les deux.lnk") {
             Remove-Item -LiteralPath (Join-Path $sendto $nom) -ErrorAction SilentlyContinue
         }
+        $bureau = [Environment]::GetFolderPath('Desktop')
+        Remove-Item -LiteralPath (Join-Path $bureau "Convertir en Markdown.lnk") -ErrorAction SilentlyContinue
         Write-Host "Raccourcis retirés (outil absent)."
     }
     $etape = 2; Write-Etape 2 "Désinstallation de l'outil"
@@ -51,7 +54,7 @@ try {
         Write-Host "uv conservé."
     }
     Write-Host ""
-    Write-Host "Désinstallation terminée. Les dossiers _OCR produits n'ont pas été touchés." -ForegroundColor Green
+    Write-Host "Désinstallation terminée. Les dossiers _MD produits n'ont pas été touchés." -ForegroundColor Green
     $code = 0
 } catch {
     Write-Host ""

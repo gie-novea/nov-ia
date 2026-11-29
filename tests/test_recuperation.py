@@ -34,14 +34,14 @@ def test_pages_recuperees_par_pypdf(tmp_path, parametres):
     pdf_compte_faux(source)
     with pytest.raises(Exception):
         pdf.controler_pdf(source)  # MuPDF seul conclut à l'endommagement
-    options = cli.analyser(["--sortie", "les-deux", "--sans-interface", str(source)])
+    options = cli.analyser(["--sortie", "les-deux", "--metadonnees", "completes", "--sans-interface", str(source)])
     traitement.executer(options, parametres)
-    l = rapport.lire(source.parent / "_OCR")["compte_faux.pdf"]
+    l = rapport.lire(source.parent / "_MD")["compte_faux.pdf"]
     assert l.statut == "douteux" and "pdf_repare" in l.motif_douteux and l.pages == 2
     assert "2 pages sur 2 récupérées par pypdf" in l.message
-    texte = (source.parent / "_OCR" / "compte_faux.pdf.md").read_text(encoding="utf-8")
+    texte = (source.parent / "_MD" / "compte_faux.pdf.md").read_text(encoding="utf-8")
     assert "Bonjour page 2" in texte and "pages_recuperees: 2" in texte
-    assert pymupdf.open(source.parent / "_OCR" / "compte_faux.pdf").page_count == 2
+    assert pymupdf.open(source.parent / "_MD" / "compte_faux.pdf").page_count == 2
 
 
 def test_fichier_irrecuperable_reste_en_erreur(tmp_path):
