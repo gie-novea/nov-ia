@@ -67,7 +67,7 @@ def appliquer() -> bool:
                 return texte.replace("\n", "<br>").replace("|", "\\|")
         return originale(table_blocks, cell, markdown=markdown, ocrpage=ocrpage)
 
-    extract_cells.correctif_ocr_md = True
+    extract_cells.correctif_nov_ia = True
     ETAT.originale = originale
     utils.extract_cells = extract_cells
     ETAT.applique = True

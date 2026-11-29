@@ -1,4 +1,4 @@
-# ocr-md : consignes permanentes
+# nov-ia : consignes permanentes
 
 - Spécification de référence : docs/cahier-des-charges.md. En cas de doute, elle prime ; toute
   divergence se signale avant d'être codée.

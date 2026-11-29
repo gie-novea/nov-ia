@@ -27,7 +27,7 @@ import pymupdf
 if __package__ in (None, ""):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
-from ocr_md import __version__, cli, config, ocr, traitement  # noqa: E402
+from nov_ia import __version__, cli, config, ocr, traitement  # noqa: E402
 from tests.donnees import fabrication as fab  # noqa: E402
 
 PAGES_SCANNEES_PAR_PLI = 6   # 50 x 6 = 300 pages scannées
@@ -86,20 +86,20 @@ class Echantillonneur:
 
 
 def executer(arguments=None) -> dict:
-    a = argparse.ArgumentParser(description="Performance d'ocr-md sur le lot type (EX-58)")
+    a = argparse.ArgumentParser(description="Performance de nov-ia sur le lot type (EX-58)")
     a.add_argument("dossier", nargs="?")
     a.add_argument("--moteur", choices=("systeme", "factice"), default="systeme")
     a.add_argument("--plis", type=int, default=50)
     o = a.parse_args(arguments)
     temporaire = o.dossier is None
-    racine = pathlib.Path(o.dossier or tempfile.mkdtemp(prefix="ocr-md-perf-"))
+    racine = pathlib.Path(o.dossier or tempfile.mkdtemp(prefix="nov-ia-perf-"))
     try:
         debut = time.perf_counter()
         verites = generer_lot(racine, o.plis)
         generation_s = time.perf_counter() - debut
         parametres = config.charger(fichier_utilisateur=racine / "absent.toml")
         if o.moteur == "factice":
-            from ocr_md.ocr.factice import MoteurFactice
+            from nov_ia.ocr.factice import MoteurFactice
             moteur = MoteurFactice(verites)
         else:
             moteur = ocr.moteur_systeme(parametres.langue_ocr, parametres.langue_ocr_secondaire)
@@ -117,7 +117,7 @@ def executer(arguments=None) -> dict:
                                                suivi=traitement.Suivi())
             relance = time.perf_counter() - t1
         releve = {
-            "outil": f"ocr-md {__version__}", "systeme": platform.platform(), "processeur": platform.machine(),
+            "outil": f"nov-ia {__version__}", "systeme": platform.platform(), "processeur": platform.machine(),
             "moteur": getattr(moteur, "nom", "?"), "plis": o.plis, "pages": pages,
             "pages_scannees": o.plis * PAGES_SCANNEES_PAR_PLI, "generation_s": round(generation_s, 1),
             "duree_s": round(duree, 1), "pages_par_minute": round(60 * pages / duree, 1),

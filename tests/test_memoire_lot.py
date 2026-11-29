@@ -2,7 +2,7 @@
 rendue à la fin du fichier et ne s'accumule pas d'un fichier à l'autre.
 
 Taille du lot : 10 fichiers de 200 pages à chaque envoi ; 20 fichiers de 500 pages si la
-variable d'environnement OCR_MD_ESSAI_LOT vaut « complet » (passage nocturne de la CI).
+variable d'environnement NOV_IA_ESSAI_LOT vaut « complet » (passage nocturne de la CI).
 Moteur factice, rendu à 72 dpi. Mesure dans un sous-processus : mémoire résidente après
 chaque fichier et pic échantillonné pendant chaque fichier.
 """
@@ -19,8 +19,8 @@ SCRIPT = r'''
 import gc, json, pathlib, shutil, sys, threading, time
 import psutil
 from tests.donnees import generer
-from ocr_md import cli, config, traitement
-from ocr_md.ocr.factice import MoteurFactice
+from nov_ia import cli, config, traitement
+from nov_ia.ocr.factice import MoteurFactice
 
 racine, nb_fichiers, nb_pages = pathlib.Path(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 g = generer.Generateur(racine / "gen", 1)
@@ -61,7 +61,7 @@ print(json.dumps({"code": code, "apres": apres, "pics": pics}))
 
 @pytest.mark.exigence("EX-59")
 def test_memoire_rendue_entre_les_fichiers_d_un_lot(tmp_path):
-    complet = os.environ.get("OCR_MD_ESSAI_LOT") == "complet"
+    complet = os.environ.get("NOV_IA_ESSAI_LOT") == "complet"
     nb_fichiers, nb_pages = (20, 500) if complet else (10, 200)
     r = subprocess.run([sys.executable, "-c", SCRIPT, str(tmp_path), str(nb_fichiers), str(nb_pages)],
                        capture_output=True, text=True, cwd=pathlib.Path(__file__).parents[1], timeout=3600)

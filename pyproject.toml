@@ -1,10 +1,10 @@
 [project]
-name = "ocr-md"
-version = "1.0.0"
-description = "Rend lisibles les PDF scannés (OCR du système) et convertit PDF, images et fichiers Office en Markdown annoté pour l'analyse par IA."
+name = "nov-ia"
+version = "1.1.0"
+description = "nov-IA, préparateur de documents pour l'IA : convertit PDF (natifs et scannés), images, Office, OpenDocument, RTF, HTML, EPUB et archives en Markdown compact, avec signalement des incertitudes."
 readme = "README.md"
 license = "AGPL-3.0-only"
-license-files = ["LICENSE", "src/ocr_md/donnees/lexique/LICENCE-MPL-2.0.txt"]
+license-files = ["LICENSE", "src/nov_ia/donnees/lexique/LICENCE-MPL-2.0.txt"]
 requires-python = ">=3.12,<3.13"
 authors = [{ name = "GIE NOVEA" }]
 dependencies = [
@@ -39,11 +39,11 @@ dependencies = [
 ]
 
 [project.scripts]
-ocr-md = "ocr_md.cli:main"
+nov-ia = "nov_ia.cli:main"
 
 [project.gui-scripts]
 # Lanceur sans console, cible des raccourcis Windows (EX-15).
-ocr-mdw = "ocr_md.cli:main_graphique"
+nov-iaw = "nov_ia.cli:main_graphique"
 
 [dependency-groups]
 dev = [

@@ -17,7 +17,7 @@ import pymupdf
 
 from .ocr.base import Ligne, ResultatOcr
 
-NOM_POLICE = "ocrmd-noto"
+NOM_POLICE = "novia-noto"
 # Hauteur d'une boîte du moteur rapportée à la taille de police (PV-04 : 1,03 en moyenne
 # sous Windows ; les boîtes de ligne de Vision sont du même ordre).
 RAPPORT_HAUTEUR_TAILLE = 1.0
@@ -26,7 +26,7 @@ RELEVEMENT_LIGNE_DE_BASE = 0.2  # part de la hauteur de boîte sous la ligne de 
 
 @functools.lru_cache(maxsize=1)
 def police() -> pymupdf.Font:
-    octets = (importlib.resources.files("ocr_md") / "donnees" / "polices" / "NotoSans-Regular.ttf").read_bytes()
+    octets = (importlib.resources.files("nov_ia") / "donnees" / "polices" / "NotoSans-Regular.ttf").read_bytes()
     return pymupdf.Font(fontbuffer=octets)
 
 

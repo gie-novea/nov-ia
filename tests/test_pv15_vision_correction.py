@@ -18,7 +18,7 @@ import pymupdf
 import pytest
 from PIL import Image
 
-from ocr_md import analyse_pdf, qualite
+from nov_ia import analyse_pdf, qualite
 from tests.test_moteurs_reels import taux_retrouves
 
 PAGES = [("pdf/05_illisible.pdf", 2), ("pdf/21_moyennement_degrade.pdf", 1), ("pdf/21_moyennement_degrade.pdf", 2),
@@ -38,7 +38,7 @@ def requete_brute(image, niveau: str, correction: bool):
     la requête après exécution, et confiances de chaque ligne (candidat et observation)."""
     import objc
     import Vision
-    from ocr_md.ocr.macos import _png
+    from nov_ia.ocr.macos import _png
     with objc.autorelease_pool():
         r = Vision.VNRecognizeTextRequest.alloc().init()
         r.setRecognitionLevel_(Vision.VNRequestTextRecognitionLevelAccurate if niveau == "accurate"
@@ -72,7 +72,7 @@ def resume_confiances(lignes) -> str:
 @pytest.mark.macos
 def test_pv15_diagnostic_vision(jeu_de_test):
     import Vision
-    from ocr_md.ocr import macos
+    from nov_ia.ocr import macos
     racine, m = jeu_de_test
     print(f"\nPV-15 machine : {platform.machine()} ; macOS {platform.mac_ver()[0]}")
     try:

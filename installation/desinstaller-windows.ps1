@@ -1,4 +1,4 @@
-﻿# Désinstallation d'ocr-md sous Windows (EX-73) : raccourcis retirés, outil désinstallé,
+﻿# Désinstallation de nov-ia sous Windows (EX-73) : raccourcis retirés, outil désinstallé,
 # dossier temporaire supprimé ; configuration supprimée après confirmation ; désinstallation de
 # uv et de ses Pythons proposée sans être imposée. Les dossiers _MD (et _OCR) ne sont jamais touchés.
 # -SupprimerConfiguration et -DesinstallerUv (« oui » ou « non ») évitent les questions (essais).
@@ -8,10 +8,10 @@ param([string]$SupprimerConfiguration = "", [string]$DesinstallerUv = "")
 $etape = 0
 try {
     $uv = Get-CheminUv
-    $ocrmd = if ($uv) { Get-CheminOcrMd $uv } else { $null }
+    $novia = if ($uv) { Get-CheminNovIa $uv } else { $null }
     $etape = 1; Write-Etape 1 "Retrait des raccourcis"
-    if ($ocrmd) {
-        & $ocrmd raccourcis --supprimer
+    if ($novia) {
+        & $novia raccourcis --supprimer
     } else {
         $sendto = Join-Path $env:APPDATA "Microsoft\Windows\SendTo"
         foreach ($nom in "Convertir en Markdown.lnk", "Convertir en Markdown + PDF consultable.lnk",
@@ -24,14 +24,16 @@ try {
     }
     $etape = 2; Write-Etape 2 "Désinstallation de l'outil"
     if ($uv) {
-        & $uv tool uninstall ocr-md
-        if ($LASTEXITCODE -ne 0) { Write-Host "ocr-md n'était pas installé par uv." }
+        & $uv tool uninstall nov-ia
+        if ($LASTEXITCODE -ne 0) { Write-Host "nov-ia n'était pas installé par uv." }
     }
+    Remove-AncienOcrMd $uv -Desinstallation
     $etape = 3; Write-Etape 3 "Suppression du dossier temporaire"
-    Remove-Item -LiteralPath (Join-Path $env:LOCALAPPDATA "ocr-md") -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $env:LOCALAPPDATA "nov-ia") -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host "Dossier temporaire supprimé."
     $etape = 4; Write-Etape 4 "Configuration"
-    $configuration = Join-Path $env:APPDATA "ocr-md"
+    # Celle de nov-ia et, le cas échéant, celle laissée par ocr-md (ancien nom de l'outil).
+    foreach ($configuration in (Join-Path $env:APPDATA "nov-ia"), (Join-Path $env:APPDATA "ocr-md")) {
     if (Test-Path $configuration) {
         if (Confirm-Choix "Supprimer aussi le fichier de configuration ($configuration) ?" $SupprimerConfiguration) {
             Remove-Item -LiteralPath $configuration -Recurse -Force -ErrorAction Stop
@@ -39,6 +41,7 @@ try {
         } else {
             Write-Host "Configuration conservée : $configuration"
         }
+    }
     }
     $etape = 5; Write-Etape 5 "uv et ses Pythons"
     if ($uv -and (Confirm-Choix "Désinstaller aussi uv et ses Pythons ? D'autres outils peuvent en dépendre." $DesinstallerUv)) {

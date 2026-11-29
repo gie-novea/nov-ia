@@ -608,3 +608,12 @@ Reste à faire : retours d'usage (versions 1.0.x) ; mesure du volume sur le lot 
 Gain en tokens (29/11/2026, sans changement de code ni nouvelle version) : mesure fournie par le commanditaire (API Anthropic, `count_tokens`, trois PDF réels de 118 pages au total : 2,4 fois moins de tokens, de 1,9 à 3,6 selon le profil ; signalement des incertitudes : 3,7 % du volume Markdown sur un lot d'environ 4 000 pages). Ajoutée au README (« Gain mesuré »), au CHANGELOG (1.0.0, « Documentation ») et aux notes de la version v1.0.0 sur GitHub, sans aucun nom de fichier ni de document.
 
 Désinstallation (29/11/2026, documentation seule) : README et guides utilisateur décrivent la désinstallation (ligne à coller dans le Terminal sous macOS, double-clic sur `installation\desinstaller-windows.cmd` sous Windows) et la façon d'ouvrir le Terminal sur Mac.
+
+## Version 1.1.0 : renommage en nov-IA (29/11/2026)
+
+Fait : renommage demandé par le commanditaire (nom affiché nov-IA, « préparateur de documents pour l'IA » ; forme technique nov-ia ; module nov_ia) ; migration automatique d'une installation ocr-md par l'installeur et la désinstallation (configuration reprise) ; compatibilité des dossiers `_MD` produits par ocr-md (état des archives, fichiers temporaires) ; schéma JSON tolérant l'ancien nom ; documentation, cahier (nom, EX-69, EX-73) et fiche TM-10 (migration) mis à jour ; contrôle de migration ajouté à l'intégration continue (job « migration depuis ocr-md »). Version des règles inchangée (7).
+
+Reste à faire : renommage du dépôt GitHub, intégration continue verte, étiquette v1.1.0 avec installation réelle et migration vertes, publication, note en tête des versions v1.0.0.
+
+Écarts au cahier des charges : aucun.
+

@@ -9,7 +9,7 @@ import importlib.metadata
 import pymupdf
 import pytest
 
-from ocr_md import correctifs
+from nov_ia import correctifs
 
 LIGNES = [["Name", "Role", "Days"], ["Anna Smith", "Lead architect", "42"], ["John Doe", "Fluid engineer", "18"]]
 
@@ -75,11 +75,11 @@ def test_correctif_non_applique_si_la_version_differe(sans_correctif, monkeypatc
     assert not correctifs.appliquer()
     assert "non appliqué" in correctifs.ETAT.raison and "1.29.0" in correctifs.ETAT.raison
     from pymupdf4llm.helpers import utils
-    assert not getattr(utils.extract_cells, "correctif_ocr_md", False)
+    assert not getattr(utils.extract_cells, "correctif_nov_ia", False)
 
 
 def test_correctif_non_applique_signale_au_journal_et_par_verifier(sans_correctif, monkeypatch, tmp_path, capsys):
-    from ocr_md import cli, config, traitement
+    from nov_ia import cli, config, traitement
     vraie = importlib.metadata.version
     monkeypatch.setattr(importlib.metadata, "version",
                         lambda p: "1.29.0" if p == "pymupdf4llm" else vraie(p))
@@ -96,7 +96,7 @@ def test_correctif_non_applique_signale_au_journal_et_par_verifier(sans_correcti
 
 
 def test_correctif_applique_au_lancement_et_journalise(tmp_path):
-    from ocr_md import cli, config, traitement
+    from nov_ia import cli, config, traitement
     correctifs.retirer()
     (tmp_path / "P").mkdir()
     doc = pymupdf.open()

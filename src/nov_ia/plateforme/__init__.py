@@ -10,7 +10,7 @@ import pathlib
 import platform
 import sys
 
-NOM_OUTIL = "ocr-md"
+NOM_OUTIL = "nov-ia"
 
 
 def systeme() -> str:
@@ -86,7 +86,7 @@ def dossier_inscriptible(dossier: pathlib.Path) -> bool:
     existant). Crée puis supprime un fichier vide ; ne sert qu'aux dossiers de l'outil."""
     try:
         dossier.mkdir(parents=True, exist_ok=True)
-        essai = dossier / f".ocr-md-essai-{os.getpid()}.tmp"
+        essai = dossier / f".nov-ia-essai-{os.getpid()}.tmp"
         essai.write_bytes(b"")
         essai.unlink()
         return True

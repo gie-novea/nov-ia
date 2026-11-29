@@ -7,8 +7,8 @@ import re
 
 import pytest
 
-from ocr_md import config, identifiants as ident, markdown_pdf, rapport
-from ocr_md.traiteurs import pdf
+from nov_ia import config, identifiants as ident, markdown_pdf, rapport
+from nov_ia.traiteurs import pdf
 from tests import recalibrage
 from tests.donnees.generer import Generateur
 from tests.test_ocr_recette import parametres_essai, traiter

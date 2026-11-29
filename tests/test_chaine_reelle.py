@@ -12,7 +12,7 @@ import subprocess
 import pymupdf
 import pytest
 
-from ocr_md import cli, config, rapport, traitement
+from nov_ia import cli, config, rapport, traitement
 from tests.donnees import fabrication as fab
 from tests.test_moteurs_reels import LANGUE, SEUIL, moteur_ou_saut, taux_retrouves
 

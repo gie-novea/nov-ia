@@ -22,7 +22,7 @@ if __package__ in (None, ""):
 
 import pymupdf  # noqa: E402
 
-from ocr_md import analyse_pdf, config, correctifs, markdown_pdf  # noqa: E402
+from nov_ia import analyse_pdf, config, correctifs, markdown_pdf  # noqa: E402
 
 DUREES: dict[str, float] = collections.defaultdict(float)
 APPELS: dict[str, int] = collections.Counter()

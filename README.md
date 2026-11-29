@@ -1,14 +1,14 @@
-# ocr-md
+# nov-IA
 
-**Convertisseur Markdown pour l'IA, sur le poste de travail.** ocr-md prépare en masse des documents de toute nature pour une IA comme Claude : il les convertit en Markdown compact (moins de tokens, donc moins de coût et d'énergie qu'en donnant les originaux), et signale ce qui est incertain (pages mal reconnues, identifiants et montants mal lus). Il s'installe sans droits d'administrateur sur Windows et macOS, et aucun document ne quitte le poste.
+**Préparateur de documents pour l'IA.** Une nouvelle version de vos fichiers, pour l'IA : nov-IA prépare en masse des documents de toute nature pour une IA comme Claude : il les convertit en Markdown compact (moins de tokens, donc moins de coût et d'énergie qu'en donnant les originaux), et signale ce qui est incertain (pages mal reconnues, identifiants et montants mal lus). Il s'installe sans droits d'administrateur sur Windows et macOS, et aucun document ne quitte le poste.
 
 Exemples d'usage : rapports annuels et études, contrats et avenants, factures et relevés, comptes rendus, archives .zip reçues par courriel, plis de candidature d'une consultation.
 
 ## Gain mesuré
 
-Comptage par l'API Anthropic (`count_tokens`, modèle claude-opus-5-5, estimation fournie par l'API) sur trois PDF réels, transmis directement à Claude puis convertis par ocr-md 1.0.0 :
+Comptage par l'API Anthropic (`count_tokens`, modèle claude-opus-5-5, estimation fournie par l'API) sur trois PDF réels, transmis directement à Claude puis convertis par la version 1.0.0 (alors nommée ocr-md) :
 
-| Profil du document | Pages | PDF transmis tel quel | Markdown ocr-md | Rapport |
+| Profil du document | Pages | PDF transmis tel quel | Markdown nov-IA | Rapport |
 |---|---|---|---|---|
 | PDF natif (rapport de programme) | 36 | 68 748 tokens | 19 324 tokens | 3,6 |
 | PDF entièrement scanné (dossier administratif) | 62 | 97 621 tokens | 50 088 tokens | 1,9 |
@@ -31,12 +31,14 @@ Comptage par l'API Anthropic (`count_tokens`, modèle claude-opus-5-5, estimatio
 
 Dans le profil de l'utilisateur, sans droits d'administrateur.
 
-- **Windows** : télécharger https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip, l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
+- **Windows** : télécharger https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip, l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
 - **macOS** : ouvrir le Terminal (touches Cmd et Espace, taper « Terminal », puis Entrée ; ou, dans le Finder : Applications, puis Utilitaires, puis Terminal), y coller la ligne suivante et appuyer sur Entrée :
 
   ```
-  cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/installer-macos.command
+  cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/installer-macos.command
   ```
+
+Une installation d'ocr-md (ancien nom de l'outil, jusqu'à la 1.0.0) est retirée automatiquement ; sa configuration est reprise.
 
 Ensuite : glisser des fichiers ou des dossiers sur l'icône « Convertir en Markdown » du Bureau, ou clic droit, puis « Envoyer vers » (Windows) ou « Actions rapides » (macOS), puis « Convertir en Markdown ».
 
@@ -46,10 +48,10 @@ Désinstaller (les dossiers `_MD` produits ne sont jamais touchés ; la configur
 - **macOS** : ouvrir le Terminal comme pour l'installation, y coller la ligne suivante, appuyer sur Entrée et répondre aux questions :
 
   ```
-  cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/desinstaller-macos.command
+  cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/desinstaller-macos.command
   ```
 
-En ligne de commande : `ocr-md DOSSIER` (Markdown seul), `ocr-md --sortie les-deux DOSSIER` (Markdown et PDF consultable), `ocr-md --metadonnees completes DOSSIER` (front matter complet), `ocr-md --aide`.
+En ligne de commande : `nov-ia DOSSIER` (Markdown seul), `nov-ia --sortie les-deux DOSSIER` (Markdown et PDF consultable), `nov-ia --metadonnees completes DOSSIER` (front matter complet), `nov-ia --aide`.
 
 ## Documentation
 
@@ -64,4 +66,4 @@ En ligne de commande : `ocr-md DOSSIER` (Markdown seul), `ocr-md --sortie les-de
 
 ## Licence
 
-GNU AGPL-3.0 (fichier `LICENSE`), imposée par PyMuPDF et PyMuPDF4LLM ; le code source de chaque version est publié dans ce dépôt (adresse affichée par `ocr-md --version`). Pandoc embarqué (paquet `pypandoc-binary`) : GPL-2.0 ou ultérieure ; lexique embarqué : Grammalecte, MPL 2.0 ; police embarquée : Noto Sans, OFL 1.1. Inventaire des licences : `LICENCES-TIERCES.md`.
+GNU AGPL-3.0 (fichier `LICENSE`), imposée par PyMuPDF et PyMuPDF4LLM ; le code source de chaque version est publié dans ce dépôt (adresse affichée par `nov-ia --version`). Pandoc embarqué (paquet `pypandoc-binary`) : GPL-2.0 ou ultérieure ; lexique embarqué : Grammalecte, MPL 2.0 ; police embarquée : Noto Sans, OFL 1.1. Inventaire des licences : `LICENCES-TIERCES.md`.

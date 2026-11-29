@@ -21,7 +21,7 @@ import tomllib
 RACINE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE / "src"))
 
-from ocr_md import config  # noqa: E402
+from nov_ia import config  # noqa: E402
 
 GUIDE_ADMIN = RACINE / "docs" / "guide-administrateur.md"
 TRACABILITE = RACINE / "tests" / "TRACABILITE.md"
@@ -139,7 +139,7 @@ def dependances_execution() -> list[tuple[str, str, str]]:
     """(nom, version, plateformes) des dépendances d'exécution, directes et transitives."""
     verrou = tomllib.loads((RACINE / "uv.lock").read_text(encoding="utf-8"))
     paquets = {_norme(p["name"]): p for p in verrou["package"]}
-    a_voir, vus, marqueurs = [("ocr-md", "")], set(), {}
+    a_voir, vus, marqueurs = [("nov-ia", "")], set(), {}
     while a_voir:
         nom, marqueur = a_voir.pop()
         nom = _norme(nom)
@@ -150,7 +150,7 @@ def dependances_execution() -> list[tuple[str, str, str]]:
         for dep in paquets[nom].get("dependencies", []):
             a_voir.append((dep["name"], dep.get("marker", "") or marqueur))
     resultat = []
-    for nom in sorted(vus - {"ocr-md"}):
+    for nom in sorted(vus - {"nov-ia"}):
         m = marqueurs[nom]
         plateformes = ("macOS" if "darwin" in m else "Windows" if "win32" in m else "Linux" if "linux" in m
                        else "toutes")
@@ -187,7 +187,7 @@ def licences() -> str:
               "d'exécution de l'outil, directes et transitives, toutes plateformes) et des métadonnées "
               "des paquets ; relu à chaque génération. L'outil est distribué sous AGPL-3.0 (fichier "
               "`LICENSE`), licence imposée par PyMuPDF et PyMuPDF4LLM ; le code source de chaque "
-              "version est disponible à l'adresse affichée par `ocr-md --version`.", "",
+              "version est disponible à l'adresse affichée par `nov-ia --version`.", "",
               "## Paquets Python", "",
               "| Paquet | Version | Plateformes | Licence | Projet |", "|---|---|---|---|---|"]
     inconnues = []
@@ -203,10 +203,10 @@ def licences() -> str:
         lignes.append(f"| {nom} | {version} | {plateformes} | {licence or 'inconnue'} | {adresse} |")
     lignes += ["", "## Données embarquées", "",
                "| Élément | Version | Licence | Source |", "|---|---|---|---|",
-               "| Lexique français de Grammalecte (`src/ocr_md/donnees/lexique/formes-fr.txt.gz`) | 7.7 | "
-               "MPL-2.0 (texte : `src/ocr_md/donnees/lexique/LICENCE-MPL-2.0.txt`) | https://grammalecte.net |",
-               "| Police Noto Sans (`src/ocr_md/donnees/polices/NotoSans-Regular.ttf`) | 2.x | OFL-1.1 (texte : "
-               "`src/ocr_md/donnees/polices/LICENCE-OFL-1.1.txt`) | https://notofonts.github.io |", "",
+               "| Lexique français de Grammalecte (`src/nov_ia/donnees/lexique/formes-fr.txt.gz`) | 7.7 | "
+               "MPL-2.0 (texte : `src/nov_ia/donnees/lexique/LICENCE-MPL-2.0.txt`) | https://grammalecte.net |",
+               "| Police Noto Sans (`src/nov_ia/donnees/polices/NotoSans-Regular.ttf`) | 2.x | OFL-1.1 (texte : "
+               "`src/nov_ia/donnees/polices/LICENCE-OFL-1.1.txt`) | https://notofonts.github.io |", "",
                f"Licences à vérifier (inconnues ou hors de la liste des licences compatibles avec l'AGPL-3.0) : "
                f"{', '.join(inconnues) or 'aucune'}."]
     return "\n".join(lignes) + "\n"
@@ -227,7 +227,7 @@ def specification_front_matter() -> str:
     return ("# Spécification du front matter et de la convention d'avertissement\n\n"
             "Document généré par `outils/documentation.py` à partir de la section 11 du cahier des charges "
             "(`docs/cahier-des-charges.md`), qui fait foi ; schéma JSON : `schema/front-matter-v1.json`. "
-            "Destiné au socle des skills qui lisent les sorties d'ocr-md.\n\n" + corps + "\n")
+            "Destiné au socle des skills qui lisent les sorties de nov-ia.\n\n" + corps + "\n")
 
 
 # ------------------------------------------------------------------------------ commande

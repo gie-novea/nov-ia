@@ -15,8 +15,8 @@ import jsonschema
 import pytest
 import yaml
 
-from ocr_md import avertissements, cli, config, inventaire, markdown_office as mo, rapport, traitement
-from ocr_md.traiteurs.office import MESSAGE_ILLISIBLE
+from nov_ia import avertissements, cli, config, inventaire, markdown_office as mo, rapport, traitement
+from nov_ia.traiteurs.office import MESSAGE_ILLISIBLE
 
 SCHEMA = json.loads((pathlib.Path(__file__).parents[1] / "schema" / "front-matter-v1.json").read_text(encoding="utf-8"))
 

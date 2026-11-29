@@ -16,7 +16,7 @@ import pymupdf
 import pytest
 from PIL import Image
 
-from ocr_md import calque
+from nov_ia import calque
 from tests.test_moteurs_reels import taux_retrouves
 
 FICHIERS = ("pdf/02_scanne.pdf", "pdf/18_ligatures.pdf")
@@ -40,7 +40,7 @@ def bien_place(page, mot, verite):
 
 @pytest.mark.macos
 def test_pv14_boites_par_mot_vision(jeu_de_test):
-    from ocr_md.ocr import macos
+    from nov_ia.ocr import macos
     racine, m = jeu_de_test
     moteurs = {"vision": macos.MoteurMacos(mode="mots"), "prorata": macos.MoteurMacos(mode="prorata")}
     mesures = {k: {"retrouves": [], "places": [], "ex30b": 0, "temps": []} for k in ("ligne", "prorata", "vision")}

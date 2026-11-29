@@ -107,7 +107,7 @@ def _marquer_tableaux_ocr(texte: str) -> str:
 
 
 # ------------------------------------------------------------------------------ conversion
-PREFIXE_CHAMP_SANS_NOM = "ocr_md_champ_sans_nom_"
+PREFIXE_CHAMP_SANS_NOM = "nov_ia_champ_sans_nom_"
 
 
 def champs_sans_nom_nommes(chemin_pdf: str, pages: list[int]):

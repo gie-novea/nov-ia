@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from ocr_md import qualite
+from nov_ia import qualite
 
 
 @pytest.mark.exigence("EX-37")
@@ -41,17 +41,17 @@ def test_forme_comparable():
 def test_avis_de_licence_mpl_conserve():
     import gzip
     import importlib.resources
-    f = importlib.resources.files("ocr_md") / "donnees" / "lexique" / "formes-fr.txt.gz"
+    f = importlib.resources.files("nov_ia") / "donnees" / "lexique" / "formes-fr.txt.gz"
     with f.open("rb") as brut, gzip.open(brut, "rt", encoding="utf-8") as g:
         entete = g.read(600)
     assert "Mozilla Public" in entete and "MPL v2.0" in entete
-    assert (importlib.resources.files("ocr_md") / "donnees" / "lexique" / "LICENCE-MPL-2.0.txt").is_file()
+    assert (importlib.resources.files("nov_ia") / "donnees" / "lexique" / "LICENCE-MPL-2.0.txt").is_file()
 
 
 SCRIPT_CHARGEMENT = r'''
 import pathlib, sys
 import pymupdf
-from ocr_md import cli, config, qualite, traitement
+from nov_ia import cli, config, qualite, traitement
 racine = pathlib.Path(sys.argv[1])
 (racine / "P").mkdir()
 for i in range(3):
@@ -81,7 +81,7 @@ def test_lexique_non_charge_sans_page_a_evaluer(tmp_path):
 def test_seuil_des_mots_inconnus_selon_l_origine(tmp_path):
     """Seuil propre à l'origine du texte : couche OCR existante, Windows (et tout autre moteur),
     Apple Vision ; chacun réglable dans la configuration."""
-    from ocr_md import config
+    from nov_ia import config
     f = tmp_path / "essai.toml"
     f.write_text("mots_inconnus_max_couche_existante = 0.30\nmots_inconnus_max_windows = 0.40\n"
                  "mots_inconnus_max_vision = 0.10\n", encoding="utf-8")

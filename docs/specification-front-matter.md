@@ -1,6 +1,6 @@
 # Spécification du front matter et de la convention d'avertissement
 
-Document généré par `outils/documentation.py` à partir de la section 11 du cahier des charges (`docs/cahier-des-charges.md`), qui fait foi ; schéma JSON : `schema/front-matter-v1.json`. Destiné au socle des skills qui lisent les sorties d'ocr-md.
+Document généré par `outils/documentation.py` à partir de la section 11 du cahier des charges (`docs/cahier-des-charges.md`), qui fait foi ; schéma JSON : `schema/front-matter-v1.json`. Destiné au socle des skills qui lisent les sorties de nov-ia.
 
 Cette section est normative. Elle est reprise telle quelle dans `docs/specification-front-matter.md`, document de référence pour le socle des skills d'analyse. Toute évolution du schéma incrémente `version_schema` ; un champ n'est jamais supprimé ni renommé au sein d'une même version.
 
@@ -17,7 +17,7 @@ Le front matter est un bloc YAML délimité par deux lignes `---`, en tête de f
 | `type_source` | chaîne | oui | `pdf`, `image`, `docx`, `xlsx`, `pptx` (ajout du rédacteur) |
 | `pages` | entier ou `null` | oui | nombre de pages du PDF ou de trames de l'image ; nombre de diapositives pour un .pptx ; `null` pour .docx et .xlsx |
 | `date_conversion` | chaîne | oui | date et heure locales au format ISO 8601 avec décalage horaire, par exemple `"2026-11-26T14:32:05+01:00"` |
-| `outil` | chaîne | oui | `"ocr-md <version>"` (ajout du rédacteur) |
+| `outil` | chaîne | oui | `"nov-ia <version>"` (ajout du rédacteur) |
 | `version_regles` | entier | oui | version des règles de verdict et de format ayant produit le fichier (EX-52, décision du commanditaire du 27/11/2026) |
 | `moteur_md` | chaîne | oui | `"pymupdf4llm <version>"`, `"docling <version>"`, ou nom et version de la bibliothèque de conversion Office |
 | `moteur_ocr` | chaîne | oui | `apple-vision`, `windows-media-ocr`, `aucun` (aucune page reconnue par l'outil) ; en mode qualité, moteur réellement à l'origine du texte |
@@ -138,7 +138,7 @@ version_schema: 1
 type: avertissements
 dossier: "_MD"
 date_mise_a_jour: "2026-11-26T14:40:12+01:00"
-outil: "ocr-md 1.0.0"
+outil: "nov-ia 1.1.0"
 pieces_total: 42
 pieces_douteuses: 2
 pieces_non_converties: 3

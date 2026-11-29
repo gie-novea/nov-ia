@@ -7,8 +7,8 @@ import pymupdf
 import pytest
 from PIL import Image, ImageOps
 
-from ocr_md.ocr.factice import lire_marqueur
-from ocr_md.qualite import forme_comparable
+from nov_ia.ocr.factice import lire_marqueur
+from nov_ia.qualite import forme_comparable
 from tests.donnees import fabrication as fab
 from tests.donnees import generer
 

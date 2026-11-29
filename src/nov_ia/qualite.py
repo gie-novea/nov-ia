@@ -34,14 +34,14 @@ def forme_comparable(texte: str) -> str:
 
 @functools.lru_cache(maxsize=1)
 def _formes_grammalecte() -> frozenset[str]:
-    ressource = importlib.resources.files("ocr_md") / "donnees" / "lexique" / "formes-fr.txt.gz"
+    ressource = importlib.resources.files("nov_ia") / "donnees" / "lexique" / "formes-fr.txt.gz"
     with ressource.open("rb") as brut, gzip.open(brut, "rt", encoding="utf-8") as f:
         return frozenset(forme_comparable(l).lower() for l in f.read().splitlines() if l and not l.startswith("#"))
 
 
 @functools.lru_cache(maxsize=1)
 def _formes_complementaires_depot() -> frozenset[str]:
-    ressource = importlib.resources.files("ocr_md") / "donnees" / "lexique" / "complementaire.txt"
+    ressource = importlib.resources.files("nov_ia") / "donnees" / "lexique" / "complementaire.txt"
     lignes = ressource.read_text(encoding="utf-8").splitlines()
     return frozenset(forme_comparable(l.strip()).lower() for l in lignes if l.strip() and not l.startswith("#"))
 

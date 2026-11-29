@@ -2,7 +2,7 @@
 
 import pytest
 
-from ocr_md import config
+from nov_ia import config
 
 
 def ecrire(tmp_path, texte, nom="c.toml"):

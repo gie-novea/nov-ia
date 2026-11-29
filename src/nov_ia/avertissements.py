@@ -12,7 +12,7 @@ import textwrap
 from . import VERSION_REGLES, __version__
 from .rapport import STATUT_DOUBLON
 
-MARQUE = "ocr-md"
+MARQUE = "nov-ia"
 NOM_AVERTISSEMENTS = "_AVERTISSEMENTS.md"
 ORIGINE_COUCHE = "couche OCR fournie par l'expéditeur, non refaite"
 
@@ -81,7 +81,7 @@ def champs_document(*, source: str, type_source: str, pages, moteur_md: str, mot
                     pages_totales=None, qualite_image=None) -> dict:
     return {
         "version_schema": 1, "source": source, "type_source": type_source, "pages": pages,
-        "date_conversion": date_iso(), "outil": f"ocr-md {__version__}", "version_regles": VERSION_REGLES,
+        "date_conversion": date_iso(), "outil": f"nov-ia {__version__}", "version_regles": VERSION_REGLES,
         "moteur_md": moteur_md,
         "moteur_ocr": moteur_ocr, "pages_ocr": sorted(pages_ocr),
         "qualite_texte": "douteuse" if pages_douteuses else "bonne", "pages_douteuses": sorted(pages_douteuses),
@@ -168,7 +168,7 @@ def document_markdown(champs: dict, corps: str, *, pages_couche_douteuses=(), pa
 
 # ------------------------------------------------------------------------------ métadonnées PDF
 def _sans_ancienne_marque(texte: str, debut: str) -> str:
-    """Retire un avertissement d'ocr-md déjà présent (PDF déjà passé par l'outil)."""
+    """Retire un avertissement de nov-ia déjà présent (PDF déjà passé par l'outil)."""
     return "" if texte.startswith(debut) else texte
 
 
@@ -238,7 +238,7 @@ def contenu_avertissements(lignes, parent: pathlib.Path) -> str:
     doublons = [l for l in lignes if l.statut == STATUT_DOUBLON]
     identifiants = [l for l in lignes if l.identifiants_a_verifier and l.statut != STATUT_DOUBLON]
     sortie = ["---", "version_schema: 1", "type: avertissements", 'dossier: "_MD"',
-              f"date_mise_a_jour: {_chaine(date_iso())}", f"outil: {_chaine('ocr-md ' + __version__)}",
+              f"date_mise_a_jour: {_chaine(date_iso())}", f"outil: {_chaine('nov-ia ' + __version__)}",
               f"pieces_total: {len(lignes)}", f"pieces_douteuses: {len(douteuses)}",
               f"pieces_non_converties: {len(non_converties)}", f"pieces_en_erreur: {len(erreurs)}",
               f"pieces_doublons: {len(doublons)}", f"pieces_identifiants_a_verifier: {len(identifiants)}", "---", "",
@@ -253,9 +253,9 @@ def contenu_avertissements(lignes, parent: pathlib.Path) -> str:
             sortie.append(f"| {_cellule(l.chemin_relatif)} | {_liste(l.pages_douteuses, ', ')} | "
                           f"{_cellule(l.origine_texte)} | {_cellule(' '.join(l.motif_douteux))} |")
         sortie += ["", "Pour refaire la reconnaissance des pages douteuses d'une pièce :",
-                   '`ocr-md --refaire-ocr "<chemin complet de la pièce d\'origine>"`', "", "Soit, pour ce dossier :", ""]
+                   '`nov-ia --refaire-ocr "<chemin complet de la pièce d\'origine>"`', "", "Soit, pour ce dossier :", ""]
         commandes = dict.fromkeys(source_sur_disque(parent, l.chemin_relatif) for l in douteuses)
-        sortie += [f'- `ocr-md --refaire-ocr "{c}"`' for c in commandes]
+        sortie += [f'- `nov-ia --refaire-ocr "{c}"`' for c in commandes]
     else:
         sortie.append("Aucune.")
     sortie += ["", "## Identifiants à vérifier", ""]

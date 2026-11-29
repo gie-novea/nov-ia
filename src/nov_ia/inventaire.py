@@ -138,7 +138,7 @@ def inventorier(chemins: list[pathlib.Path]) -> list[Groupe]:
     for brut in chemins:
         element = pathlib.Path(os.path.abspath(brut))
         if NOMS_DOSSIERS_SORTIE.intersection(element.parts):
-            continue  # une sortie d'ocr-md n'est jamais retraitée
+            continue  # une sortie de nov-ia n'est jamais retraitée
         parent = element.parent
         cle = nfc(str(parent)).lower() if sys.platform != "linux" else nfc(str(parent))
         groupe = groupes.setdefault(cle, Groupe(parent))

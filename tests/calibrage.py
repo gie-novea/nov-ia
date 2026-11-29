@@ -26,7 +26,7 @@ from PIL import Image, ImageStat
 if __package__ in (None, ""):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from ocr_md import analyse_pdf, config, ocr, qualite  # noqa: E402
+from nov_ia import analyse_pdf, config, ocr, qualite  # noqa: E402
 
 INDICATEURS = ("taux_mots_inconnus", "taux_caracteres_aberrants", "taux_mots_fragmentes",
                "taux_melange_chiffres_lettres", "densite")
@@ -45,7 +45,7 @@ def mesurer(dossier: pathlib.Path, moteur, p) -> list[dict]:
         m = json.loads((dossier / "manifeste.json").read_text(encoding="utf-8"))
         manifeste = {f["chemin"]: f for f in m["fichiers"]}
     lignes = []
-    from ocr_md import images
+    from nov_ia import images
     extensions_images = (".jpg", ".jpeg", ".png", ".tif", ".tiff")
     fichiers = [c for c in dossier.rglob("*") if c.is_file() and c.suffix.lower() in (".pdf",) + extensions_images]
     for chemin in sorted(fichiers):
@@ -69,7 +69,7 @@ def mesurer(dossier: pathlib.Path, moteur, p) -> list[dict]:
             if a.categorie == "couche_existante":
                 texte = page.get_text()
             else:
-                from ocr_md.traiteurs.pdf import resolution_effective, resumer
+                from nov_ia.traiteurs.pdf import resolution_effective, resumer
                 pix = page.get_pixmap(dpi=p.ocr_dpi, colorspace=pymupdf.csGRAY)
                 image = Image.frombytes("L", (pix.width, pix.height), pix.samples)
                 q = qualite.mesurer_image(image, resolution_effective(page))
@@ -209,7 +209,7 @@ def tableau(lignes: list[dict]) -> str:
 
 
 def main(arguments=None):
-    a = argparse.ArgumentParser(description="Calibrage des seuils de qualité d'ocr-md (EX-76)")
+    a = argparse.ArgumentParser(description="Calibrage des seuils de qualité de nov-ia (EX-76)")
     a.add_argument("dossier", nargs="?")
     a.add_argument("--moteur", choices=("factice", "systeme"), default="factice")
     a.add_argument("--config")
@@ -226,7 +226,7 @@ def main(arguments=None):
             from tests.donnees import generer
             generer.generer(dossier)
     if o.moteur == "factice" and (dossier / "manifeste.json").is_file():
-        from ocr_md.ocr.factice import MoteurFactice
+        from nov_ia.ocr.factice import MoteurFactice
         moteur = MoteurFactice.depuis_manifeste(dossier / "manifeste.json")
     else:
         moteur = ocr.moteur_systeme(p.langue_ocr, p.langue_ocr_secondaire)

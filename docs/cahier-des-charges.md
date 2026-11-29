@@ -6,7 +6,7 @@
 | Premier utilisateur | SODEB (parc mixte Mac et PC Windows) |
 | Destinataire du document | Claude Code, qui développe l'outil à partir de ce seul document |
 | Version du cahier des charges | 1.0 du 26 novembre 2026, complétée par les décisions du commanditaire jusqu'à la recette du 27 novembre 2026 |
-| Nom de travail de l'outil | `ocr-md` (proposition du rédacteur ; le nom peut être changé sans incidence sur les exigences) |
+| Nom de l'outil | nov-IA, « préparateur de documents pour l'IA » ; forme technique `nov-ia` (dépôt, commande, paquet, dossiers du profil), module Python `nov_ia` (décision du commanditaire du 29/11/2026, version 1.1.0 ; nom de travail `ocr-md` jusqu'à la 1.0.0) |
 
 ## Conventions de lecture
 
@@ -25,7 +25,7 @@ Claude Code n'a accès ni aux échanges préparatoires ni aux personnes qui les 
 
 ### 1.0 Recentrage : convertisseur Markdown généraliste (décision du commanditaire du 29/11/2026)
 
-ocr-md est un « convertisseur Markdown ++ » généraliste : il prépare en masse des documents de toute nature pour une IA (rapports, contrats, factures, comptes rendus, archives, plis de consultation…), en Markdown compact, pour consommer moins de tokens et d'énergie qu'avec les originaux, en signalant les incertitudes (pages mal reconnues, identifiants et montants mal lus). Il se déploie sans droits d'administrateur sur PC et Mac, et aucun document ne quitte le poste. Les plis de consultation, objet d'origine décrit ci-dessous, ne sont plus qu'un cas d'usage. Conséquences, détaillées dans les exigences : sortie par défaut Markdown seul, PDF consultable en option (EX-11, EX-13) ; dossier de sortie `_MD` (un `_OCR` d'une version antérieure est renommé, EX-50) ; raccourci de dépôt sur le Bureau (EX-13) ; formats ODT, RTF, HTML, EPUB, TXT, MD, CSV, et DOC, XLS, PPT, PPS par LibreOffice s'il est présent (EX-18, EX-19) ; front matter compact par défaut (section 11.1) ; identifiants et montants invalides signalés localement, sans rendre la page douteuse (EX-36) ; critère d'acceptation des 30 % de pages OCR douteuses abandonné.
+nov-IA est un « convertisseur Markdown ++ » généraliste : il prépare en masse des documents de toute nature pour une IA (rapports, contrats, factures, comptes rendus, archives, plis de consultation…), en Markdown compact, pour consommer moins de tokens et d'énergie qu'avec les originaux, en signalant les incertitudes (pages mal reconnues, identifiants et montants mal lus). Il se déploie sans droits d'administrateur sur PC et Mac, et aucun document ne quitte le poste. Les plis de consultation, objet d'origine décrit ci-dessous, ne sont plus qu'un cas d'usage. Conséquences, détaillées dans les exigences : sortie par défaut Markdown seul, PDF consultable en option (EX-11, EX-13) ; dossier de sortie `_MD` (un `_OCR` d'une version antérieure est renommé, EX-50) ; raccourci de dépôt sur le Bureau (EX-13) ; formats ODT, RTF, HTML, EPUB, TXT, MD, CSV, et DOC, XLS, PPT, PPS par LibreOffice s'il est présent (EX-18, EX-19) ; front matter compact par défaut (section 11.1) ; identifiants et montants invalides signalés localement, sans rendre la page douteuse (EX-36) ; critère d'acceptation des 30 % de pages OCR douteuses abandonné.
 
 ### 1.1 Objet
 
@@ -189,7 +189,7 @@ Lorsque seule la sortie Markdown est demandée, le PDF consultable est fabriqué
 - CA : `pyproject.toml` déclare `requires-python = ">=3.12,<3.13"` ; les scripts d'installation passent `--python 3.12` à `uv`.
 
 **EX-10. Versions des dépendances verrouillées.** Toutes les dépendances doivent être verrouillées (fichier `uv.lock` versionné) ; la version de PyMuPDF et de PyMuPDF4LLM effectivement utilisée est consignée dans le guide administrateur et inscrite dans le front matter (`moteur_md`).
-- CA : `uv.lock` est présent ; l'installation depuis le dépôt reproduit les mêmes versions sur deux postes ; `ocr-md --version` affiche la version de l'outil, de PyMuPDF, de PyMuPDF4LLM et du moteur OCR.
+- CA : `uv.lock` est présent ; l'installation depuis le dépôt reproduit les mêmes versions sur deux postes ; `nov-ia --version` affiche la version de l'outil, de PyMuPDF, de PyMuPDF4LLM et du moteur OCR.
 
 Dépendances pressenties pour la v1 : PyMuPDF et PyMuPDF4LLM (AGPL), Pillow (images, TIFF multipage), `ocrmac` sur macOS, `winrt-Windows.Media.Ocr` et les paquets `winrt-*` associés sur Windows (voir PV-04), une bibliothèque de conversion Office (voir 4.9). À VÉRIFIER (PV-05) : la documentation en ligne indique que, depuis PyMuPDF 2.0, le cœur de PyMuPDF4LLM est intégré à PyMuPDF (`Document.to_markdown()`) et que le paquet `pymupdf4llm` devient un paquet vide requis par PyMuPDF 2.x (sources : https://pymupdf.readthedocs.io/en/latest/pymupdf4llm/api.html ; https://github.com/pymupdf/pymupdf4llm), alors que les éléments préparatoires citaient un README « version 1.28.x ». Claude Code doit constater la situation réelle au moment du développement et s'y adapter ; les exigences de ce document valent quel que soit le point d'entrée (`pymupdf4llm.to_markdown` ou `Document.to_markdown`).
 
@@ -199,10 +199,10 @@ Dépendances pressenties pour la v1 : PyMuPDF et PyMuPDF4LLM (AGPL), Pillow (ima
 
 ### 4.1 Lancement et ligne de commande
 
-**EX-11. Commande unique.** L'outil doit exposer une seule commande, `ocr-md`, avec l'interface suivante :
+**EX-11. Commande unique.** L'outil doit exposer une seule commande, `nov-ia`, avec l'interface suivante :
 
 ```
-ocr-md [OPTIONS] CHEMIN [CHEMIN ...]
+nov-ia [OPTIONS] CHEMIN [CHEMIN ...]
 
   --sortie pdf|md|les-deux     sortie demandée (défaut : md, Markdown seul ; décision du 29/11/2026)
   --refaire-ocr[=PORTEE]       refaire l'OCR : douteuses (défaut si l'option est
@@ -221,11 +221,11 @@ ocr-md [OPTIONS] CHEMIN [CHEMIN ...]
   --version, --aide
 
 Sous-commandes :
-  ocr-md verifier              vérifie les prérequis et affiche un diagnostic
-  ocr-md raccourcis --creer | --supprimer
+  nov-ia verifier              vérifie les prérequis et affiche un diagnostic
+  nov-ia raccourcis --creer | --supprimer
 ```
 
-- CA : `ocr-md --aide` affiche cette interface en français ; chaque option fait l'objet d'au moins un test automatisé ; une option inconnue ou une combinaison invalide (par exemple `--pages` avec deux fichiers) produit un message en français et un code de retour 2 sans rien traiter.
+- CA : `nov-ia --aide` affiche cette interface en français ; chaque option fait l'objet d'au moins un test automatisé ; une option inconnue ou une combinaison invalide (par exemple `--pages` avec deux fichiers) produit un message en français et un code de retour 2 sans rien traiter.
 
 **EX-12. Codes de retour.** La commande doit renvoyer : 0 si tous les fichiers pris en charge ont été traités sans erreur (y compris s'il existe des pièces signalées douteuses ou non prises en charge) ; 1 si au moins un fichier est en erreur ; 2 en cas d'erreur d'usage ; 3 si un prérequis bloquant manque : le moteur OCR est indisponible et **aucun** fichier pris en charge n'a pu être traité faute de moteur ; si d'autres fichiers ont été traités, le code est 1 (voir EX-71) (décision du commanditaire du 26/11/2026).
 - CA : tests automatisés des quatre cas.
@@ -298,7 +298,7 @@ Ces fichiers sont comptés dans les « signalés » de la fenêtre de fin et lis
 - archive entièrement chiffrée : `non_pris_en_charge`, message « archive chiffrée par mot de passe : l'extraire avec son mot de passe, puis traiter le dossier extrait » ; fichier chiffré dans une archive qui ne l'est pas entièrement : sa propre ligne `non_pris_en_charge` ; méthode de compression non prise en charge : `non_pris_en_charge` ; archive illisible : `erreur` (« archive .zip endommagée »).
 Aucun fichier d'une archive n'est exécuté. Une archive extraite n'a pas de ligne propre dans le rapport ; une archive en erreur ou non prise en charge en a une (type `zip`).
 
-**Relance d'une archive inchangée** (décision du commanditaire du 27/11/2026). L'outil garde, dans un fichier caché du dossier `_MD` (`.ocr-md-archives.json`), la taille, la date de modification et la version des règles de chaque archive extraite, avec la liste des lignes du rapport de son contenu. À la relance, une archive de même taille, même date et même version des règles est ignorée en bloc, sans réextraction, si chaque fichier de son contenu a sa ligne (ni en erreur, ni annulée, à la version des règles en vigueur) et des sorties demandées plus récentes que l'archive : les lignes passent à `ignore_a_jour`. Sinon (archive modifiée, autre sortie demandée, `--forcer`, `--refaire-ocr`), elle est extraite et son contenu examiné fichier par fichier selon EX-52.
+**Relance d'une archive inchangée** (décision du commanditaire du 27/11/2026). L'outil garde, dans un fichier caché du dossier `_MD` (`.nov-ia-archives.json`), la taille, la date de modification et la version des règles de chaque archive extraite, avec la liste des lignes du rapport de son contenu. À la relance, une archive de même taille, même date et même version des règles est ignorée en bloc, sans réextraction, si chaque fichier de son contenu a sa ligne (ni en erreur, ni annulée, à la version des règles en vigueur) et des sorties demandées plus récentes que l'archive : les lignes passent à `ignore_a_jour`. Sinon (archive modifiée, autre sortie demandée, `--forcer`, `--refaire-ocr`), elle est extraite et son contenu examiné fichier par fichier selon EX-52.
 - CA : test automatisé sur le fichier 22 du jeu de test : source inchangée octet pour octet, sorties et lignes attendues, nom cp850 restitué, remontée et `__MACOSX` écartés, archive chiffrée, fichier chiffré et troisième niveau `non_pris_en_charge`, faux .zip en `erreur`, dossier de travail supprimé ; relance d'une archive inchangée sans extraction, puis extraction après changement de la sortie demandée, de la date ou de la taille ; archive dépassant la taille maximale ; archive mentant sur ses tailles.
 
 **EX-84. Doublons d'un lot** (décision du commanditaire, recette du 28/11/2026). Au sein d'un lot, un fichier pris en charge dont le contenu est identique, octet pour octet, à celui d'un fichier déjà retenu ne doit pas être retraité. L'identité est établie par l'empreinte SHA-256 de la source, calculée à chaque traitement et inscrite au rapport (colonne `sha256`). Le fichier retenu est le premier rencontré dans l'ordre suivant : d'abord les fichiers hors archive, dans l'ordre du parcours, puis le contenu des archives .zip (EX-83) ; ainsi, quand une archive reproduit un dossier du lot (`Candidatures.zip` et `Candidatures/`), les fichiers du dossier sont convertis et ceux de l'archive sont des doublons. Un fichier non pris en charge ou lui-même doublon n'est jamais retenu : sa copie est traitée normalement. Un fichier en erreur est retenu dès que son empreinte a été calculée, c'est-à-dire pour une erreur signalée par l'outil à l'ouverture ou au traitement (PDF endommagé ou protégé, fichier illisible), ou pour un contenu qui ne correspond pas à l'extension (décision du commanditaire, retraitement de la rc2 du 28/11/2026) : sa copie identique est un doublon de lui, au lieu de retomber dans la même erreur ; sa ligne du rapport porte son empreinte. Un fichier non disponible localement ou impossible à lire n'a pas d'empreinte et n'est pas retenu ; une erreur inattendue (défaut de l'outil, écriture impossible) ne retient pas le fichier. La ligne du rapport d'un doublon porte le statut `doublon`, le chemin relatif du fichier retenu (colonne `doublon_de`), le message « contenu identique à CHEMIN : non retraité », et aucune sortie ; les sorties d'un traitement précédent du doublon sont supprimées, celles du fichier retenu faisant foi. Le doublon figure dans la rubrique « Doublons » de `_AVERTISSEMENTS.md` (section 11.5) et dans la fenêtre de fin ; il n'est ni signalé ni en erreur et ne change pas le code de retour. Le lot s'entend ici des fichiers d'un même dossier `_MD` (EX-50), qui partagent un rapport.
@@ -364,8 +364,8 @@ Une page `native` qui contient en outre une grande image (tampon, plan, photogra
 
 **EX-33. Métadonnées d'avertissement.** Le PDF consultable d'un document douteux doit porter, sans modification visuelle :
 - dans **Sujet** : `TEXTE DOUTEUX pages 3, 4, 9 : ne pas citer ces pages sans vérification sur l'original. ` suivi du sujet d'origine s'il existait ;
-- dans **Mots-clés** : `qualite_texte=douteuse; pages_douteuses=3,4,9; origine=<valeur de origine_texte>; ocr-md` suivi des mots-clés d'origine.
-Le PDF consultable d'un document reconnu par l'outil et de bonne qualité porte dans **Mots-clés** : `qualite_texte=bonne; pages_ocr=<liste>; moteur_ocr=<moteur>; ocr-md`. Les autres métadonnées d'origine (Titre, Auteur) sont conservées.
+- dans **Mots-clés** : `qualite_texte=douteuse; pages_douteuses=3,4,9; origine=<valeur de origine_texte>; nov-ia` suivi des mots-clés d'origine.
+Le PDF consultable d'un document reconnu par l'outil et de bonne qualité porte dans **Mots-clés** : `qualite_texte=bonne; pages_ocr=<liste>; moteur_ocr=<moteur>; nov-ia`. Les autres métadonnées d'origine (Titre, Auteur) sont conservées.
 - CA : lecture des métadonnées par PyMuPDF et par `pdfinfo` : valeurs conformes sur le document douteux et sur le document sain du jeu de test.
 
 **EX-34. Images.** Une image (ou chaque trame d'un TIFF multipage) doit devenir une page d'un PDF image, aux dimensions physiques déduites de la résolution déclarée dans le fichier (à défaut : 300 dpi, plafonné au format A3 par mise à l'échelle), l'orientation EXIF étant appliquée. Ce PDF suit ensuite la chaîne commune (OCR, calque, Markdown). L'image n'est pas recompressée lorsqu'elle est en JPEG ; les autres formats sont intégrés sans perte.
@@ -498,12 +498,12 @@ Les éléments d'une même sélection qui ont des parents différents donnent ch
 ### 4.12 Mode qualité (v1.1)
 
 **EX-54. Mode qualité optionnel avec Docling.** En v1.1, l'option `--qualite` doit produire le Markdown avec Docling (`export_to_markdown()`) à partir du **PDF consultable**, au lieu de PyMuPDF4LLM. Docling est une dépendance optionnelle (extra `[qualite]`), installée seulement sur les postes qui le demandent ; son absence ne doit jamais empêcher le fonctionnement normal. Si `--qualite` est demandé sans que l'extra soit installé, l'outil s'arrête avant tout traitement avec un message indiquant la commande d'installation (code de retour 3).
-- CA : le paquet v1.1 installé sans l'extra passe tous les tests de la v1 ; `ocr-md --qualite` sans l'extra renvoie 3 avec le message attendu ; avec l'extra, le Markdown est produit, `moteur_md` vaut `docling <version>` et toutes les exigences de front matter, d'avertissement et de repères de page restent satisfaites.
+- CA : le paquet v1.1 installé sans l'extra passe tous les tests de la v1 ; `nov-ia --qualite` sans l'extra renvoie 3 avec le message attendu ; avec l'extra, le Markdown est produit, `moteur_md` vaut `docling <version>` et toutes les exigences de front matter, d'avertissement et de repères de page restent satisfaites.
 
 **EX-55. OCR en mode qualité.** En mode qualité, les pages qui possèdent déjà une couche texte dans le PDF consultable ne doivent pas être reconnues une seconde fois si Docling permet de s'en dispenser (OCR de Docling désactivé ou limité aux zones sans texte). Si la qualité de structure exige que Docling refasse sa propre reconnaissance, les moteurs sont : `OcrMacOptions(lang=["fr-FR", "en-US"], recognition="accurate")` sur macOS et RapidOCR (backend onnxruntime, installable par pip) sur Windows (sources : https://docling-project.github.io/docling/concepts/OCR/ ; https://docling-project.github.io/docling/getting_started/installation/). Dans ce cas, le front matter l'indique (`moteur_ocr` reflète le moteur réellement à l'origine du texte du Markdown) et le guide précise que le texte du Markdown peut différer légèrement de celui du PDF consultable. Ce point constitue une tension avec la décision « OCR une seule fois » ; Claude Code doit privilégier la première solution et documenter le résultat de son essai (PV-07).
 - CA : sur le PDF scanné du jeu de test en mode qualité, le journal indique quelle solution est appliquée ; le nombre d'appels au moteur natif n'est pas supérieur à celui du mode normal ; les repères de page sont exacts (les numéros de page sont tirés de la structure de Docling, pas d'une estimation).
 
-**EX-56. Modèles du mode qualité.** Les modèles de Docling sont téléchargés automatiquement à la première utilisation par défaut ; ils peuvent être préchargés par `docling-tools models download` et désignés par `artifacts_path` ou par la variable `DOCLING_ARTIFACTS_PATH` (source : https://docling-project.github.io/docling/usage/advanced_options). L'outil doit précharger les modèles lors de l'installation de l'extra (commande `ocr-md verifier --precharger-modeles`), dans un dossier du profil utilisateur, puis exécuter Docling en désignant ce dossier, sans accès réseau à l'exécution et sans activer les services distants (`enable_remote_services` laissé à sa valeur par défaut, fausse).
+**EX-56. Modèles du mode qualité.** Les modèles de Docling sont téléchargés automatiquement à la première utilisation par défaut ; ils peuvent être préchargés par `docling-tools models download` et désignés par `artifacts_path` ou par la variable `DOCLING_ARTIFACTS_PATH` (source : https://docling-project.github.io/docling/usage/advanced_options). L'outil doit précharger les modèles lors de l'installation de l'extra (commande `nov-ia verifier --precharger-modeles`), dans un dossier du profil utilisateur, puis exécuter Docling en désignant ce dossier, sans accès réseau à l'exécution et sans activer les services distants (`enable_remote_services` laissé à sa valeur par défaut, fausse).
 - CA : après préchargement, un traitement en mode qualité réussit réseau neutralisé ; le guide administrateur indique le poids constaté de l'installation et des modèles, mesuré par Claude Code (PV-07).
 
 ---
@@ -556,7 +556,7 @@ Aucune mesure n'existe à ce jour. Les valeurs ci-dessous sont des **objectifs**
 
 ### 5.4 Configuration
 
-**EX-67. Paramètres réglables.** Tous les seuils et paramètres cités dans ce document (classification, heuristique, confiance, `ocr_dpi`, délais, limites) doivent avoir une valeur par défaut dans le code, et pouvoir être modifiés par un fichier de configuration TOML : fichier du profil utilisateur (emplacement indiqué par `ocr-md verifier`), ou fichier passé par `--config`. Les valeurs effectives sont écrites au journal. Un paramètre inconnu ou une valeur invalide produit une erreur d'usage explicite.
+**EX-67. Paramètres réglables.** Tous les seuils et paramètres cités dans ce document (classification, heuristique, confiance, `ocr_dpi`, délais, limites) doivent avoir une valeur par défaut dans le code, et pouvoir être modifiés par un fichier de configuration TOML : fichier du profil utilisateur (emplacement indiqué par `nov-ia verifier`), ou fichier passé par `--config`. Les valeurs effectives sont écrites au journal. Un paramètre inconnu ou une valeur invalide produit une erreur d'usage explicite.
 - CA : le guide administrateur contient le tableau complet des paramètres, généré depuis le code ; tests de surcharge et de valeur invalide.
 
 ---
@@ -577,15 +577,16 @@ La documentation ne mentionne aucun besoin de droits d'administrateur et l'empla
 **EX-69. Scripts d'installation.** Le dépôt doit fournir :
 - `installation/installer-windows.cmd` (lançable par double-clic), qui appelle `installer-windows.ps1` avec `-ExecutionPolicy Bypass` pour ce seul processus ;
 - `installation/installer-macos.command` (lançable par double-clic).
-Chaque script, de façon idempotente : (1) installe `uv` dans le profil s'il est absent ; (2) installe Python 3.12 géré par `uv` ; (3) installe l'outil par `uv tool install` depuis la source de distribution (paquet « wheel » fourni à côté du script, ou adresse du dépôt Git ; la source est un paramètre en tête de script) ; (4) crée les trois raccourcis par `ocr-md raccourcis --creer` ; (5) exécute `ocr-md verifier` et affiche le diagnostic ; (6) affiche un message final en français indiquant le succès ou l'étape en échec. Les scripts ne modifient aucun réglage du système et n'écrivent que dans le profil.
+Chaque script, de façon idempotente : (1) installe `uv` dans le profil s'il est absent ; (2) installe Python 3.12 géré par `uv` ; (3) installe l'outil par `uv tool install` depuis la source de distribution (paquet « wheel » fourni à côté du script, ou adresse du dépôt Git ; la source est un paramètre en tête de script) ; (4) crée les trois raccourcis par `nov-ia raccourcis --creer` ; (5) exécute `nov-ia verifier` et affiche le diagnostic ; (6) affiche un message final en français indiquant le succès ou l'étape en échec. Les scripts ne modifient aucun réglage du système et n'écrivent que dans le profil.
+Renommage (décision du commanditaire du 29/11/2026, version 1.1.0) : avant d'installer l'outil, le script retire une installation d'ocr-md (nom de l'outil jusqu'à la 1.0.0) : outil `uv`, dossier temporaire ; les raccourcis, Actions rapides et l'application de dépôt, de mêmes noms, sont recréés ; la configuration est reprise si nov-IA n'en a pas encore. La désinstallation retire de même une installation d'ocr-md.
 - CA : sur un poste vierge, sous compte standard : double-clic, puis les trois entrées de menu fonctionnent (TM-01, TM-02) ; une seconde exécution du script réussit sans doublon de raccourci.
 
-**EX-70. Création des raccourcis par l'outil.** La sous-commande `ocr-md raccourcis --creer` doit créer les trois entrées, et `--supprimer` les retirer, sans droits d'administrateur :
+**EX-70. Création des raccourcis par l'outil.** La sous-commande `nov-ia raccourcis --creer` doit créer les trois entrées, et `--supprimer` les retirer, sans droits d'administrateur :
 - **Windows** : trois fichiers `.lnk` dans `%APPDATA%\Microsoft\Windows\SendTo`, dont la cible est le lanceur sans console de l'outil (chemin absolu) suivi de `--sortie …`. Le menu « Envoyer vers » exécute la cible du raccourci en ajoutant le fichier sur la ligne de commande, et conserve les options inscrites dans la cible (source : https://devblogs.microsoft.com/oldnewthing/20170403-00/?p=95885/). À VÉRIFIER (PV-02) : transmission de l'ensemble d'une sélection multiple et longueur maximale de la ligne de commande ;
 - **macOS** : trois Actions rapides dans `~/Library/Services` (lots `.workflow`), configurées pour recevoir « fichiers ou dossiers » dans le Finder et exécuter un script shell avec l'entrée transmise « comme arguments » ; le script appelle l'outil par son chemin absolu, car les Actions rapides s'exécutent avec un `PATH` minimal ; `"$@"` transmet tous les éléments sélectionnés (source : https://developer.apple.com/forums/thread/742419). À VÉRIFIER (PV-02) : prise en compte par le Finder d'un lot `.workflow` écrit par script, sans manipulation de l'utilisateur.
 - CA : TM-02 sur les deux plateformes : sélection de 1 fichier, de 30 fichiers, de 2 dossiers, d'un mélange ; tous les éléments sélectionnés figurent au rapport ; `--supprimer` retire les trois entrées et elles seules.
 
-**EX-71. Vérification des prérequis.** `ocr-md verifier`, et automatiquement le premier lancement après installation ou mise à jour (puis à chaque lancement pour le contrôle du moteur OCR, qui est rapide), doit contrôler et afficher en clair :
+**EX-71. Vérification des prérequis.** `nov-ia verifier`, et automatiquement le premier lancement après installation ou mise à jour (puis à chaque lancement pour le contrôle du moteur OCR, qui est rapide), doit contrôler et afficher en clair :
 
 | Contrôle | Message si échec (résumé) |
 |---|---|
@@ -600,8 +601,8 @@ Sous Windows, la disponibilité du français est testée **sans droits d'adminis
 Lorsque le moteur OCR manque, l'outil ne bloque pas tout : il traite les fichiers qui ne nécessitent pas d'OCR, met en `erreur` ceux qui en nécessitent avec le message ci-dessus, et l'affiche dans la fenêtre de fin.
 - CA : test automatisé avec moteur simulé indisponible : PDF natifs et fichiers Office traités, PDF scannés en `erreur` avec le message, code de retour 1 ; lot ne contenant que des PDF scannés : tous en `erreur`, code de retour 3 (EX-12) (décision du commanditaire du 26/11/2026) ; TM-04 sur un PC réel.
 
-**EX-72. Mise à jour.** Le dépôt doit fournir `installation/mettre-a-jour-windows.cmd` et `installation/mettre-a-jour-macos.command`, qui réinstallent l'outil dans sa dernière version depuis la source de distribution (`uv tool install --force` ou `uv tool upgrade` selon la source), recréent les raccourcis, relancent `ocr-md verifier` et affichent l'ancienne et la nouvelle version. La mise à jour conserve le fichier de configuration de l'utilisateur. L'outil ne se met jamais à jour seul et ne vérifie pas l'existence de nouvelles versions (EX-03).
-- CA : passage d'une version n à n+1 sur un poste : `ocr-md --version` affiche n+1 ; configuration conservée ; raccourcis fonctionnels.
+**EX-72. Mise à jour.** Le dépôt doit fournir `installation/mettre-a-jour-windows.cmd` et `installation/mettre-a-jour-macos.command`, qui réinstallent l'outil dans sa dernière version depuis la source de distribution (`uv tool install --force` ou `uv tool upgrade` selon la source), recréent les raccourcis, relancent `nov-ia verifier` et affichent l'ancienne et la nouvelle version. La mise à jour conserve le fichier de configuration de l'utilisateur. L'outil ne se met jamais à jour seul et ne vérifie pas l'existence de nouvelles versions (EX-03).
+- CA : passage d'une version n à n+1 sur un poste : `nov-ia --version` affiche n+1 ; configuration conservée ; raccourcis fonctionnels.
 
 **EX-73. Désinstallation.** Le dépôt doit fournir `installation/desinstaller-windows.cmd` et `installation/desinstaller-macos.command`, qui suppriment les raccourcis, désinstallent l'outil (`uv tool uninstall`), suppriment le dossier temporaire et, après confirmation, le fichier de configuration et les modèles du mode qualité. Ils proposent, sans l'imposer, de désinstaller `uv` et ses Pythons (d'autres outils peuvent en dépendre). Les dossiers `_MD` produits ne sont jamais touchés.
 - CA : après désinstallation, aucune entrée de menu ne subsiste ; aucun fichier de l'outil ne reste dans le profil hors éléments conservés à la demande de l'utilisateur ; les dossiers `_MD` existants sont intacts.
@@ -738,14 +739,14 @@ L'option `--qualite` existe dès la v1 dans l'interface, et renvoie le message �
 **EX-77. Dépôt complet.** Claude Code doit livrer un dépôt Git unique contenant tout le code source, selon l'arborescence indicative suivante :
 
 ```
-ocr-md/
+nov-ia/
   README.md                    présentation, installation rapide, licence
   LICENSE                      texte de la licence du projet
   CHANGELOG.md
   LICENCES-TIERCES.md          inventaire des licences des dépendances
   pyproject.toml
   uv.lock
-  src/ocr_md/                  modules de la section 3.3
+  src/nov_ia/                  modules de la section 3.3
     donnees/                   lexique, police embarquée, modèles d'avertissement
   schema/front-matter-v1.json
   installation/
@@ -768,7 +769,7 @@ ocr-md/
 - CA : l'arborescence livrée contient tous ces éléments ; `uv run pytest` réussit depuis un clone neuf.
 
 **EX-78. Licence et inventaire.** PyMuPDF et PyMuPDF4LLM sont sous licence AGPL (ou licence commerciale) : l'usage interne ne pose pas de difficulté, mais la distribution aux membres impose de fournir le code source. En conséquence : le dépôt doit contenir l'intégralité du code de l'outil ; le fichier LICENSE doit être cohérent avec l'AGPL (le projet est placé sous AGPL-3.0, sauf instruction contraire du commanditaire) ; `LICENCES-TIERCES.md` doit lister chaque dépendance directe et transitive installée, avec sa version, sa licence et l'adresse de son projet, ainsi que la police et le lexique embarqués ; l'inventaire est généré par un script du dépôt à partir de l'environnement verrouillé, puis relu. Les scripts d'installation et le guide indiquent où obtenir le code source correspondant à la version installée.
-- CA : inventaire présent, généré, sans dépendance dont la licence est « inconnue » ; aucune dépendance dont la licence est incompatible avec l'AGPL-3.0 ; `ocr-md --version` affiche la licence et l'adresse du code source.
+- CA : inventaire présent, généré, sans dépendance dont la licence est « inconnue » ; aucune dépendance dont la licence est incompatible avec l'AGPL-3.0 ; `nov-ia --version` affiche la licence et l'adresse du code source.
 
 **EX-79. Guide utilisateur.** Claude Code doit livrer un guide par plateforme, d'**une page**, destiné à des non-techniciens : comment lancer les trois actions, où trouver les sorties, comment lire la fenêtre de fin, que faire d'une pièce signalée douteuse, d'une pièce non prise en charge, d'une erreur ; que donner à Claude (le Markdown, ou le PDF consultable, et toujours `_AVERTISSEMENTS.md`). Les emplacements des captures d'écran sont marqués `[CAPTURE : description précise]` ; les captures seront faites par le référent sur des postes réels.
 Chaque guide commence par l'installation : sous Windows, double-clic sur le script d'installation ; sous macOS, une ligne à coller dans le Terminal, qui télécharge l'archive par `curl` (sans mise en quarantaine par Gatekeeper), avec en secours le double-clic sur le script et la procédure « clic droit, puis Ouvrir » (décision du commanditaire du 27/11/2026).
@@ -797,14 +798,14 @@ Chaque point indique : ce qui a été vérifié sur le web le 26 novembre 2026, 
 
 - **Vérifié** : « Envoyer vers » exécute la cible du raccourci avec le fichier sur la ligne de commande et conserve les options de la cible (https://devblogs.microsoft.com/oldnewthing/20170403-00/?p=95885/). Une Action rapide recevant « fichiers et dossiers », avec « Exécuter un script shell » et l'entrée « comme arguments », transmet tous les éléments sélectionnés par `"$@"` ; le `PATH` y est minimal, d'où l'usage de chemins absolus ; macOS peut demander l'autorisation d'accéder aux dossiers Bureau, Documents, Téléchargements (https://developer.apple.com/forums/thread/742419).
 - **À VÉRIFIER** : (a) Windows : transmission de toute une sélection multiple en un seul lancement et limite de longueur de la ligne de commande (plusieurs dizaines de chemins longs) ; création du `.lnk` sans droits d'administrateur depuis Python ; visibilité sous Windows 11 (menu « Afficher d'autres options ») ; (b) macOS : un lot `.workflow` écrit par script dans `~/Library/Services` est reconnu par le Finder sans intervention (rafraîchissement des services, activation éventuelle dans Réglages Système, rubrique Extensions) ; format exact du lot sur les versions de macOS visées ; comportement des autorisations d'accès aux fichiers pour un processus lancé par une Action rapide, notamment vers un dossier kDrive.
-- **Méthode** : prototype de `ocr-md raccourcis --creer` et TM-02 avec 1, 30 et 200 fichiers sélectionnés.
+- **Méthode** : prototype de `nov-ia raccourcis --creer` et TM-02 avec 1, 30 et 200 fichiers sélectionnés.
 - **Repli** : (1) Windows : si la sélection est tronquée ou refusée, le guide recommande de sélectionner le dossier plutôt que les fichiers, et l'outil détecte un lancement multiple simultané (verrou par dossier `_MD`) pour fusionner les demandes en un seul traitement ; (2) macOS : si le lot écrit par script n'est pas reconnu, livraison de trois fichiers `.workflow` prêts à l'emploi que l'utilisateur installe par double-clic, ou procédure illustrée de création manuelle dans l'application Raccourcis, décrite dans le guide ; (3) dans tous les cas, la commande reste utilisable par glisser-déposer sur un lanceur placé sur le Bureau.
 
 ### PV-03. Pack OCR français de Windows
 
 - **Vérifié** : l'OCR est une fonctionnalité à la demande distincte, `Language.OCR~~~fr-FR~0.0.1.0`, dépendante du composant de base de la langue ; Microsoft recommande aux intégrateurs de la préinstaller pour chaque langue préinstallée, sans indiquer qu'elle est installée automatiquement (https://learn.microsoft.com/windows-hardware/manufacture/desktop/features-on-demand-language-fod). L'installation se fait par `Add-WindowsCapability -Online`, en administrateur (https://pypi.org/project/winocr). La liste des langues reconnues s'obtient par `[Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages` dans Windows PowerShell (pas PowerShell 7), alors que `Get-WindowsCapability -Online` est présenté comme une commande d'administrateur (https://learn.microsoft.com/windows/powertoys/text-extractor).
 - **À VÉRIFIER** : présence effective du pack sur les PC de la SODEB installés en français (non garantie par la documentation) ; exécution sans élévation de l'appel `AvailableRecognizerLanguages`.
-- **Méthode** : `ocr-md verifier` sur chaque modèle de poste, ou, avant toute installation, dans Windows PowerShell sous compte standard :
+- **Méthode** : `nov-ia verifier` sur chaque modèle de poste, ou, avant toute installation, dans Windows PowerShell sous compte standard :
   `[Windows.Media.Ocr.OcrEngine, Windows.Foundation, ContentType = WindowsRuntime] | Out-Null; [Windows.Media.Ocr.OcrEngine]::AvailableRecognizerLanguages`
 - **Repli** : message de EX-71 avec la commande destinée au service informatique ; l'outil reste utilisable pour les documents sans OCR ; à partir de la v1.1, le mode qualité (RapidOCR, installable sans droits d'administrateur) peut être proposé aux postes dépourvus du pack, sur décision du commanditaire.
 
@@ -841,7 +842,7 @@ Chaque point indique : ce qui a été vérifié sur le web le 26 novembre 2026, 
 
 - **Vérifié** : `ocrmac` (1.0.1, 8 janvier 2026) annonce macOS 10.15 ou plus pour Vision et macOS Sonoma pour LiveText ; il s'appuie sur `pyobjc-framework-Vision` et requiert Python 3.9 ou plus ; il accepte `language_preference` et signale une langue non supportée en listant les langues disponibles ; avec LiveText, la confiance vaut toujours 1 (https://pypi.org/project/ocrmac). La page ne dit rien de la compatibilité Intel. Le greffon OCRmyPDF pour Apple Vision juge l'OCR d'Apple nettement plus précis et plus rapide que Tesseract (https://pypi.org/project/ocrmypdf-appleocr/) ; cette appréciation est celle de son auteur et n'a pas été mesurée ici.
 - **À VÉRIFIER** : (a) version de macOS à partir de laquelle le français est reconnu au niveau `accurate` (la liste des langues dépend de la version du système) ; (b) fonctionnement sur Mac Intel (roues PyMuPDF et pyobjc pour x86_64, disponibilité de Python 3.12 géré par `uv`) ; (c) convention des boîtes englobantes renvoyées par `ocrmac` ; (d) versions de macOS réellement présentes à la SODEB.
-- **Méthode** : sur chaque Mac type, `ocr-md verifier` affiche la version du système, l'architecture et la liste des langues renvoyée par Vision (`supportedRecognitionLanguages`) ; reconnaissance du fichier 2 ; TM-01.
+- **Méthode** : sur chaque Mac type, `nov-ia verifier` affiche la version du système, l'architecture et la liste des langues renvoyée par Vision (`supportedRecognitionLanguages`) ; reconnaissance du fichier 2 ; TM-01.
 - **Repli** : fixer la version minimale de macOS supportée à la plus ancienne version constatée conforme ; en dessous, l'outil fonctionne sans OCR (documents natifs et Office) avec le message de EX-71 ; si `ocrmac` pose une difficulté, appel direct de Vision par pyobjc.
 
 ### PV-09. Fichiers kDrive « en ligne uniquement »
@@ -911,7 +912,7 @@ Le front matter est un bloc YAML délimité par deux lignes `---`, en tête de f
 | `type_source` | chaîne | oui | `pdf`, `image`, `docx`, `xlsx`, `pptx` (ajout du rédacteur) |
 | `pages` | entier ou `null` | oui | nombre de pages du PDF ou de trames de l'image ; nombre de diapositives pour un .pptx ; `null` pour .docx et .xlsx |
 | `date_conversion` | chaîne | oui | date et heure locales au format ISO 8601 avec décalage horaire, par exemple `"2026-11-26T14:32:05+01:00"` |
-| `outil` | chaîne | oui | `"ocr-md <version>"` (ajout du rédacteur) |
+| `outil` | chaîne | oui | `"nov-ia <version>"` (ajout du rédacteur) |
 | `version_regles` | entier | oui | version des règles de verdict et de format ayant produit le fichier (EX-52, décision du commanditaire du 27/11/2026) |
 | `moteur_md` | chaîne | oui | `"pymupdf4llm <version>"`, `"docling <version>"`, ou nom et version de la bibliothèque de conversion Office |
 | `moteur_ocr` | chaîne | oui | `apple-vision`, `windows-media-ocr`, `aucun` (aucune page reconnue par l'outil) ; en mode qualité, moteur réellement à l'origine du texte |
@@ -1032,7 +1033,7 @@ version_schema: 1
 type: avertissements
 dossier: "_MD"
 date_mise_a_jour: "2026-11-26T14:40:12+01:00"
-outil: "ocr-md 1.0.0"
+outil: "nov-ia 1.1.0"
 pieces_total: 42
 pieces_douteuses: 2
 pieces_non_converties: 3
@@ -1065,7 +1066,7 @@ pieces_doublons: 1
 | Lot 1/Candidat B/DC2.pdf | 3, 4, 9 | couche OCR fournie par l'expéditeur, non refaite | taux_mots_inconnus |
 
 Pour refaire la reconnaissance des pages douteuses d'une pièce :
-`ocr-md --refaire-ocr "<chemin complet de la pièce d'origine>"`
+`nov-ia --refaire-ocr "<chemin complet de la pièce d'origine>"`
 
 ## Pièces non converties (format non pris en charge)
 
@@ -1132,7 +1133,7 @@ source: "Lot 1/Candidat A/Mémoire technique.pdf"
 type_source: pdf
 pages: 2
 date_conversion: "2026-11-26T14:32:05+01:00"
-outil: "ocr-md 1.0.0"
+outil: "nov-ia 1.1.0"
 moteur_md: "pymupdf4llm 2.2.0"
 moteur_ocr: aucun
 pages_ocr: []
@@ -1173,7 +1174,7 @@ source: "Lot 1/Candidat B/DC2.pdf"
 type_source: pdf
 pages: 14
 date_conversion: "2026-11-26T14:33:41+01:00"
-outil: "ocr-md 1.0.0"
+outil: "nov-ia 1.1.0"
 moteur_md: "pymupdf4llm 2.2.0"
 moteur_ocr: aucun
 pages_ocr: []
@@ -1212,13 +1213,13 @@ Métadonnées du PDF consultable correspondant (`_MD/Lot 1/Candidat B/DC2.pdf`) 
 
 ```
 Sujet     : TEXTE DOUTEUX pages 3, 4, 9 : ne pas citer ces pages sans vérification sur l'original.
-Mots-clés : qualite_texte=douteuse; pages_douteuses=3,4,9; origine=couche OCR fournie par l'expéditeur, non refaite; ocr-md
+Mots-clés : qualite_texte=douteuse; pages_douteuses=3,4,9; origine=couche OCR fournie par l'expéditeur, non refaite; nov-ia
 ```
 
 Ligne correspondante de `ocr_rapport.csv` :
 
 ```
-Lot 1/Candidat B/DC2.pdf;pdf;14;douteux;;3 4 9;taux_mots_inconnus taux_melange_chiffres_lettres;;;couche OCR fournie par l'expéditeur, non refaite;DC2.pdf | DC2.pdf.md;traite;2,4;2026-11-26 14:33:41;;1.0.0
+Lot 1/Candidat B/DC2.pdf;pdf;14;douteux;;3 4 9;taux_mots_inconnus taux_melange_chiffres_lettres;;;couche OCR fournie par l'expéditeur, non refaite;DC2.pdf | DC2.pdf.md;traite;2,4;2026-11-26 14:33:41;;1.1.0
 ```
 
 #### Exemple 3 : document mixte (pages natives et pages reconnues par l'outil, dont une douteuse)
@@ -1232,7 +1233,7 @@ source: "Lot 1/Candidat C/Candidature complète.pdf"
 type_source: pdf
 pages: 6
 date_conversion: "2026-11-26T14:35:02+01:00"
-outil: "ocr-md 1.0.0"
+outil: "nov-ia 1.1.0"
 moteur_md: "pymupdf4llm 2.2.0"
 moteur_ocr: apple-vision
 pages_ocr: [4, 5]

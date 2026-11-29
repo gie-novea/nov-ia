@@ -1,4 +1,4 @@
-# Intégration continue d'ocr-md : tests automatisés sur Windows, macOS et Linux.
+# Intégration continue de nov-ia : tests automatisés sur Windows, macOS et Linux.
 # - Windows et macOS : niveaux 1 (moteur factice) et 2 (moteurs OCR réels du système).
 # - Linux : niveau 1 seulement (pas de moteur OCR du système).
 # Python 3.12 est installé et géré par uv, comme sur les postes (EX-09).
@@ -49,10 +49,10 @@ jobs:
         shell: bash
         run: |
           if [ "$PASSE_COMPLETE" = "true" ]; then
-            echo "OCR_MD_ESSAI_LOT=complet" >> "$GITHUB_ENV"
+            echo "NOV_IA_ESSAI_LOT=complet" >> "$GITHUB_ENV"
             echo "Passe complète : module fr-FR (Windows) et lot mémoire de 20 x 500 pages"
           elif [ "$RUNNER_OS" = "Windows" ]; then
-            echo "OCR_MD_LANGUE_ESSAI=en-US" >> "$GITHUB_ENV"
+            echo "NOV_IA_LANGUE_ESSAI=en-US" >> "$GITHUB_ENV"
             echo "Passe courante : moteur Windows réel en en-US"
           fi
 
@@ -91,8 +91,8 @@ jobs:
       - name: Version et diagnostic
         continue-on-error: ${{ runner.os == 'Linux' || (runner.os == 'Windows' && env.PASSE_COMPLETE != 'true') }}
         run: |
-          uv run ocr-md --version
-          uv run ocr-md verifier
+          uv run nov-ia --version
+          uv run nov-ia verifier
 
       - name: Tests
         run: uv run pytest -v -ra -s
@@ -117,8 +117,8 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          OCR_MD_SANS_PAUSE: "1"
-          OCR_MD_SOURCE: https://github.com/${{ github.repository }}/archive/${{ github.sha }}.zip
+          NOV_IA_SANS_PAUSE: "1"
+          NOV_IA_SOURCE: https://github.com/${{ github.repository }}/archive/${{ github.sha }}.zip
         run: |
           $sendto = Join-Path $env:APPDATA "Microsoft\Windows\SendTo"
           $bureau = [Environment]::GetFolderPath('Desktop')
@@ -135,14 +135,14 @@ jobs:
           installation\desinstaller-windows.cmd -SupprimerConfiguration oui -DesinstallerUv non
           if ($LASTEXITCODE -ne 0) { throw "désinstallation en échec" }
           if ((Get-Raccourcis).Count -ne 0) { throw "raccourcis restants" }
-          if (uv tool list | Select-String "ocr-md") { throw "outil encore installé" }
+          if (uv tool list | Select-String "nov-ia") { throw "outil encore installé" }
 
       - name: Installation, mise à jour, désinstallation (macOS)
         if: runner.os == 'macOS'
         shell: bash
         env:
-          OCR_MD_SANS_PAUSE: "1"
-          OCR_MD_SOURCE: https://github.com/${{ github.repository }}/archive/${{ github.sha }}.zip
+          NOV_IA_SANS_PAUSE: "1"
+          NOV_IA_SOURCE: https://github.com/${{ github.repository }}/archive/${{ github.sha }}.zip
         run: |
           set -e
           compter() { ls -d "$HOME/Library/Services/Convertir en Markdown"*.workflow "$HOME/Applications/Convertir en Markdown.app" "$HOME/Desktop/Convertir en Markdown.app" 2>/dev/null | wc -l | tr -d ' '; }
@@ -157,4 +157,4 @@ jobs:
           ./installation/mettre-a-jour-macos.command
           ./installation/desinstaller-macos.command oui non
           [ "$(compter)" = "0" ] || { echo "raccourcis restants"; exit 1; }
-          if uv tool list | grep -q "ocr-md"; then echo "outil encore installé"; exit 1; fi
+          if uv tool list | grep -q "nov-ia"; then echo "outil encore installé"; exit 1; fi

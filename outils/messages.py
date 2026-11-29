@@ -33,7 +33,7 @@ def _texte(noeud) -> str | None:
 
 def messages() -> list[str]:
     trouves = []
-    for fichier in sorted((RACINE / "src" / "ocr_md").rglob("*.py")):
+    for fichier in sorted((RACINE / "src" / "nov_ia").rglob("*.py")):
         arbre = ast.parse(fichier.read_text(encoding="utf-8"))
         for noeud in ast.walk(arbre):
             if isinstance(noeud, ast.Assign) and len(noeud.targets) == 1 and isinstance(noeud.targets[0], ast.Name):
@@ -66,9 +66,9 @@ def messages() -> list[str]:
                     if t and len(t.strip(" :«")) >= LONGUEUR_MIN:
                         trouves.append(t.rstrip(" «"))
     sys.path.insert(0, str(RACINE / "src"))
-    from ocr_md import inventaire, ocr
+    from nov_ia import inventaire, ocr
     trouves += list(dict.fromkeys(inventaire.MESSAGES_NON_PRIS_EN_CHARGE.values()))
-    from ocr_md import plateforme
+    from nov_ia import plateforme
     vrai = plateforme.systeme
     try:
         for s in ("windows", "macos", "linux"):

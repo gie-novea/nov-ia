@@ -10,9 +10,9 @@ import tomllib
 
 import pytest
 
-import ocr_md
+import nov_ia
 
-RACINE_SRC = pathlib.Path(ocr_md.__file__).parent
+RACINE_SRC = pathlib.Path(nov_ia.__file__).parent
 PROPRES_PLATEFORME = {"winrt", "ocrmac", "Vision", "objc", "Foundation", "Quartz", "AppKit", "win32com", "pythoncom"}
 MODULES_AUTORISES = {"ocr/windows.py", "ocr/macos.py"}
 AUTORISES_PREFIXE = ("plateforme/",)
@@ -40,8 +40,8 @@ def test_imports_propres_a_une_plateforme_localises():
 
 @pytest.mark.exigence("EX-07")
 def test_tous_les_modules_communs_s_importent_sur_cette_plateforme():
-    for info in pkgutil.walk_packages(ocr_md.__path__, "ocr_md."):
-        if info.name in ("ocr_md.ocr.windows", "ocr_md.ocr.macos"):
+    for info in pkgutil.walk_packages(nov_ia.__path__, "nov_ia."):
+        if info.name in ("nov_ia.ocr.windows", "nov_ia.ocr.macos"):
             continue
         importlib.import_module(info.name)
 
@@ -79,7 +79,7 @@ def test_aucune_telemetrie_ni_adresse_reseau_dans_le_code():
     for f in RACINE_SRC.rglob("*.py"):
         texte = espaces_de_noms.sub("", f.read_text(encoding="utf-8"))
         # Adresse du code source affichée par --version (EX-78), jamais consultée.
-        texte = texte.replace(f'ADRESSE_CODE_SOURCE = "{ocr_md.ADRESSE_CODE_SOURCE}"', "")
+        texte = texte.replace(f'ADRESSE_CODE_SOURCE = "{nov_ia.ADRESSE_CODE_SOURCE}"', "")
         assert not set(imports_de(f)) & {"requests", "urllib3", "httpx", "socket", "http"}, f
         assert "http://" not in texte and "https://" not in texte, f
 

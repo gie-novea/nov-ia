@@ -1,6 +1,6 @@
 # Licences tierces
 
-Inventaire généré par `outils/documentation.py` à partir de `uv.lock` (dépendances d'exécution de l'outil, directes et transitives, toutes plateformes) et des métadonnées des paquets ; relu à chaque génération. L'outil est distribué sous AGPL-3.0 (fichier `LICENSE`), licence imposée par PyMuPDF et PyMuPDF4LLM ; le code source de chaque version est disponible à l'adresse affichée par `ocr-md --version`.
+Inventaire généré par `outils/documentation.py` à partir de `uv.lock` (dépendances d'exécution de l'outil, directes et transitives, toutes plateformes) et des métadonnées des paquets ; relu à chaque génération. L'outil est distribué sous AGPL-3.0 (fichier `LICENSE`), licence imposée par PyMuPDF et PyMuPDF4LLM ; le code source de chaque version est disponible à l'adresse affichée par `nov-ia --version`.
 
 ## Paquets Python
 
@@ -53,7 +53,7 @@ Inventaire généré par `outils/documentation.py` à partir de `uv.lock` (dépe
 
 | Élément | Version | Licence | Source |
 |---|---|---|---|
-| Lexique français de Grammalecte (`src/ocr_md/donnees/lexique/formes-fr.txt.gz`) | 7.7 | MPL-2.0 (texte : `src/ocr_md/donnees/lexique/LICENCE-MPL-2.0.txt`) | https://grammalecte.net |
-| Police Noto Sans (`src/ocr_md/donnees/polices/NotoSans-Regular.ttf`) | 2.x | OFL-1.1 (texte : `src/ocr_md/donnees/polices/LICENCE-OFL-1.1.txt`) | https://notofonts.github.io |
+| Lexique français de Grammalecte (`src/nov_ia/donnees/lexique/formes-fr.txt.gz`) | 7.7 | MPL-2.0 (texte : `src/nov_ia/donnees/lexique/LICENCE-MPL-2.0.txt`) | https://grammalecte.net |
+| Police Noto Sans (`src/nov_ia/donnees/polices/NotoSans-Regular.ttf`) | 2.x | OFL-1.1 (texte : `src/nov_ia/donnees/polices/LICENCE-OFL-1.1.txt`) | https://notofonts.github.io |
 
 Licences à vérifier (inconnues ou hors de la liste des licences compatibles avec l'AGPL-3.0) : aucune.

@@ -2,7 +2,7 @@
 
 import pytest
 
-from ocr_md import cli
+from nov_ia import __version__, cli
 
 
 def lancer(capsys, *arguments):
@@ -15,9 +15,9 @@ def lancer(capsys, *arguments):
 def test_aide_en_francais(capsys):
     code, out, _ = lancer(capsys, "--aide")
     assert code == cli.SUCCES
-    assert out.startswith("ocr-md [OPTIONS] CHEMIN [CHEMIN ...]")
+    assert out.startswith("nov-ia [OPTIONS] CHEMIN [CHEMIN ...]")
     for option in ("--sortie", "--refaire-ocr", "--pages", "--qualite", "--forcer", "--tableaux",
-                   "--sans-interface", "--config", "ocr-md verifier", "ocr-md raccourcis"):
+                   "--sans-interface", "--config", "nov-ia verifier", "nov-ia raccourcis"):
         assert option in out
 
 
@@ -25,7 +25,8 @@ def test_aide_en_francais(capsys):
 def test_version_affiche_versions_licence_et_source(capsys):
     code, out, _ = lancer(capsys, "--version")
     assert code == cli.SUCCES
-    for attendu in ("ocr-md ", "PyMuPDF 1.28.2", "PyMuPDF4LLM 1.28.2", "Moteur OCR :", "AGPL-3.0", "Code source : https://github.com/gie-novea/ocr-md"):
+    assert out.startswith(f"nov-IA {__version__}\nPréparateur de documents pour l'IA\n")
+    for attendu in ("PyMuPDF 1.28.2", "PyMuPDF4LLM 1.28.2", "Moteur OCR :", "AGPL-3.0", "Code source : https://github.com/gie-novea/nov-ia"):
         assert attendu in out
 
 
@@ -43,13 +44,13 @@ def test_version_affiche_versions_licence_et_source(capsys):
     ([], "aucun fichier ni dossier à traiter"),
     (["--sortie", "md"], "aucun fichier ni dossier à traiter"),
     (["verifier", "en-trop"], "n'accepte pas d'argument"),
-    (["raccourcis"], "usage : ocr-md raccourcis --creer | --supprimer"),
+    (["raccourcis"], "usage : nov-ia raccourcis --creer | --supprimer"),
 ])
 def test_erreurs_d_usage(capsys, arguments, extrait):
     code, out, err = lancer(capsys, *arguments)
     assert code == cli.ERREUR_USAGE
     assert extrait in err
-    assert err.startswith("ocr-md : erreur d'usage : ")
+    assert err.startswith("nov-ia : erreur d'usage : ")
 
 
 @pytest.mark.exigence("EX-11")

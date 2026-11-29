@@ -4,8 +4,8 @@ import pymupdf
 import pytest
 from PIL import Image
 
-from ocr_md import ocr
-from ocr_md.ocr.factice import MoteurFactice, dessiner_marqueur, lire_marqueur
+from nov_ia import ocr
+from nov_ia.ocr.factice import MoteurFactice, dessiner_marqueur, lire_marqueur
 
 
 def rendu(chemin, n, dpi):
@@ -59,8 +59,8 @@ def test_image_inconnue_donne_un_resultat_vide_mais_compte(jeu_de_test):
 @pytest.mark.exigence("EX-07", "EX-75")
 def test_moteur_factice_par_variable_d_environnement(jeu_de_test, monkeypatch):
     racine, _ = jeu_de_test
-    monkeypatch.setenv("OCR_MD_MOTEUR_FACTICE", str(racine / "manifeste.json"))
+    monkeypatch.setenv("NOV_IA_MOTEUR_FACTICE", str(racine / "manifeste.json"))
     moteur = ocr.moteur_systeme()
     assert isinstance(moteur, MoteurFactice) and moteur.avec_confiance
-    monkeypatch.setenv("OCR_MD_MOTEUR_FACTICE_SANS_CONFIANCE", "1")
+    monkeypatch.setenv("NOV_IA_MOTEUR_FACTICE_SANS_CONFIANCE", "1")
     assert not ocr.moteur_systeme().avec_confiance

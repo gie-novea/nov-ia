@@ -15,7 +15,8 @@ import time
 NOM_DOSSIER_OCR = "_MD"  # dossier de sortie (nom historique de la constante)
 NOM_DOSSIER_ANCIEN = "_OCR"  # versions antérieures à la 1.0.0rc4 : renommé en _MD à la première relance
 NOMS_DOSSIERS_SORTIE = frozenset({NOM_DOSSIER_OCR, NOM_DOSSIER_ANCIEN})  # jamais parcourus ni retraités
-MARQUE_TEMPORAIRE = ".ocr-md-tmp-"
+MARQUE_TEMPORAIRE = ".nov-ia-tmp-"
+MARQUE_TEMPORAIRE_ANCIENNE = ".ocr-md-tmp-"  # laissée par une exécution interrompue d'ocr-md (avant la 1.1.0)
 LONGUEUR_SURE = 240  # au-delà, forme étendue \\?\ sous Windows (limite historique : 260)
 
 
@@ -89,7 +90,7 @@ def nettoyer_temporaires(dossier_ocr: pathlib.Path) -> int:
         return 0
     for racine, _dossiers, fichiers in os.walk(chemin_systeme(dossier_ocr)):
         for f in fichiers:
-            if MARQUE_TEMPORAIRE in f:
+            if MARQUE_TEMPORAIRE in f or MARQUE_TEMPORAIRE_ANCIENNE in f:
                 try:
                     os.remove(os.path.join(racine, f))
                     n += 1

@@ -29,7 +29,7 @@ jobs:
         os: [windows-latest, macos-latest, macos-15-intel]
     env:
       ETIQUETTE: ${{ github.event.inputs.etiquette || github.ref_name }}
-      OCR_MD_SANS_PAUSE: "1"
+      NOV_IA_SANS_PAUSE: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,17 +48,17 @@ jobs:
         shell: bash
         run: |
           set -e
-          LIGNE="$(grep -o '`cd /tmp && rm -rf ocr-md-\* && curl[^`]*`' docs/guide-utilisateur-macos.md | tr -d '`')"
+          LIGNE="$(grep -o '`cd /tmp && rm -rf nov-ia-\* && curl[^`]*`' docs/guide-utilisateur-macos.md | tr -d '`')"
           echo "ligne du guide : $LIGNE"
           echo "$LIGNE" | grep -q "/tags/$ETIQUETTE.zip" || { echo "le guide ne désigne pas l'étiquette $ETIQUETTE"; exit 1; }
           if command -v uv >/dev/null; then echo "uv préinstallé : $(command -v uv)"; fi
           bash -c "$LIGNE"
-          VERSION="$("$HOME/.local/bin/ocr-md" --version | head -n 1)"
+          VERSION="$("$HOME/.local/bin/nov-ia" --version | head -n 1)"
           echo "$VERSION"
-          [ "$VERSION" = "ocr-md $ATTENDUE" ] || { echo "version installée inattendue"; exit 1; }
+          [ "$VERSION" = "nov-IA $ATTENDUE" ] || { echo "version installée inattendue"; exit 1; }
           [ "$(ls -d "$HOME/Library/Services/Convertir en Markdown"*.workflow | wc -l | tr -d ' ')" = "2" ] || { echo "deux Actions rapides attendues"; exit 1; }
           [ -d "$HOME/Applications/Convertir en Markdown.app" ] || { echo "application de dépôt attendue"; exit 1; }
-          bash /tmp/ocr-md-*/installation/desinstaller-macos.command oui oui
+          bash /tmp/nov-ia-*/installation/desinstaller-macos.command oui oui
 
       # Windows : archive téléchargée et extraite comme par un utilisateur, puis scripts lancés
       # par cmd.exe, comme un double-clic depuis l'Explorateur (sans l'environnement de PowerShell 7).
@@ -66,10 +66,10 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $archive = Join-Path $env:RUNNER_TEMP "ocr-md.zip"
+          $archive = Join-Path $env:RUNNER_TEMP "nov-ia.zip"
           Invoke-WebRequest "https://github.com/${{ github.repository }}/archive/refs/tags/$env:ETIQUETTE.zip" -OutFile $archive
           Expand-Archive $archive -DestinationPath (Join-Path $env:RUNNER_TEMP "archive") -Force
-          $dossier = Get-ChildItem (Join-Path $env:RUNNER_TEMP "archive") -Directory -Filter "ocr-md-*" | Select-Object -First 1
+          $dossier = Get-ChildItem (Join-Path $env:RUNNER_TEMP "archive") -Directory -Filter "nov-ia-*" | Select-Object -First 1
           "DOSSIER_ARCHIVE=$($dossier.FullName)" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
       - name: Installation par double-clic simulé (Windows)
@@ -81,11 +81,11 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $ocrmd = Join-Path $env:USERPROFILE ".local\bin\ocr-md.exe"
-          if (-not (Test-Path $ocrmd)) { $ocrmd = (Get-Command ocr-md.exe).Source }
-          $version = (& $ocrmd --version | Select-Object -First 1).Trim()
+          $novia = Join-Path $env:USERPROFILE ".local\bin\nov-ia.exe"
+          if (-not (Test-Path $novia)) { $novia = (Get-Command nov-ia.exe).Source }
+          $version = (& $novia --version | Select-Object -First 1).Trim()
           $version
-          if ($version -ne "ocr-md $env:ATTENDUE") { throw "version installée inattendue" }
+          if ($version -ne "nov-IA $env:ATTENDUE") { throw "version installée inattendue" }
           $lnk = @(Get-ChildItem (Join-Path $env:APPDATA "Microsoft\Windows\SendTo") -Filter "Convertir en Markdown*.lnk")
           $lnk.Name
           if ($lnk.Count -ne 2) { throw "deux entrées « Envoyer vers » attendues" }
@@ -95,3 +95,93 @@ jobs:
         if: runner.os == 'Windows'
         shell: cmd
         run: call "%DOSSIER_ARCHIVE%\installation\desinstaller-windows.cmd" -SupprimerConfiguration oui -DesinstallerUv oui
+
+  # Migration depuis ocr-md (nom de l'outil jusqu'à la 1.0.0) : installation réelle de la 1.0.0
+  # par son propre installeur, configuration personnalisée, puis installation de l'étiquette
+  # par-dessus ; l'installation d'ocr-md doit disparaître, sa configuration être reprise et les
+  # raccourcis désigner nov-ia.
+  migration:
+    name: migration depuis ocr-md (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, macos-15-intel]
+    env:
+      ETIQUETTE: ${{ github.event.inputs.etiquette || github.ref_name }}
+      NOV_IA_SANS_PAUSE: "1"
+      OCR_MD_SANS_PAUSE: "1"
+    steps:
+      - name: Installation d'ocr-md 1.0.0 et configuration personnalisée (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/ancienne" && cd "$RUNNER_TEMP/ancienne"
+          curl -LsSf "https://github.com/${{ github.repository }}/archive/refs/tags/v1.0.0.zip" -o ancienne.zip
+          unzip -oq ancienne.zip
+          bash ./*-1.0.0/installation/installer-macos.command
+          "$HOME/.local/bin/ocr-md" --version | head -n 1
+          mkdir -p "$HOME/Library/Application Support/ocr-md"
+          echo "# configuration personnalisée d'essai" > "$HOME/Library/Application Support/ocr-md/config.toml"
+
+      - name: Installation de l'étiquette par-dessus et contrôles (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -e
+          cd "$RUNNER_TEMP"
+          curl -LsSf "https://github.com/${{ github.repository }}/archive/refs/tags/$ETIQUETTE.zip" -o nouvelle.zip
+          unzip -oq nouvelle.zip -d nouvelle
+          bash nouvelle/*/installation/installer-macos.command
+          [ ! -e "$HOME/.local/bin/ocr-md" ] || { echo "la commande ocr-md subsiste"; exit 1; }
+          ! "$HOME/.local/bin/uv" tool list | grep -q '^ocr-md ' || { echo "l'outil uv ocr-md subsiste"; exit 1; }
+          [ ! -e "$HOME/Library/Application Support/ocr-md" ] || { echo "ancienne configuration non reprise"; exit 1; }
+          grep -q "configuration personnalisée d'essai" "$HOME/Library/Application Support/nov-ia/config.toml"
+          [ "$(ls -d "$HOME/Library/Services/Convertir en Markdown"*.workflow | wc -l | tr -d ' ')" = "2" ] || { echo "deux Actions rapides attendues"; exit 1; }
+          ! grep -rq "ocr-md" "$HOME/Library/Services/Convertir en Markdown"*.workflow || { echo "une Action rapide désigne encore ocr-md"; exit 1; }
+          grep -q "nov-ia" "$HOME/Applications/Convertir en Markdown.app/Contents/Resources/nov-ia-cible.txt"
+          "$HOME/.local/bin/nov-ia" --version | head -n 1
+          bash nouvelle/*/installation/desinstaller-macos.command oui oui
+
+      - name: Installation d'ocr-md 1.0.0 et configuration personnalisée (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP "ancienne.zip"
+          Invoke-WebRequest "https://github.com/${{ github.repository }}/archive/refs/tags/v1.0.0.zip" -OutFile $archive
+          Expand-Archive $archive -DestinationPath (Join-Path $env:RUNNER_TEMP "ancienne") -Force
+          $dossier = Get-ChildItem (Join-Path $env:RUNNER_TEMP "ancienne") -Directory | Select-Object -First 1
+          cmd /c "`"$($dossier.FullName)\installation\installer-windows.cmd`""
+          if ($LASTEXITCODE -ne 0) { throw "installation d'ocr-md 1.0.0 en échec" }
+          & (Join-Path $env:USERPROFILE ".local\bin\ocr-md.exe") --version
+          New-Item -ItemType Directory -Force (Join-Path $env:APPDATA "ocr-md") | Out-Null
+          Set-Content -Encoding utf8 (Join-Path $env:APPDATA "ocr-md\config.toml") "# configuration personnalisée d'essai"
+
+      - name: Installation de l'étiquette par-dessus et contrôles (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP "nouvelle.zip"
+          Invoke-WebRequest "https://github.com/${{ github.repository }}/archive/refs/tags/$env:ETIQUETTE.zip" -OutFile $archive
+          Expand-Archive $archive -DestinationPath (Join-Path $env:RUNNER_TEMP "nouvelle") -Force
+          $dossier = Get-ChildItem (Join-Path $env:RUNNER_TEMP "nouvelle") -Directory | Select-Object -First 1
+          cmd /c "`"$($dossier.FullName)\installation\installer-windows.cmd`""
+          if ($LASTEXITCODE -ne 0) { throw "installation de l'étiquette en échec" }
+          if (Test-Path (Join-Path $env:USERPROFILE ".local\bin\ocr-md.exe")) { throw "la commande ocr-md subsiste" }
+          $uv = Join-Path $env:USERPROFILE ".local\bin\uv.exe"
+          if (& $uv tool list | Where-Object { $_ -match '^ocr-md\s' }) { throw "l'outil uv ocr-md subsiste" }
+          if (Test-Path (Join-Path $env:APPDATA "ocr-md")) { throw "ancienne configuration non reprise" }
+          if (-not (Select-String -Quiet "configuration personnalisée d'essai" (Join-Path $env:APPDATA "nov-ia\config.toml"))) { throw "configuration non reprise" }
+          $shell = New-Object -ComObject WScript.Shell
+          $liens = @(Get-ChildItem (Join-Path $env:APPDATA "Microsoft\Windows\SendTo") -Filter "Convertir en Markdown*.lnk")
+          $liens += Get-Item (Join-Path ([Environment]::GetFolderPath('Desktop')) "Convertir en Markdown.lnk")
+          foreach ($l in $liens) {
+            $cible = $shell.CreateShortcut($l.FullName).TargetPath
+            "$($l.Name) -> $cible"
+            if ($cible -notmatch 'nov-iaw\.exe$') { throw "raccourci $($l.Name) : cible inattendue" }
+          }
+          if ($liens.Count -ne 3) { throw "trois raccourcis attendus" }
+          & (Join-Path $env:USERPROFILE ".local\bin\nov-ia.exe") --version
+          cmd /c "`"$($dossier.FullName)\installation\desinstaller-windows.cmd`" -SupprimerConfiguration oui -DesinstallerUv oui"
+          if ($LASTEXITCODE -ne 0) { throw "désinstallation en échec" }

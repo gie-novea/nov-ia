@@ -1,4 +1,4 @@
-# Lexique complémentaire d'ocr-md (EX-37) : sigles, anglais courant et vocabulaire des
+# Lexique complémentaire de nov-ia (EX-37) : sigles, anglais courant et vocabulaire des
 # marchés publics absents du lexique français. Un mot par ligne. Extensible par le
 # paramètre « lexique_complementaire » du fichier de configuration.
 AMO

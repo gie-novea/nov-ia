@@ -5,8 +5,8 @@ import shutil
 
 import pytest
 
-from ocr_md import cli, config, qualite, traitement
-from ocr_md.ocr.factice import MoteurFactice
+from nov_ia import cli, config, qualite, traitement
+from nov_ia.ocr.factice import MoteurFactice
 from tests import recalibrage
 
 

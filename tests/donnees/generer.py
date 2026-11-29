@@ -1,4 +1,4 @@
-"""Générateur du jeu de test synthétique d'ocr-md (EX-74).
+"""Générateur du jeu de test synthétique de nov-ia (EX-74).
 
 Fabrique, de façon reproductible (graine fixe), un jeu de documents entièrement
 synthétiques et son manifeste `manifeste.json`, vérité terrain des tests : type, nombre de
@@ -30,7 +30,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 from tests.donnees import fabrication as fab  # noqa: E402
 
-from ocr_md.ocr.factice import dessiner_marqueur  # noqa: E402
+from nov_ia.ocr.factice import dessiner_marqueur  # noqa: E402
 
 VERSION_MANIFESTE = 1
 DPI = 300
@@ -99,7 +99,7 @@ class Generateur:
         return f"Phrase sentinelle confidentielle numéro {self.graine}-{n:03d}."
 
     def enregistrer_pdf(self, doc, chemin):
-        doc.set_metadata({"producer": "ocr-md jeu de test", "creationDate": "", "modDate": ""})
+        doc.set_metadata({"producer": "nov-ia jeu de test", "creationDate": "", "modDate": ""})
         doc.save(chemin, garbage=4, deflate=True, no_new_id=True)
 
     def page_scannee(self, doc, page_source, *, angle=0.0, bruit=4.0, flou=0.0, qualite=80,
@@ -1109,7 +1109,7 @@ def generer(racine, graine=2026, volumineux=False, chemin_long=False) -> dict:
 
 
 def main():
-    a = argparse.ArgumentParser(description="Génère le jeu de test synthétique d'ocr-md")
+    a = argparse.ArgumentParser(description="Génère le jeu de test synthétique de nov-ia")
     a.add_argument("sortie", nargs="?", default=str(pathlib.Path(__file__).parent / "jeu"))
     a.add_argument("--graine", type=int, default=2026)
     a.add_argument("--volumineux", action="store_true", help="ajoute le PDF de 1 000 pages (fichier 17)")

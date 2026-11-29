@@ -7,9 +7,9 @@ import subprocess
 import pymupdf
 import pytest
 
-from ocr_md import cli, config, markdown_pdf, traitement
-from ocr_md.ocr.factice import MoteurFactice
-from ocr_md.qualite import forme_comparable
+from nov_ia import cli, config, markdown_pdf, traitement
+from nov_ia.ocr.factice import MoteurFactice
+from nov_ia.qualite import forme_comparable
 
 REPERE = re.compile(r"^<!-- page (\d+)( : TEXTE DOUTEUX, ne pas citer sans vérification sur l'original"
                     r"| : OCR sur image médiocre \([^)]+\) ; vérifier chiffres et références sur l'original"
@@ -136,7 +136,7 @@ def test_conversion_markdown_n_appelle_aucun_moteur(traite, monkeypatch):
 
     monkeypatch.setattr(document_layout, "select_ocr_function", interdit)
     appels_avant = moteur.nombre_appels
-    from ocr_md.calque import AdaptateurOcr
+    from nov_ia.calque import AdaptateurOcr
     for rel in ("pdf/02_scanne.pdf", "pdf/03_mixte.pdf", "pdf/04_couche_degradee.pdf"):
         adaptateur = AdaptateurOcr()
         markdown_pdf.convertir(str(copie / "_MD" / rel), adaptateur=adaptateur)
@@ -210,7 +210,7 @@ def test_page_scannee_avec_mention_de_depot(traite):
         assert pages[n].count(f["mention_native"]) == 1
     journal = (copie / "_MD" / "ocr_journal.log").read_text(encoding="utf-8")
     assert "repli de PV-05" in journal
-    from ocr_md import rapport
+    from nov_ia import rapport
     lignes = rapport.lire(copie / "_MD")
     assert lignes["pdf/19_mention_plateforme.pdf"].pages_texte_simple == (1, 2)
     assert lignes["pdf/06b_tableaux_scannes.pdf"].pages_texte_simple == (2, 3, 4)

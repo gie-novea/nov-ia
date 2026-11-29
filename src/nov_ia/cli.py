@@ -1,4 +1,4 @@
-"""Ligne de commande d'ocr-md (EX-11, EX-12) : analyse des arguments et codes de retour.
+"""Ligne de commande de nov-ia (EX-11, EX-12) : analyse des arguments et codes de retour.
 
 Les messages sont en français. Une option inconnue ou une combinaison invalide produit un
 message et le code 2, sans rien traiter.
@@ -19,7 +19,7 @@ ERREUR_USAGE = 2
 PREREQUIS_MANQUANT = 3
 
 AIDE = """\
-ocr-md [OPTIONS] CHEMIN [CHEMIN ...]
+nov-ia [OPTIONS] CHEMIN [CHEMIN ...]
 
   --sortie pdf|md|les-deux     sortie demandée (défaut : md, Markdown seul)
   --refaire-ocr[=PORTEE]       refaire l'OCR : douteuses (défaut si l'option est
@@ -38,8 +38,8 @@ ocr-md [OPTIONS] CHEMIN [CHEMIN ...]
   --version, --aide
 
 Sous-commandes :
-  ocr-md verifier              vérifie les prérequis et affiche un diagnostic
-  ocr-md raccourcis --creer | --supprimer
+  nov-ia verifier              vérifie les prérequis et affiche un diagnostic
+  nov-ia raccourcis --creer | --supprimer
 """
 
 
@@ -80,7 +80,7 @@ def _traduire(message: str) -> str:
 
 class _Analyseur(argparse.ArgumentParser):
     def __init__(self, **kw):
-        super().__init__(prog="ocr-md", add_help=False, allow_abbrev=False, **kw)
+        super().__init__(prog="nov-ia", add_help=False, allow_abbrev=False, **kw)
 
     def error(self, message):
         raise ErreurUsage(_traduire(message))
@@ -131,7 +131,7 @@ def analyser(arguments: list[str]) -> Options | str:
     if ns.qualite:
         raise ErreurUsage("mode qualité disponible à partir de la version 1.1")
     if not ns.chemins:
-        raise ErreurUsage("aucun fichier ni dossier à traiter (ocr-md --aide pour l'usage)")
+        raise ErreurUsage("aucun fichier ni dossier à traiter (nov-ia --aide pour l'usage)")
     chemins = tuple(pathlib.Path(c) for c in ns.chemins)
     pages: tuple[int, ...] = ()
     refaire = ns.refaire_ocr
@@ -158,7 +158,8 @@ def texte_version() -> str:
         moteur = ocr.moteur_systeme().description()
     except ocr.MoteurIndisponible as e:
         moteur = f"indisponible ({e})"
-    return (f"ocr-md {__version__}\n"
+    return (f"nov-IA {__version__}\n"
+            "Préparateur de documents pour l'IA\n"
             f"PyMuPDF {v('pymupdf')}\n"
             f"PyMuPDF4LLM {v('pymupdf4llm')}\n"
             f"Moteur OCR : {moteur}\n"
@@ -239,7 +240,7 @@ def _executer(arguments: list[str], graphique: bool = False) -> int:
     if arguments and arguments[0] == "raccourcis":
         reste = arguments[1:]
         if reste not in (["--creer"], ["--supprimer"]):
-            raise ErreurUsage("usage : ocr-md raccourcis --creer | --supprimer")
+            raise ErreurUsage("usage : nov-ia raccourcis --creer | --supprimer")
         from . import raccourcis
         try:
             if reste == ["--creer"]:
@@ -252,7 +253,7 @@ def _executer(arguments: list[str], graphique: bool = False) -> int:
                 if not retires:
                     print("aucun raccourci de l'outil à retirer")
         except raccourcis.ErreurRaccourcis as e:
-            print(f"ocr-md : {e}", file=sys.stderr)
+            print(f"nov-ia : {e}", file=sys.stderr)
             return ERREUR_FICHIER
         return SUCCES
     resultat = analyser(arguments)
@@ -273,7 +274,7 @@ def _executer(arguments: list[str], graphique: bool = False) -> int:
     if resultat.sans_interface:
         code = traitement.executer(resultat, parametres, bilan=bilan)
         for message in bilan.avertissements:
-            print(f"ocr-md : {message}", file=sys.stderr)
+            print(f"nov-ia : {message}", file=sys.stderr)
         return code
     from . import interface
     return interface.executer_avec_fenetre(resultat, parametres, bilan=bilan,
@@ -289,7 +290,7 @@ def main(arguments: list[str] | None = None, graphique: bool = False) -> int:
     try:
         return _executer(list(sys.argv[1:] if arguments is None else arguments), graphique)
     except ErreurUsage as e:
-        print(f"ocr-md : erreur d'usage : {e}", file=sys.stderr)
+        print(f"nov-ia : erreur d'usage : {e}", file=sys.stderr)
         return ERREUR_USAGE
 
 
@@ -304,7 +305,7 @@ def main_graphique() -> int:
     code = main(graphique=True)
     if code == ERREUR_USAGE and erreurs.getvalue():
         from . import interface
-        interface.notifier("ocr-md", erreurs.getvalue().strip())
+        interface.notifier(interface.TITRE, erreurs.getvalue().strip())
     return code
 
 

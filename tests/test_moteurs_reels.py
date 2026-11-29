@@ -13,14 +13,14 @@ import pymupdf
 import pytest
 from PIL import Image
 
-from ocr_md import ocr, qualite
+from nov_ia import ocr, qualite
 from tests.donnees import fabrication as fab
 
 DPI = 300
 # Langue du moteur réel. La CI Windows utilise « en-US » à chaque envoi (le module français
 # n'est installé que la nuit et sur les étiquettes v*) : on vérifie alors que le moteur
 # fonctionne, avec un seuil réduit ; la qualité en français n'est jugée qu'en « fr-FR ».
-LANGUE = os.environ.get("OCR_MD_LANGUE_ESSAI", "fr-FR")
+LANGUE = os.environ.get("NOV_IA_LANGUE_ESSAI", "fr-FR")
 EN_FRANCAIS = LANGUE == "fr-FR"
 SEUIL = 0.95 if EN_FRANCAIS else 0.50
 
@@ -104,7 +104,7 @@ def test_windows_ligatures_restent_dans_le_lexique():
 @pytest.mark.macos
 @pytest.mark.exigence("EX-26")
 def test_apple_vision_reel():
-    from ocr_md.ocr import macos
+    from nov_ia.ocr import macos
     langues = macos.langues_disponibles()
     print(f"Langues Vision (accurate) : {langues}")
     assert "fr-FR" in langues  # PV-08 a
@@ -121,7 +121,7 @@ def test_apple_vision_convention_des_boites():
     """PV-06 b : établit l'origine des boîtes normalisées de Vision (haut ou bas)."""
     from ocrmac import ocrmac
 
-    from ocr_md.ocr import macos
+    from nov_ia.ocr import macos
     page, image = page_image(fab.LIGNES_REFERENCE)
     verite = {m: b for m, b, _ in fab.verite_mots(page, DPI)}
     brut = [r for r in ocrmac.OCR(image.convert("RGB"), recognition_level="accurate",

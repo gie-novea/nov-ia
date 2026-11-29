@@ -1,6 +1,6 @@
 """Recalibrage des seuils de qualité sur une vérité terrain de recette (TM-08).
 
-Le référent juge à l'œil une vingtaine de pages traitées par ocr-md (« correct », « erreurs
+Le référent juge à l'œil une vingtaine de pages traitées par nov-ia (« correct », « erreurs
 ponctuelles » ou « mauvais ») ; le script relit les mesures de ces pages dans le journal du
 dossier `_MD` (`ocr_journal.log`, rotations comprises) et cherche les seuils qui donnent le
 moins d'erreurs de verdict par rapport à ce jugement, avec la marge la plus large.
@@ -44,8 +44,8 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 
-from ocr_md import config, qualite, rapport  # noqa: E402
-from ocr_md.traiteurs import pdf  # noqa: E402
+from nov_ia import config, qualite, rapport  # noqa: E402
+from nov_ia.traiteurs import pdf  # noqa: E402
 
 NOM_JOURNAL = "ocr_journal.log"
 COLONNES_GABARIT = ("fichier", "page", "verdict")

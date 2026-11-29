@@ -29,14 +29,14 @@ def message_moteur_absent() -> str:
 def moteur_systeme(langue: str = "fr-FR", langue_secondaire: str | None = "en-US") -> MoteurOcr:
     """Renvoie le moteur du système ; lève MoteurIndisponible s'il manque.
 
-    Pour les tests seulement : si la variable d'environnement OCR_MD_MOTEUR_FACTICE désigne
+    Pour les tests seulement : si la variable d'environnement NOV_IA_MOTEUR_FACTICE désigne
     le manifeste d'un jeu de test, le moteur factice est renvoyé à la place (sans
-    confiance si OCR_MD_MOTEUR_FACTICE_SANS_CONFIANCE vaut 1, comme sous Windows).
+    confiance si NOV_IA_MOTEUR_FACTICE_SANS_CONFIANCE vaut 1, comme sous Windows).
     """
-    manifeste = os.environ.get("OCR_MD_MOTEUR_FACTICE")
+    manifeste = os.environ.get("NOV_IA_MOTEUR_FACTICE")
     if manifeste:
         from .factice import MoteurFactice
-        sans = os.environ.get("OCR_MD_MOTEUR_FACTICE_SANS_CONFIANCE") == "1"
+        sans = os.environ.get("NOV_IA_MOTEUR_FACTICE_SANS_CONFIANCE") == "1"
         return MoteurFactice.depuis_manifeste(manifeste, avec_confiance=not sans)
     s = plateforme.systeme()
     try:

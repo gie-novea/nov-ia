@@ -3,7 +3,7 @@
 Entrées de menu (décision du 29/11/2026) : « Convertir en Markdown » (principale, Markdown
 seul) et « Convertir en Markdown + PDF consultable ».
 - Windows : fichiers `.lnk` dans `%APPDATA%\\Microsoft\\Windows\\SendTo` (« Envoyer vers »),
-  cible = lanceur sans console de l'outil (`ocr-mdw.exe`, chemin absolu) suivi de
+  cible = lanceur sans console de l'outil (`nov-iaw.exe`, chemin absolu) suivi de
   `--sortie …` ; plus un raccourci « Convertir en Markdown » sur le Bureau, sur lequel on
   dépose des fichiers ou des dossiers (glisser-déposer). Le `.lnk` est écrit par l'objet COM
   `WScript.Shell`, appelé depuis Windows PowerShell (PV-02 : aucune dépendance, aucun droit).
@@ -28,7 +28,7 @@ import uuid
 ENTREES = (("md", "Convertir en Markdown"), ("les-deux", "Convertir en Markdown + PDF consultable"))
 LIBELLE_DEPOT = "Convertir en Markdown"  # raccourci du Bureau (Windows), application de dépôt (macOS)
 ANCIENS_LIBELLES = ("OCR - Rendre lisible (PDF)", "OCR - Convertir en Markdown", "OCR - Les deux")
-FICHIER_CIBLE = "ocr-md-cible.txt"  # dans l'application de dépôt : cible et sortie, pour `etat`
+FICHIER_CIBLE = "nov-ia-cible.txt"  # dans l'application de dépôt : cible et sortie, pour `etat`
 
 
 class ErreurRaccourcis(Exception):
@@ -46,8 +46,8 @@ class Raccourci:
 # ------------------------------------------------------------------------------ emplacements
 def lanceur() -> pathlib.Path:
     """Chemin absolu du lanceur appelé par les raccourcis : lanceur sans console sous Windows
-    (`ocr-mdw.exe`), commande `ocr-md` sous macOS, dans l'installation courante."""
-    nom = "ocr-mdw.exe" if sys.platform == "win32" else "ocr-md"
+    (`nov-iaw.exe`), commande `nov-ia` sous macOS, dans l'installation courante."""
+    nom = "nov-iaw.exe" if sys.platform == "win32" else "nov-ia"
     voisin = pathlib.Path(sys.executable).parent / nom
     if voisin.is_file():
         return voisin
@@ -118,7 +118,7 @@ def _creer_lnk(chemin: pathlib.Path, cible: pathlib.Path, arguments: str) -> Non
         "$s = New-Object -ComObject WScript.Shell; "
         f"$l = $s.CreateShortcut({_ps(chemin)}); $l.TargetPath = {_ps(cible)}; "
         f"$l.Arguments = {_ps(arguments)}; $l.WorkingDirectory = {_ps(pathlib.Path.home())}; "
-        f"$l.Description = {_ps('ocr-md ' + arguments)}; $l.WindowStyle = 7; $l.Save()")
+        f"$l.Description = {_ps('nov-ia ' + arguments)}; $l.WindowStyle = 7; $l.Save()")
     if r.returncode != 0 or not chemin.is_file():
         raise ErreurRaccourcis(f"création du raccourci {chemin.name} impossible : {r.stderr.strip()[:300]}")
 

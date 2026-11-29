@@ -1,16 +1,18 @@
-# Guide administrateur d'ocr-md
+# Guide administrateur de nov-IA
+
+nov-IA, préparateur de documents pour l'IA. Forme technique du nom : `nov-ia` (commande, paquet, dossiers du profil) ; l'outil s'appelait ocr-md jusqu'à la version 1.0.0.
 
 Destiné au référent technique qui installe l'outil, le règle et traite les incidents. Le guide utilisateur (`guide-utilisateur-windows.md`, `guide-utilisateur-macos.md`) couvre l'usage courant.
 
 ## 1. Ce que fait l'outil
 
-ocr-md est un convertisseur Markdown généraliste pour l'IA (recentrage du 29/11/2026) : il convertit en masse des documents de toute nature (PDF natifs et scannés, images, .docx, .xlsx, .xlsm, .pptx, .odt, .rtf, .html, .epub, .txt, .md, .csv, contenu des archives .zip ; .doc, .xls, .ppt, .pps si LibreOffice est installé) en Markdown compact destiné à une IA, en signalant les incertitudes. Il produit, dans un dossier `_MD` placé à côté du dossier traité, un Markdown par document et, sur demande (`--sortie les-deux` ou `pdf`), un PDF consultable pour les PDF et les images, avec un rapport (`ocr_rapport.csv`), un fichier d'avertissements (`_AVERTISSEMENTS.md`) et un journal (`ocr_journal.log`). La reconnaissance de caractères (OCR) utilise le moteur du système : `Windows.Media.Ocr` sous Windows, Apple Vision sous macOS ; les formats ODT, RTF, HTML et EPUB passent par pandoc, embarqué dans l'installation (paquet `pypandoc-binary`). Aucun document ne quitte le poste : l'outil ne se connecte jamais au réseau pendant un traitement (EX-03). Le front matter est compact par défaut (six champs) ; `--metadonnees completes` donne le schéma complet. Un dossier `_OCR` d'une version antérieure est renommé en `_MD` à la première relance.
+nov-IA est un convertisseur Markdown généraliste pour l'IA (recentrage du 29/11/2026) : il convertit en masse des documents de toute nature (PDF natifs et scannés, images, .docx, .xlsx, .xlsm, .pptx, .odt, .rtf, .html, .epub, .txt, .md, .csv, contenu des archives .zip ; .doc, .xls, .ppt, .pps si LibreOffice est installé) en Markdown compact destiné à une IA, en signalant les incertitudes. Il produit, dans un dossier `_MD` placé à côté du dossier traité, un Markdown par document et, sur demande (`--sortie les-deux` ou `pdf`), un PDF consultable pour les PDF et les images, avec un rapport (`ocr_rapport.csv`), un fichier d'avertissements (`_AVERTISSEMENTS.md`) et un journal (`ocr_journal.log`). La reconnaissance de caractères (OCR) utilise le moteur du système : `Windows.Media.Ocr` sous Windows, Apple Vision sous macOS ; les formats ODT, RTF, HTML et EPUB passent par pandoc, embarqué dans l'installation (paquet `pypandoc-binary`). Aucun document ne quitte le poste : l'outil ne se connecte jamais au réseau pendant un traitement (EX-03). Le front matter est compact par défaut (six champs) ; `--metadonnees completes` donne le schéma complet. Un dossier `_OCR` d'une version antérieure est renommé en `_MD` à la première relance.
 
 ## 2. Prérequis
 
 | Élément | Exigence | État |
 |---|---|---|
-| Windows | Windows 10 ou 11, 64 bits, module OCR français (`Language.OCR~~~fr-FR~0.0.1.0`) | présence par défaut du module non établie (PV-03) : `ocr-md verifier` le contrôle |
+| Windows | Windows 10 ou 11, 64 bits, module OCR français (`Language.OCR~~~fr-FR~0.0.1.0`) | présence par défaut du module non établie (PV-03) : `nov-ia verifier` le contrôle |
 | macOS | 10.15 ou plus ; vérifié sur macOS 15.7.9 (Intel) et 26.7.2 (Apple Silicon) | versions du parc à relever en recette (PV-08 d) |
 | Processeur Mac | Apple Silicon et Intel | vérifiés en intégration continue |
 | Droits | compte standard : tout s'installe dans le profil, sans élévation (EX-02) | à confirmer en recette (TM-01, PV-01) |
@@ -19,21 +21,23 @@ ocr-md est un convertisseur Markdown généraliste pour l'IA (recentrage du 29/1
 
 ## 3. Installation
 
-La source de distribution est l'archive d'une étiquette publiée sur GitHub, installée par `uv` sans Git. C'est la version `v1.0.0` (`https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip`) ; les corrections ultérieures donnent des versions `v1.0.x`, installées de la même façon. Les scripts sont idempotents : les relancer répare une installation sans créer de doublon.
+La source de distribution est l'archive d'une étiquette publiée sur GitHub, installée par `uv` sans Git. C'est la version `v1.1.0` (`https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip`) ; les corrections ultérieures donnent des versions `v1.1.x`, installées de la même façon. Les scripts sont idempotents : les relancer répare une installation sans créer de doublon.
 
 **Windows.** Télécharger l'archive ci-dessus, l'extraire, puis double-cliquer sur `installation\installer-windows.cmd`. Si Windows affiche un avertissement de sécurité sur un fichier téléchargé (SmartScreen, « Le fichier provient d'un autre ordinateur »), choisir « Exécuter quand même », ou cocher « Débloquer » dans les propriétés de l'archive avant de l'extraire.
 
-**macOS (méthode principale).** Ouvrir le Terminal (Applications, Utilitaires) et coller la ligne suivante, qui télécharge l'archive par `curl` (donc sans mise en quarantaine par Gatekeeper) et lance le script d'installation :
+**macOS (méthode principale).** Ouvrir le Terminal (Cmd et Espace, taper « Terminal », Entrée ; ou Finder, Applications, Utilitaires, Terminal) et coller la ligne suivante, qui télécharge l'archive par `curl` (donc sans mise en quarantaine par Gatekeeper) et lance le script d'installation :
 
 ```
-cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/installer-macos.command
+cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/installer-macos.command
 ```
 
 **macOS (secours).** Extraire l'archive téléchargée par le navigateur, puis double-cliquer sur `installation/installer-macos.command`. Si macOS refuse de l'ouvrir (« développeur non identifié »), faire clic droit sur le fichier, puis « Ouvrir », puis confirmer « Ouvrir ».
 
-Étapes du script (affichées, avec un message final de succès ou d'échec indiquant l'étape) : (1) installation de `uv` dans le profil s'il manque ; (2) installation de Python 3.12 géré par `uv`, vérifiée par `uv python find` (`uv` peut afficher une erreur alors que l'installation a réussi) ; (3) installation de l'outil par `uv tool install` ; (4) création des trois raccourcis ; (5) diagnostic `ocr-md verifier`.
+Étapes du script (affichées, avec un message final de succès ou d'échec indiquant l'étape) : (1) installation de `uv` dans le profil s'il manque ; (2) installation de Python 3.12 géré par `uv`, vérifiée par `uv python find` (`uv` peut afficher une erreur alors que l'installation a réussi) ; (3) retrait d'une installation d'ocr-md, ancien nom de l'outil (voir ci-dessous) ; (4) installation de l'outil par `uv tool install` ; (5) création des raccourcis (deux entrées de menu et le raccourci du Bureau, ou l'application de dépôt sous macOS) ; (6) diagnostic `nov-ia verifier`.
 
-**Autre source.** Pour installer depuis un autre emplacement (copie locale de l'archive, dossier, paquet « wheel », autre étiquette) : paramètre `-Source` du script Windows (`installer-windows.cmd -Source CHEMIN`), premier argument du script macOS, ou variable d'environnement `OCR_MD_SOURCE`.
+**Migration depuis ocr-md** (versions jusqu'à 1.0.0). L'installeur de nov-IA retire une installation d'ocr-md présente sur le poste : outil `uv` `ocr-md` désinstallé, dossier temporaire supprimé ; les raccourcis, Actions rapides et l'application de dépôt, de mêmes noms, sont recréés pour nov-IA ; les entrées « OCR - … » encore présentes sont retirées. La configuration (`%APPDATA%\ocr-md` ou `~/Library/Application Support/ocr-md`) est déplacée vers celle de nov-IA si celle-ci n'existe pas encore, sinon laissée en place. Les dossiers `_MD` déjà produits sont repris tels quels à la relance (même version des règles : rien n'est retraité).
+
+**Autre source.** Pour installer depuis un autre emplacement (copie locale de l'archive, dossier, paquet « wheel », autre étiquette) : paramètre `-Source` du script Windows (`installer-windows.cmd -Source CHEMIN`), premier argument du script macOS, ou variable d'environnement `NOV_IA_SOURCE`.
 
 ## 4. Mise à jour
 
@@ -43,12 +47,12 @@ L'étiquette installée est un paramètre unique, en tête de `installation/comm
 
 **Passer d'une version candidate à la version finale** (mainteneur, puis référent) :
 
-1. dans le dépôt : version `1.0.0` dans `pyproject.toml` et `src/ocr_md/__init__.py` (puis `uv lock`), seuils recalibrés en recette dans `src/ocr_md/config.py` et `docs/calibrage.md`, rubrique `[1.0.0]` du CHANGELOG, étiquette `v1.0.0` dans les deux scripts communs, la ligne d'installation des guides et le README ; tests et intégration continue verts ;
-2. créer l'étiquette `v1.0.0` sur ce commit, l'envoyer, et publier la version sur GitHub sans la marque « pre-release » ; l'intégration continue vérifie alors l'installation depuis l'étiquette (workflow « installation depuis l'étiquette ») ;
-3. sur chaque poste de recette : télécharger l'archive `v1.0.0`, l'extraire et lancer `installation\mettre-a-jour-windows.cmd` ou `installation/mettre-a-jour-macos.command` (ou, sous macOS, la nouvelle ligne d'installation du guide, qui réinstalle sans doublon) ; contrôler que `ocr-md --version` affiche `1.0.0` et que la configuration est conservée ;
-4. diffuser aux membres les guides désignant `v1.0.0`.
+1. dans le dépôt : version `1.1.0` dans `pyproject.toml` et `src/nov_ia/__init__.py` (puis `uv lock`), seuils recalibrés en recette dans `src/nov_ia/config.py` et `docs/calibrage.md`, rubrique `[1.1.0]` du CHANGELOG, étiquette `v1.1.0` dans les deux scripts communs, la ligne d'installation des guides et le README ; tests et intégration continue verts ;
+2. créer l'étiquette `v1.1.0` sur ce commit, l'envoyer, et publier la version sur GitHub sans la marque « pre-release » ; l'intégration continue vérifie alors l'installation depuis l'étiquette (workflow « installation depuis l'étiquette ») ;
+3. sur chaque poste de recette : télécharger l'archive `v1.1.0`, l'extraire et lancer `installation\mettre-a-jour-windows.cmd` ou `installation/mettre-a-jour-macos.command` (ou, sous macOS, la nouvelle ligne d'installation du guide, qui réinstalle sans doublon) ; contrôler que `nov-ia --version` affiche `1.1.0` et que la configuration est conservée ;
+4. diffuser aux membres les guides désignant `v1.1.0`.
 
-La version définitive (`v1.0.0`, version `1.0.0`) suit les mêmes étapes, publiée comme version stable ; les corrections ultérieures donnent des `v1.0.x`.
+La version définitive (`v1.1.0`, version `1.1.0`) suit les mêmes étapes, publiée comme version stable ; les corrections ultérieures donnent des `v1.1.x`.
 
 **Version des règles et retraitement.** Chaque version de l'outil porte une version des règles (colonne `version_regles` du rapport, champ du front matter), incrémentée à chaque changement de verdict ou de format de sortie. Après une mise à jour qui la change, la relance d'un dossier déjà traité retraite tous ses fichiers, sans `--forcer` ; une mise à jour qui ne la change pas ne retraite rien. Les archives .zip inchangées (même taille, même date) sont ignorées en bloc à la relance, sans réextraction.
 
@@ -56,7 +60,13 @@ La version définitive (`v1.0.0`, version `1.0.0`) suit les mêmes étapes, publ
 
 ## 5. Désinstallation
 
-`installation\desinstaller-windows.cmd` ou `installation/desinstaller-macos.command` : retrait des trois raccourcis, désinstallation de l'outil (`uv tool uninstall`), suppression du dossier temporaire ; suppression du fichier de configuration après confirmation ; désinstallation de `uv` et de ses Pythons proposée, jamais imposée (d'autres outils peuvent en dépendre). Les dossiers `_MD` produits ne sont jamais touchés (EX-73).
+`installation\desinstaller-windows.cmd` ou `installation/desinstaller-macos.command` : retrait des raccourcis (entrées de menu, raccourci du Bureau ou application de dépôt), désinstallation de l'outil (`uv tool uninstall`), suppression du dossier temporaire ; suppression du fichier de configuration après confirmation ; une installation d'ocr-md (ancien nom de l'outil) est retirée de la même façon, sa configuration comprise après confirmation ; désinstallation de `uv` et de ses Pythons proposée, jamais imposée (d'autres outils peuvent en dépendre). Les dossiers `_MD` produits ne sont jamais touchés (EX-73).
+
+Poste de l'utilisateur, sans l'archive : sous Windows, retélécharger et extraire l'archive de la version, puis double-cliquer sur `installation\desinstaller-windows.cmd` ; sous macOS, coller dans le Terminal :
+
+```
+cd /tmp && rm -rf nov-ia-* && curl -LsSf https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip -o nov-ia.zip && unzip -oq nov-ia.zip && bash nov-ia-*/installation/desinstaller-macos.command
+```
 
 ## 6. Connexions réseau de l'installation et de la mise à jour
 
@@ -77,19 +87,19 @@ Liste établie d'après le fonctionnement de `uv` et de GitHub ; à confirmer en
 | Élément | Windows | macOS |
 |---|---|---|
 | `uv` | `%USERPROFILE%\.local\bin\uv.exe` | `~/.local/bin/uv` |
-| Commandes `ocr-md`, `ocr-mdw` | `%USERPROFILE%\.local\bin` | `~/.local/bin` |
-| Environnement de l'outil | `uv tool dir` (en général `%APPDATA%\uv\tools\ocr-md`) | `uv tool dir` (en général `~/.local/share/uv/tools/ocr-md`) |
+| Commandes `nov-ia`, `nov-iaw` | `%USERPROFILE%\.local\bin` | `~/.local/bin` |
+| Environnement de l'outil | `uv tool dir` (en général `%APPDATA%\uv\tools\nov-ia`) | `uv tool dir` (en général `~/.local/share/uv/tools/nov-ia`) |
 | Python 3.12 | `uv python dir` | `uv python dir` |
-| Configuration | `%APPDATA%\ocr-md\config.toml` | `~/Library/Application Support/ocr-md/config.toml` |
-| Dossier temporaire | `%LOCALAPPDATA%\ocr-md\temp` | `~/Library/Caches/ocr-md/temp` |
+| Configuration | `%APPDATA%\nov-ia\config.toml` | `~/Library/Application Support/nov-ia/config.toml` |
+| Dossier temporaire | `%LOCALAPPDATA%\nov-ia\temp` | `~/Library/Caches/nov-ia/temp` |
 | Raccourcis | `%APPDATA%\Microsoft\Windows\SendTo\Convertir en Markdown….lnk` (deux entrées) et `Convertir en Markdown.lnk` sur le Bureau (dépôt de fichiers) | `~/Library/Services/Convertir en Markdown….workflow` (deux Actions rapides), application de dépôt `~/Applications/Convertir en Markdown.app` et son lien sur le Bureau |
 | Sorties | dossier `_MD` à côté du dossier ou du fichier traité | idem |
 
-`ocr-md verifier` affiche les emplacements de la configuration et du dossier temporaire et contrôle qu'ils sont accessibles en écriture.
+`nov-ia verifier` affiche les emplacements de la configuration et du dossier temporaire et contrôle qu'ils sont accessibles en écriture.
 
 ## 8. Paramètres et seuils
 
-Tous les paramètres ont une valeur par défaut ; ils se modifient dans le fichier `config.toml` du profil (emplacement affiché par `ocr-md verifier`), ou dans un fichier passé par `--config FICHIER`. Exemple :
+Tous les paramètres ont une valeur par défaut ; ils se modifient dans le fichier `config.toml` du profil (emplacement affiché par `nov-ia verifier`), ou dans un fichier passé par `--config FICHIER`. Exemple :
 
 ```
 ocr_dpi = 300
@@ -187,7 +197,7 @@ Le journal et le gabarit rempli contiennent des noms de fichiers réels : ils re
 
 ## 10. Diagnostic
 
-`ocr-md verifier` contrôle le système, le moteur OCR et ses langues, les dossiers du profil, les raccourcis et le correctif de PyMuPDF4LLM ; code 3 si un prérequis bloquant manque. Le premier lancement après une installation ou une mise à jour refait ces contrôles et montre les échecs dans la fenêtre de fin.
+`nov-ia verifier` contrôle le système, le moteur OCR et ses langues, les dossiers du profil, les raccourcis et le correctif de PyMuPDF4LLM ; code 3 si un prérequis bloquant manque. Le premier lancement après une installation ou une mise à jour refait ces contrôles et montre les échecs dans la fenêtre de fin.
 
 Incidents courants :
 
@@ -242,10 +252,10 @@ Chaque message du rapport, de la fenêtre de fin ou de la ligne de commande, ave
 
 - « écriture impossible dans … ». Cause : dossier parent du dossier traité non accessible en écriture (lecteur en lecture seule, partage protégé). Remède : copier le dossier dans un emplacement accessible en écriture, puis relancer.
 - « Erreur inattendue : … ». Cause : défaut de l'outil hors d'un fichier particulier. Remède : transmettre le journal.
-- « mode qualité disponible à partir de la version 1.1 » ; « aucun fichier ni dossier à traiter (ocr-md --aide pour l'usage) » ; « liste de pages invalide : … » ; « plage de pages invalide : … » ; « --pages n'est admis que si un seul fichier PDF est passé en entrée » ; « la sous-commande verifier n'accepte pas d'argument (option --precharger-modeles : v1.1) » ; « usage : ocr-md raccourcis --creer | --supprimer ». Cause : erreur d'usage de la ligne de commande (code 2). Remède : corriger la commande (`ocr-md --aide`).
+- « mode qualité disponible à partir de la version 1.1 » ; « aucun fichier ni dossier à traiter (nov-ia --aide pour l'usage) » ; « liste de pages invalide : … » ; « plage de pages invalide : … » ; « --pages n'est admis que si un seul fichier PDF est passé en entrée » ; « la sous-commande verifier n'accepte pas d'argument (option --precharger-modeles : v1.1) » ; « usage : nov-ia raccourcis --creer | --supprimer ». Cause : erreur d'usage de la ligne de commande (code 2). Remède : corriger la commande (`nov-ia --aide`).
 - « paramètre inconnu : … » ; « fichier de configuration introuvable : … » ; « fichier de configuration illisible (… » ; « fichier de configuration inaccessible (… ». Cause : fichier de configuration erroné. Remède : corriger le fichier (section 8) ou le supprimer pour revenir aux valeurs par défaut.
 
-**Diagnostic et raccourcis (`ocr-md verifier`, scripts)**
+**Diagnostic et raccourcis (`nov-ia verifier`, scripts)**
 
 - « aucun moteur OCR du système sur la plateforme … » ; « bibliothèque du moteur OCR absente : … » ; « création du moteur Windows.Media.Ocr impossible (… ». Cause : moteur indisponible ou installation incomplète. Remède : relancer le script d'installation ; sous Windows, vérifier le module OCR français.
 - « lanceur … » ; « création du raccourci … » ; « création de l'application … ». Cause : installation incomplète ou dossier « Envoyer vers », Bureau ou `~/Applications` inaccessible, ou `osacompile` en échec (macOS). Remède : relancer le script d'installation.
@@ -253,7 +263,7 @@ Chaque message du rapport, de la fenêtre de fin ou de la ligne de commande, ave
 
 ## 12. Licence et code source
 
-ocr-md est distribué sous licence AGPL-3.0 (fichier `LICENSE`), imposée par PyMuPDF et PyMuPDF4LLM. La distribution aux membres impose de fournir le code source correspondant à la version installée : il est publié à l'adresse affichée par `ocr-md --version` (dépôt GitHub `gie-novea/ocr-md`, étiquette de la version). L'inventaire des licences des dépendances et des données embarquées (lexique Grammalecte sous MPL-2.0, police Noto Sans sous OFL-1.1) est dans `LICENCES-TIERCES.md`, généré à partir de l'environnement verrouillé.
+nov-IA est distribué sous licence AGPL-3.0 (fichier `LICENSE`), imposée par PyMuPDF et PyMuPDF4LLM. La distribution aux membres impose de fournir le code source correspondant à la version installée : il est publié à l'adresse affichée par `nov-ia --version` (dépôt GitHub `gie-novea/nov-ia`, étiquette de la version). L'inventaire des licences des dépendances et des données embarquées (lexique Grammalecte sous MPL-2.0, police Noto Sans sous OFL-1.1) est dans `LICENCES-TIERCES.md`, généré à partir de l'environnement verrouillé.
 
 ## 13. Vérifications, performance et poids
 

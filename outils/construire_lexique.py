@@ -2,7 +2,7 @@
 
 Entrée : l'archive officielle lexique-grammalecte-fr-v7.7.zip, téléchargée depuis
 https://grammalecte.net/dic/lexique-grammalecte-fr-v7.7.zip ; son empreinte SHA-256 est
-contrôlée. Sortie : src/ocr_md/donnees/lexique/formes-fr.txt.gz, une forme fléchie par
+contrôlée. Sortie : src/nov_ia/donnees/lexique/formes-fr.txt.gz, une forme fléchie par
 ligne (NFC, sans doublon, triée), précédée de l'avis de licence MPL 2.0 d'origine, qui
 doit être conservé (le fichier dérivé reste sous MPL 2.0).
 Usage : python outils/construire_lexique.py CHEMIN_DE_L_ARCHIVE
@@ -19,7 +19,7 @@ import zipfile
 URL = "https://grammalecte.net/dic/lexique-grammalecte-fr-v7.7.zip"
 SHA256 = "bdccf2065e252010253171000a38de84581407896b6bc60aca7d4d69dab7e4d2"
 MEMBRE = "lexique-grammalecte-fr-v7.7.txt"
-SORTIE = pathlib.Path(__file__).parents[1] / "src" / "ocr_md" / "donnees" / "lexique" / "formes-fr.txt.gz"
+SORTIE = pathlib.Path(__file__).parents[1] / "src" / "nov_ia" / "donnees" / "lexique" / "formes-fr.txt.gz"
 
 ENTETE = f"""# This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -27,7 +27,7 @@ ENTETE = f"""# This Source Code Form is subject to the terms of the Mozilla Publ
 #
 # Lexique des formes fléchies du français - Grammalecte v7.7 (Olivier R., Dicollecte)
 # Licence : MPL v2.0
-# Fichier dérivé pour ocr-md : colonne « Flexion » seule, normalisée NFC, sans doublon.
+# Fichier dérivé pour nov-ia : colonne « Flexion » seule, normalisée NFC, sans doublon.
 # Source : {URL}
 # SHA-256 de l'archive source : {SHA256}
 """

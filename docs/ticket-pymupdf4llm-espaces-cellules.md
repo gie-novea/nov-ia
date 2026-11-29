@@ -1,6 +1,6 @@
 # Ticket à déposer sur le dépôt PyMuPDF4LLM
 
-Texte préparé pour le dépôt https://github.com/pymupdf/pymupdf4llm (section « Issues »). Le corps du ticket est en anglais, langue du dépôt. L'exemple a été vérifié le 26/11/2026 avec PyMuPDF et PyMuPDF4LLM 1.28.2, Python 3.12, Windows 11 ; il reproduit le défaut corrigé par `src/ocr_md/correctifs.py`.
+Texte préparé pour le dépôt https://github.com/pymupdf/pymupdf4llm (section « Issues »). Le corps du ticket est en anglais, langue du dépôt. L'exemple a été vérifié le 26/11/2026 avec PyMuPDF et PyMuPDF4LLM 1.28.2, Python 3.12, Windows 11 ; il reproduit le défaut corrigé par `src/nov_ia/correctifs.py`.
 
 Une seconde particularité pourrait faire l'objet d'un ticket distinct, si vous le souhaitez : une page scannée qui porte aussi un peu de texte visible (mention de dépôt d'une plateforme) n'est plus reconnue comme page OCR, et le calque invisible est absorbé par la zone d'image (voir `docs/avancement.md`, jalon 6).
 

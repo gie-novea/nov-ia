@@ -31,7 +31,7 @@ def reseau_neutralise(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def profil_isole(monkeypatch, tmp_path):
-    from ocr_md import plateforme
+    from nov_ia import plateforme
     monkeypatch.setattr(plateforme, "fichier_configuration", lambda: tmp_path / "profil" / "config.toml")
 
 
@@ -40,7 +40,7 @@ def libreoffice_masque(request, monkeypatch):
     """LibreOffice éventuellement installé sur le poste ne doit pas changer les résultats :
     il est masqué, sauf pour les tests marqués « libreoffice » (conversion réelle)."""
     if request.node.get_closest_marker("libreoffice") is None:
-        from ocr_md import formats
+        from nov_ia import formats
         monkeypatch.setattr(formats, "libreoffice", lambda: None)
 
 

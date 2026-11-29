@@ -24,7 +24,7 @@ import threading
 from . import rapport, traitement
 from .suivi import Suivi, SuiviFile
 
-TITRE = "ocr-md"
+TITRE = "nov-IA : préparateur de documents pour l'IA"
 FERMETURE_AUTO_S = 20
 NOM_EN_COURS = "_EN_COURS.txt"
 

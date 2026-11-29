@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from ocr_md import avertissements, cli, config, formats, inventaire, rapport, traitement
+from nov_ia import avertissements, cli, config, formats, inventaire, rapport, traitement
 from tests.donnees import formats as fabrication
 
 

@@ -1,19 +1,19 @@
-# Fonctions communes aux scripts macOS d'ocr-md (EX-69, EX-72, EX-73), chargées par « . ».
+# Fonctions communes aux scripts macOS de nov-ia (EX-69, EX-72, EX-73), chargées par « . ».
 # Tout s'installe dans le profil de l'utilisateur, sans droits d'administrateur (EX-02).
 
 # Étiquette installée : paramètre unique, à changer ici seulement pour passer d'une version
 # candidate à la version finale (guide administrateur, section 4).
-ETIQUETTE="v1.0.0"
+ETIQUETTE="v1.1.0"
 # Source de distribution (EX-69) : archive de l'étiquette publiée sur GitHub, installée par uv
 # sans Git (décision du commanditaire du 27/11/2026).
 # Elle peut être remplacée par le premier argument du script (chemin d'un dossier ou d'un
-# paquet « wheel », ou autre adresse) ou par la variable d'environnement OCR_MD_SOURCE.
-SOURCE_PAR_DEFAUT="https://github.com/gie-novea/ocr-md/archive/refs/tags/${ETIQUETTE}.zip"
+# paquet « wheel », ou autre adresse) ou par la variable d'environnement NOV_IA_SOURCE.
+SOURCE_PAR_DEFAUT="https://github.com/gie-novea/nov-ia/archive/refs/tags/${ETIQUETTE}.zip"
 VERSION_PYTHON="3.12"
 
-source_ocr_md() {
+source_nov_ia() {
     if [ -n "${1:-}" ]; then echo "$1"
-    elif [ -n "${OCR_MD_SOURCE:-}" ]; then echo "$OCR_MD_SOURCE"
+    elif [ -n "${NOV_IA_SOURCE:-}" ]; then echo "$NOV_IA_SOURCE"
     else echo "$SOURCE_PAR_DEFAUT"; fi
 }
 
@@ -56,16 +56,46 @@ installer_python() {
     fi
 }
 
-chemin_ocr_md() {
+chemin_nov_ia() {
     local bin
     bin="$("$UV" tool dir --bin 2>/dev/null)"
-    if [ -n "$bin" ] && [ -x "$bin/ocr-md" ]; then echo "$bin/ocr-md"
-    elif command -v ocr-md >/dev/null 2>&1; then command -v ocr-md
+    if [ -n "$bin" ] && [ -x "$bin/nov-ia" ]; then echo "$bin/nov-ia"
+    elif command -v nov-ia >/dev/null 2>&1; then command -v nov-ia
     fi
 }
 
-version_ocr_md() {
+version_nov_ia() {
     [ -n "${1:-}" ] && [ -x "$1" ] && "$1" --version 2>/dev/null | head -n 1
+}
+
+retirer_ancien_ocr_md() {
+    # Migration (1.1.0) : l'outil s'appelait ocr-md jusqu'à la 1.0.0. Son outil uv et son dossier
+    # temporaire sont retirés ; ses Actions rapides et son application de dépôt, de mêmes noms,
+    # sont recréées (ou retirées) par nov-ia ; sa configuration est reprise par nov-ia si celui-ci
+    # n'en a pas encore (à l'installation), ou traitée avec celle de nov-ia (à la désinstallation,
+    # premier argument « desinstallation »).
+    local trouve="" ancienne nouvelle
+    if [ -n "${UV:-}" ] && "$UV" tool list 2>/dev/null | grep -q '^ocr-md '; then
+        "$UV" tool uninstall ocr-md || { echo "désinstallation d'ocr-md impossible"; return 1; }
+        trouve=1
+    fi
+    if [ -d "$HOME/Library/Caches/ocr-md" ]; then
+        rm -rf "$HOME/Library/Caches/ocr-md"
+        trouve=1
+    fi
+    ancienne="$HOME/Library/Application Support/ocr-md"
+    nouvelle="$HOME/Library/Application Support/nov-ia"
+    if [ "${1:-}" != "desinstallation" ] && [ -d "$ancienne" ]; then
+        if [ -e "$nouvelle" ]; then
+            echo "Configuration d'ocr-md laissée en place ($ancienne) : nov-ia a déjà la sienne."
+        else
+            mv "$ancienne" "$nouvelle" || { echo "reprise de la configuration d'ocr-md impossible"; return 1; }
+            echo "Configuration d'ocr-md reprise : $nouvelle"
+        fi
+        trouve=1
+    fi
+    if [ -n "$trouve" ]; then echo "Installation d'ocr-md (ancien nom de l'outil) retirée."
+    else echo "Aucune installation d'ocr-md."; fi
 }
 
 verification() {
@@ -84,7 +114,7 @@ confirmer() {
 }
 
 attendre_fin() {
-    if [ -z "${OCR_MD_SANS_PAUSE:-}" ]; then
+    if [ -z "${NOV_IA_SANS_PAUSE:-}" ]; then
         printf '\n'
         read -r -p "Appuyer sur Entrée pour fermer " _
     fi

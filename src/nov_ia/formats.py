@@ -143,8 +143,8 @@ def _candidats_libreoffice() -> list[pathlib.Path]:
 @functools.lru_cache(maxsize=1)
 def libreoffice() -> pathlib.Path | None:
     """LibreOffice installé sur le poste (détection automatique), ou None. La variable
-    d'environnement OCR_MD_LIBREOFFICE peut désigner un autre `soffice`."""
-    impose = os.environ.get("OCR_MD_LIBREOFFICE")
+    d'environnement NOV_IA_LIBREOFFICE peut désigner un autre `soffice`."""
+    impose = os.environ.get("NOV_IA_LIBREOFFICE")
     if impose:
         return pathlib.Path(impose) if pathlib.Path(impose).is_file() else None
     for nom in ("soffice", "libreoffice"):
@@ -159,7 +159,7 @@ def convertir_ancien_office(chemin, type_source: str, **options) -> ResultatOffi
     if soffice is None:
         raise ErreurConversion(MESSAGE_LIBREOFFICE)
     cible = ANCIENS_OFFICE[type_source]
-    with tempfile.TemporaryDirectory(prefix="ocr-md-lo-") as dossier:
+    with tempfile.TemporaryDirectory(prefix="nov-ia-lo-") as dossier:
         dossier = pathlib.Path(dossier)
         source = dossier / f"source.{type_source}"  # nom neutre : aucun caractère spécial pour soffice
         shutil.copyfile(chemin_systeme(chemin), source)

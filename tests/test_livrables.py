@@ -24,7 +24,7 @@ def charger(nom, chemin):
 @pytest.mark.exigence("EX-77")
 def test_arborescence_livree():
     attendus = ["README.md", "LICENSE", "CHANGELOG.md", "LICENCES-TIERCES.md", "pyproject.toml", "uv.lock",
-                "src/ocr_md/donnees", "schema/front-matter-v1.json",
+                "src/nov_ia/donnees", "schema/front-matter-v1.json",
                 "installation/installer-windows.cmd", "installation/installer-windows.ps1",
                 "installation/installer-macos.command", "installation/mettre-a-jour-windows.cmd",
                 "installation/mettre-a-jour-macos.command", "installation/desinstaller-windows.cmd",
@@ -77,7 +77,7 @@ def test_guides_utilisateur(plateforme):
         assert sujet.lower() in texte.lower(), sujet
     # Commandes : seulement l'encadré « Refaire l'OCR » et, sous macOS, la ligne d'installation
     # (décision du commanditaire du 27/11/2026).
-    commandes = re.findall(r"`[^`]*(?:ocr-md|curl)[^`]*`", texte)
+    commandes = re.findall(r"`[^`]*(?:nov-ia|curl)[^`]*`", texte)
     autorisees = [c for c in commandes if "--refaire-ocr" in c or (plateforme == "macos" and "curl -LsSf" in c)]
     assert commandes == autorisees, commandes
 

@@ -1,4 +1,4 @@
-# Recette manuelle d'ocr-md (section 7.4)
+# Recette manuelle de nov-IA (section 7.4)
 
 Fiches exécutées par le référent sur de vrais postes, sous compte standard, avec des documents synthétiques ou non confidentiels (jamais de pli réel confidentiel hors de TM-08). Pour chaque fiche : cocher chaque contrôle, noter le constat (et toute alerte du système, mot pour mot), dater et signer. Les captures du guide utilisateur (`[CAPTURE : …]`) peuvent être faites pendant TM-02 et TM-03.
 
@@ -10,7 +10,7 @@ Postes : ☐ Windows 10 ☐ Windows 11 ☐ Mac Apple Silicon (macOS ……) ☐ 
 
 Plateformes : Mac Apple Silicon, Mac Intel si le parc en compte, Windows 10, Windows 11.
 
-1. ☐ Windows : télécharger l'archive de la version (https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip), l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
+1. ☐ Windows : télécharger l'archive de la version (https://github.com/gie-novea/nov-ia/archive/refs/tags/v1.1.0.zip), l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
 2. ☐ macOS : coller la ligne d'installation du guide dans le Terminal ; puis, sur un second poste ou après désinstallation, essayer le secours (double-clic sur le `.command`, clic droit puis « Ouvrir »).
 3. ☐ Aucune demande de mot de passe administrateur ni d'élévation.
 4. ☐ Message final « Installation terminée » ; diagnostic sans ligne `[X]` (sauf module OCR absent, voir TM-04).
@@ -18,7 +18,7 @@ Plateformes : Mac Apple Silicon, Mac Intel si le parc en compte, Windows 10, Win
 6. ☐ Derrière le pare-feu de la SODEB : installation réussie avec les seules adresses de la section 6 du guide administrateur.
 7. ☐ Relancer le script : succès, aucun raccourci en double.
 
-Résultat attendu : outil installé dans le profil ; `ocr-md --version` affiche la version, la licence et l'adresse du code source.
+Résultat attendu : outil installé dans le profil ; `nov-ia --version` affiche la version, la licence et l'adresse du code source.
 
 Constat : …………………………………………… Date : ………… Visa : …………
 
@@ -33,7 +33,7 @@ Plateformes : toutes.
 5. ☐ Windows : sélection de 200 fichiers aux noms longs (PV-02) : comportement noté ; si la sélection approche la limite, le message de la fenêtre de fin s'affiche.
 6. ☐ Chaque entrée produit la bonne sortie : PDF seul, Markdown seul, les deux (journal : `options : sortie=…`).
 7. ☐ Aucune fenêtre de console ne s'ouvre ; seule la fenêtre de l'outil est visible.
-8. ☐ `ocr-md raccourcis --supprimer` retire les trois entrées et elles seules ; `--creer` les rétablit.
+8. ☐ `nov-ia raccourcis --supprimer` retire les trois entrées et elles seules ; `--creer` les rétablit.
 
 Constat : …………………………………………… Date : ………… Visa : …………
 
@@ -55,7 +55,7 @@ Constat : …………………………………………… Date : ………�
 
 Plateforme : Windows.
 
-1. ☐ Sur un poste sans le module : `ocr-md verifier` affiche le message de EX-71 et la commande à transmettre.
+1. ☐ Sur un poste sans le module : `nov-ia verifier` affiche le message de EX-71 et la commande à transmettre.
 2. ☐ Traitement d'un dossier mixte : PDF natifs et fichiers Office traités ; PDF scannés en erreur avec le message ; fenêtre de fin qui l'affiche.
 3. ☐ Installation du module par l'administrateur, puis relance : PDF scannés traités.
 
@@ -93,7 +93,7 @@ Constat : …………………………………………… Date : ………�
 Plateformes : toutes. Lot anonymisé ou non confidentiel.
 
 1. ☐ Performance (EX-58) : durée totale, pages par minute, durée de la relance, mémoire maximale (Gestionnaire des tâches ou Moniteur d'activité). Objectifs : moins de 20 minutes, relance en moins de 30 secondes, moins de 1,5 Go. Pour un relevé chiffré comparable : `uv run python tests/perf/lot_type.py` depuis une copie du dépôt.
-2. ☐ Sur un vrai Mac (Apple Silicon, et Intel si le parc en compte) : durée totale et mémoire maximale du même lot (Moniteur d'activité, colonne « Mémoire » du processus Python d'ocr-md), à comparer aux relevés de l'intégration continue (Apple Silicon : 8 min 36 s et 714 Mo ; Intel : 13 min 55 s et 530 Mo, sur le lot type).
+2. ☐ Sur un vrai Mac (Apple Silicon, et Intel si le parc en compte) : durée totale et mémoire maximale du même lot (Moniteur d'activité, colonne « Mémoire » du processus Python de nov-ia), à comparer aux relevés de l'intégration continue (Apple Silicon : 8 min 36 s et 714 Mo ; Intel : 13 min 55 s et 530 Mo, sur le lot type).
    Durée : ………… Mémoire maximale : ………… Modèle et macOS : …………
 3. ☐ Mémoire vive des Mac du parc : relever pour chaque modèle si elle est de 8 Go ou plus (la mémoire maximale de l'outil atteint 0,7 Go sur le lot type ; un Mac à 8 Go reste confortable si peu d'applications sont ouvertes, un Mac à moins de 8 Go est à essayer en priorité).
    Modèles et mémoire : ……………………………………
@@ -121,8 +121,9 @@ Constat : …………………………………………… Date : ………�
 
 Plateformes : toutes.
 
-1. ☐ Avec une version n installée et un fichier de configuration personnalisé : `mettre-a-jour-…` affiche l'ancienne et la nouvelle version ; `ocr-md --version` affiche n+1 ; configuration conservée ; raccourcis fonctionnels.
+1. ☐ Avec une version n installée et un fichier de configuration personnalisé : `mettre-a-jour-…` affiche l'ancienne et la nouvelle version ; `nov-ia --version` affiche n+1 ; configuration conservée ; raccourcis fonctionnels.
 2. ☐ `desinstaller-…` : aucune entrée de menu ne subsiste ; aucun fichier de l'outil dans le profil hors éléments conservés à la demande ; dossiers `_OCR` intacts ; `uv` conservé si on le demande.
+3. ☐ Migration depuis ocr-md : avec ocr-md 1.0.0 installé (raccourcis et configuration personnalisée), lancer l'installeur de nov-IA : la commande `ocr-md` n'existe plus ; les entrées de menu, le raccourci du Bureau ou l'application de dépôt lancent nov-IA ; la configuration personnalisée est reprise ; la relance d'un dossier `_MD` produit par ocr-md ne retraite rien.
 
 Constat : …………………………………………… Date : ………… Visa : …………
 

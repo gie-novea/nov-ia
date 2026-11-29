@@ -1,9 +1,10 @@
-"""ocr-md : rend lisibles les PDF scannés et produit un Markdown annoté pour l'analyse par IA.
+"""nov-IA, préparateur de documents pour l'IA : une nouvelle version des fichiers, en Markdown
+annoté, pour l'analyse par IA.
 
 Copyright (C) 2026 GIE NOVEA. Logiciel libre sous licence GNU AGPL-3.0 (fichier LICENSE).
 """
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 # Version des règles (EX-52, décision du commanditaire du 27/11/2026) : incrémentée à chaque
 # changement de verdict ou de format de sortie. Inscrite au rapport et au front matter ; un
@@ -30,4 +31,4 @@ VERSION_REGLES = 7
 LICENCE = "GNU AGPL-3.0"
 # Adresse du code source correspondant à la version installée (EX-78) : dépôt public, dont
 # l'archive de l'étiquette de la version est la source de distribution (décision du jalon 9).
-ADRESSE_CODE_SOURCE = "https://github.com/gie-novea/ocr-md"
+ADRESSE_CODE_SOURCE = "https://github.com/gie-novea/nov-ia"

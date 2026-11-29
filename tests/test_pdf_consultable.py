@@ -15,9 +15,9 @@ import pymupdf
 import pytest
 from PIL import Image
 
-from ocr_md import analyse_pdf, cli, config, plateforme, rapport, traitement
-from ocr_md.ocr.factice import MoteurFactice, lire_marqueur
-from ocr_md.qualite import forme_comparable
+from nov_ia import analyse_pdf, cli, config, plateforme, rapport, traitement
+from nov_ia.ocr.factice import MoteurFactice, lire_marqueur
+from nov_ia.qualite import forme_comparable
 from tests.donnees import fabrication as fab
 
 
@@ -179,8 +179,8 @@ def test_calque_invisible_recherche_et_extraction(jeu, parametres):
 @pytest.mark.exigence("EX-30")
 def test_calque_restitue_oe_ae_et_apostrophe(tmp_path):
     """Capacité du calque à restituer œ, æ, ’ (le moteur Windows ne les produit pas)."""
-    from ocr_md import calque
-    from ocr_md.ocr.base import Ligne, Mot, ResultatOcr
+    from nov_ia import calque
+    from nov_ia.ocr.base import Ligne, Mot, ResultatOcr
     doc = pymupdf.open()
     page = doc.new_page()
     mots = ("d’œuvre", "Lætitia", "€", "«", "»", "ŒUVRE", "Æ")
@@ -243,7 +243,7 @@ def test_metadonnees_d_avertissement(jeu, parametres):
     copie, m = jeu
     lancer(parametres, m, "--sortie", "pdf", copie / "pdf" / "02_scanne.pdf", copie / "erreurs")
     sain = pymupdf.open(copie / "pdf" / "_MD" / "02_scanne.pdf").metadata
-    assert sain["keywords"].startswith("qualite_texte=bonne; pages_ocr=1,2,3,4; moteur_ocr=factice; ocr-md")
+    assert sain["keywords"].startswith("qualite_texte=bonne; pages_ocr=1,2,3,4; moteur_ocr=factice; nov-ia")
     douteux = pymupdf.open(copie / "_MD" / "erreurs" / "13b_tronque_recuperable.pdf").metadata
     assert douteux["subject"].startswith("TEXTE DOUTEUX pages 1, 2, 3, 4 : ne pas citer ces pages sans vérification")
     assert douteux["keywords"].startswith("qualite_texte=douteuse; pages_douteuses=1,2,3,4; origine=")
@@ -255,14 +255,14 @@ def test_metadonnees_d_avertissement(jeu, parametres):
 
 @pytest.mark.exigence("EX-33")
 def test_metadonnees_d_origine_conservees():
-    from ocr_md.avertissements import metadonnees_pdf
+    from nov_ia.avertissements import metadonnees_pdf
     meta = metadonnees_pdf({"title": "Offre", "author": "Candidat", "subject": "DC2", "keywords": "marché"},
                            pages_douteuses=[3, 4, 9], pages_ocr=[], origine="couche OCR fournie par l'expéditeur, non refaite",
                            moteur="aucun")
     assert (meta["title"], meta["author"]) == ("Offre", "Candidat")
     assert meta["subject"] == "TEXTE DOUTEUX pages 3, 4, 9 : ne pas citer ces pages sans vérification sur l'original. DC2"
     assert meta["keywords"] == ("qualite_texte=douteuse; pages_douteuses=3,4,9; "
-                                "origine=couche OCR fournie par l'expéditeur, non refaite; ocr-md marché")
+                                "origine=couche OCR fournie par l'expéditeur, non refaite; nov-ia marché")
 
 
 # ------------------------------------------------------------------------------ EX-34
@@ -329,7 +329,7 @@ def test_pdf_temporaire_supprime_en_sortie_md(jeu, parametres, cas):
 
 @pytest.mark.exigence("EX-71", "EX-12")
 def test_moteur_indisponible(jeu, parametres, monkeypatch):
-    from ocr_md import ocr
+    from nov_ia import ocr
     copie, m = jeu
 
     def absent(*a, **k):
@@ -358,7 +358,7 @@ def test_memoire_en_flux(tmp_path):
     script = tmp_path / "mesure.py"
     script.write_text(
         "import sys, os, json\n"
-        "from ocr_md import cli\n"
+        "from nov_ia import cli\n"
         "code = cli.main(sys.argv[1:])\n"
         "try:\n"
         "    import psutil\n"
@@ -378,7 +378,7 @@ def test_memoire_en_flux(tmp_path):
         g.f17_volumineux(nb_pages=n)
         manifeste = tmp_path / f"jeu{n}" / "manifeste.json"
         manifeste.write_text(json.dumps({"ocr_factice": g.ocr_factice}), encoding="utf-8")
-        env = dict(os.environ, OCR_MD_MOTEUR_FACTICE=str(manifeste))
+        env = dict(os.environ, NOV_IA_MOTEUR_FACTICE=str(manifeste))
         r = subprocess.run([sys.executable, str(script), "--sortie", "pdf", "--sans-interface", "--config",
                             str(config_essai), str(tmp_path / f"jeu{n}" / "volumineux")],
                            capture_output=True, text=True, env=env, cwd=pathlib.Path(__file__).parents[1])

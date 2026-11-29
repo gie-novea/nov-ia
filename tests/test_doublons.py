@@ -5,7 +5,7 @@ import shutil
 
 import pytest
 
-from ocr_md import archives, avertissements, cli, config, interface, rapport, traitement
+from nov_ia import archives, avertissements, cli, config, interface, rapport, traitement
 from tests import recalibrage
 
 

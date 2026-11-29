@@ -10,8 +10,8 @@ import time
 import pymupdf
 import pytest
 
-from ocr_md import cli, config, interface, plateforme, raccourcis, rapport, traitement
-from ocr_md.suivi import SuiviConsole
+from nov_ia import cli, config, interface, plateforme, raccourcis, rapport, traitement
+from nov_ia.suivi import SuiviConsole
 
 
 def parametres(tmp_path):
@@ -186,7 +186,7 @@ def dossier_raccourcis(tmp_path, monkeypatch):
     monkeypatch.setattr(raccourcis, "dossier_raccourcis", lambda: d)
     monkeypatch.setattr(raccourcis, "bureau", lambda: tmp_path / "Bureau")
     monkeypatch.setattr(raccourcis, "dossier_applications", lambda: tmp_path / "Applications")
-    cible = tmp_path / ("ocr-mdw.exe" if sys.platform == "win32" else "ocr-md")
+    cible = tmp_path / ("nov-iaw.exe" if sys.platform == "win32" else "nov-ia")
     cible.write_bytes(b"")
     monkeypatch.setattr(raccourcis, "lanceur", lambda: cible)
     if sys.platform == "darwin":

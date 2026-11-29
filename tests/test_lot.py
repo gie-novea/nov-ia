@@ -16,10 +16,10 @@ import time
 import pymupdf
 import pytest
 
-from ocr_md import cli, config, inventaire, rapport, sorties, traitement
-from ocr_md.inventaire import ErreurFichier
-from ocr_md.traiteurs import Annulation, ResultatTraitement
-from ocr_md.traiteurs.pdf import MESSAGE_ENDOMMAGE, MESSAGE_PROTEGE, controler_pdf
+from nov_ia import cli, config, inventaire, rapport, sorties, traitement
+from nov_ia.inventaire import ErreurFichier
+from nov_ia.traiteurs import Annulation, ResultatTraitement
+from nov_ia.traiteurs.pdf import MESSAGE_ENDOMMAGE, MESSAGE_PROTEGE, controler_pdf
 from tests.donnees import fabrication as fab
 
 
@@ -514,7 +514,7 @@ def test_journal(lot, parametres):
     parent, racine = lot
     lancer(parametres, racine)
     journal = (parent / "_MD" / rapport.NOM_JOURNAL).read_text(encoding="utf-8")
-    assert f"ocr-md {__import__('ocr_md').__version__}" in journal and "options : sortie=les-deux" in journal
+    assert f"nov-ia {__import__('nov_ia').__version__}" in journal and "options : sortie=les-deux" in journal
     assert "paramètres : " in journal and "ocr_dpi=300" in journal
     assert "Mémoire technique" not in journal and "MOTA" not in journal  # aucun texte de document
 

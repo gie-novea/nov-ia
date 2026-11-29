@@ -7,8 +7,8 @@ import shutil
 import pymupdf
 import pytest
 
-from ocr_md import cli, config, markdown_pdf, rapport, traitement
-from ocr_md.traiteurs import pdf
+from nov_ia import cli, config, markdown_pdf, rapport, traitement
+from nov_ia.traiteurs import pdf
 from tests import recalibrage
 from tests.test_ocr_recette import traiter
 

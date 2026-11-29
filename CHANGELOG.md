@@ -1,5 +1,30 @@
 # Journal des modifications
 
+## [1.1.0] : 29/11/2026, renommage en nov-IA
+
+L'outil s'appelle désormais nov-IA, « préparateur de documents pour l'IA » : une nouvelle version des fichiers, pour l'IA. Aucun changement de verdict : la version des règles reste 7, et un dossier `_MD` déjà produit par ocr-md n'est pas retraité à la relance.
+
+### Modifications
+- Nom affiché : « nov-IA », suivi de « préparateur de documents pour l'IA » (README, guides, titre des fenêtres et des notifications, `--version`, notes de version, description du dépôt).
+- Forme technique : `nov-ia` (dépôt `gie-novea/nov-ia`, commandes `nov-ia` et `nov-iaw`, paquet, dossiers de configuration et temporaire du profil, variables d'environnement `NOV_IA_…`) ; module Python `nov_ia`.
+- Front matter et rapport : outil « nov-ia 1.1.0 » ; le schéma JSON accepte aussi « ocr-md … » pour les Markdown déjà produits.
+- Adresses du dépôt mises à jour dans les scripts, les guides et le README (GitHub redirige les anciennes).
+- Inchangés : entrées de menu « Convertir en Markdown » et « Convertir en Markdown + PDF consultable », dossier de sortie `_MD`, version des règles.
+
+### Ajouts
+- Migration automatique : l'installeur retire une installation d'ocr-md (outil `uv`, dossier temporaire ; raccourcis, Actions rapides et application de dépôt recréés pour nov-IA) et reprend sa configuration si nov-IA n'en a pas encore ; la désinstallation retire de même une installation d'ocr-md. Contrôle par l'intégration continue sur les trois plateformes (installation réelle d'ocr-md 1.0.0, puis de nov-IA par-dessus).
+- Compatibilité des sorties d'ocr-md : état des archives extraites (`.ocr-md-archives.json`) relu à la première relance puis remplacé ; fichiers temporaires `.ocr-md-tmp-` laissés par une exécution interrompue nettoyés.
+- Désinstallation décrite dans le guide administrateur pour un poste qui n'a plus l'archive.
+
+### Choix tranchés par Claude Code (option la plus simple pour l'utilisateur)
+- Noms visibles des raccourcis et de l'application de dépôt (« Convertir en Markdown ») inchangés, comme les entrées de menu : seuls leurs identifiants internes passent en `nov-ia`.
+- Variables d'environnement renommées sans reprise des anciennes (`OCR_MD_…`) : aucune diffusion n'a eu lieu.
+- `nov-ia --version` affiche « nov-IA 1.1.0 » puis « Préparateur de documents pour l'IA » ; le préfixe des messages d'erreur reste la commande, `nov-ia : …`.
+- Les notes de la version v1.0.0 gardent leurs lignes d'installation : depuis le renommage, l'archive se décompresse dans un dossier `nov-ia-1.0.0`, que la ligne macOS de la 1.0.0 (`ocr-md-*`) ne trouve plus ; la note ajoutée en tête renvoie vers la 1.1.0.
+
+### Écarts au cahier des charges
+Aucun : le cahier est mis à jour (nom de l'outil, EX-69 et EX-73 pour la migration).
+
 ## [1.0.0] : 29/11/2026, première version stable
 
 Identique à la 1.0.0rc4 (recentrage en convertisseur Markdown généraliste), publiée sans autre changement après une intégration continue verte sur les quatre plateformes (tests complets, installation réelle depuis l'étiquette sous Windows, macOS Apple Silicon et macOS Intel). Les guides et les scripts d'installation désignent l'étiquette `v1.0.0`. Les problèmes d'usage remontés donneront des versions 1.0.x.

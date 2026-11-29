@@ -172,13 +172,13 @@ def _traiter_groupe(groupe, options, parametres, traiteurs, arret, moteur, bilan
     except OSError:
         message = _message_parent_non_inscriptible(groupe.parent)
         bilan.messages.append(message)
-        print(f"ocr-md : {message}", file=sys.stderr)
+        print(f"nov-ia : {message}", file=sys.stderr)
         return rang + len(groupe.elements), total
     bilan.dossiers_ocr.append(dossier_ocr)
     nettoyes = sorties.nettoyer_temporaires(dossier_ocr)
     journal = rapport.Journal(dossier_ocr)
     try:
-        journal.info(f"--- ocr-md {__version__} : début du lot ({len(groupe.elements)} fichier(s) dans ce dossier)")
+        journal.info(f"--- nov-ia {__version__} : début du lot ({len(groupe.elements)} fichier(s) dans ce dossier)")
         journal.info(f"options : sortie={options.sortie} refaire_ocr={options.refaire_ocr} "
                      f"pages={','.join(map(str, options.pages)) or '-'} forcer={options.forcer} "
                      f"tableaux={options.tableaux}")
@@ -321,17 +321,22 @@ def _developper_archive(element, precedente, parametres, arret, journal):
 
 
 # ------------------------------------------------------------------------------ archives inchangées
-NOM_ETAT_ARCHIVES = ".ocr-md-archives.json"  # état des archives extraites, dans le dossier _MD
+NOM_ETAT_ARCHIVES = ".nov-ia-archives.json"  # état des archives extraites, dans le dossier _MD
+NOM_ETAT_ARCHIVES_ANCIEN = ".ocr-md-archives.json"  # écrit par ocr-md (avant la 1.1.0), relu à défaut
 
 
 def lire_etat_archives(dossier_ocr) -> dict:
     """Pour chaque archive extraite : taille, date, version des règles, lignes de son contenu."""
-    try:
-        with open(sorties.chemin_systeme(dossier_ocr / NOM_ETAT_ARCHIVES), encoding="utf-8") as f:
-            etat = json.load(f)
-        return etat if isinstance(etat, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    for nom in (NOM_ETAT_ARCHIVES, NOM_ETAT_ARCHIVES_ANCIEN):
+        try:
+            with open(sorties.chemin_systeme(dossier_ocr / nom), encoding="utf-8") as f:
+                etat = json.load(f)
+            return etat if isinstance(etat, dict) else {}
+        except FileNotFoundError:
+            continue
+        except (OSError, ValueError):
+            return {}
+    return {}
 
 
 def ecrire_etat_archives(dossier_ocr, etat: dict, parametres) -> None:
@@ -343,6 +348,10 @@ def ecrire_etat_archives(dossier_ocr, etat: dict, parametres) -> None:
 
     sorties.ecrire_atomique(dossier_ocr / NOM_ETAT_ARCHIVES, producteur, parametres.tentatives_ecriture,
                             parametres.intervalle_tentatives_s)
+    try:
+        os.remove(sorties.chemin_systeme(dossier_ocr / NOM_ETAT_ARCHIVES_ANCIEN))
+    except OSError:
+        pass
 
 
 def archive_a_jour(element, lignes: dict, entree: dict | None, options, empreintes: dict | None = None):

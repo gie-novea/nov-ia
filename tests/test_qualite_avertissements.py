@@ -11,9 +11,9 @@ import pymupdf
 import pytest
 import yaml
 
-from ocr_md import avertissements, cli, config, markdown_pdf, qualite, rapport, traitement
-from ocr_md.ocr.factice import MoteurFactice
-from ocr_md.traiteurs import pdf
+from nov_ia import avertissements, cli, config, markdown_pdf, qualite, rapport, traitement
+from nov_ia.ocr.factice import MoteurFactice
+from nov_ia.traiteurs import pdf
 
 SCHEMA = json.loads((pathlib.Path(__file__).parents[1] / "schema" / "front-matter-v1.json").read_text(encoding="utf-8"))
 REPERE_DOUTEUX = re.compile(r"^<!-- page (\d+) : TEXTE DOUTEUX, ne pas citer sans vérification sur l'original -->$",

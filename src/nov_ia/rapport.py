@@ -146,7 +146,7 @@ class Journal:
     techniques seulement (EX-66). Rotation au-delà de 5 Mo."""
 
     def __init__(self, dossier_ocr: pathlib.Path):
-        self._log = logging.getLogger(f"ocr_md.journal.{id(self)}")
+        self._log = logging.getLogger(f"nov_ia.journal.{id(self)}")
         self._log.propagate = False
         self._log.setLevel(logging.INFO)
         os.makedirs(chemin_systeme(dossier_ocr), exist_ok=True)

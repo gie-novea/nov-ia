@@ -6,10 +6,10 @@ import shutil
 import pymupdf
 import pytest
 
-from ocr_md import calque, cli, config, markdown_pdf, qualite, traitement
-from ocr_md.ocr.base import Ligne, Mot, ResultatOcr
-from ocr_md.ocr.factice import MoteurFactice
-from ocr_md.traiteurs import pdf
+from nov_ia import calque, cli, config, markdown_pdf, qualite, traitement
+from nov_ia.ocr.base import Ligne, Mot, ResultatOcr
+from nov_ia.ocr.factice import MoteurFactice
+from nov_ia.traiteurs import pdf
 
 REPERE_OCR = "texte issu d'OCR ; vérifier chiffres et références sur l'original"
 

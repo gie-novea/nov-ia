@@ -12,7 +12,7 @@ import numpy as np
 import pymupdf
 from PIL import Image, ImageFilter
 
-from ocr_md.ocr.factice import dessiner_marqueur
+from nov_ia.ocr.factice import dessiner_marqueur
 
 POLICE = pymupdf.Font("notos")  # Noto Sans (OFL), paquet pymupdf-fonts
 NOM_POLICE = "notos"

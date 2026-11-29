@@ -7,7 +7,7 @@ import zipfile
 import pytest
 import yaml
 
-from ocr_md import archives, avertissements, cli, config, inventaire, plateforme, rapport, traitement
+from nov_ia import archives, avertissements, cli, config, inventaire, plateforme, rapport, traitement
 
 
 @pytest.fixture

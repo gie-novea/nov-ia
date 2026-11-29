@@ -6,8 +6,8 @@ import re
 import pymupdf
 import pytest
 
-from ocr_md import cli, config, rapport, traitement
-from ocr_md.traiteurs import pdf
+from nov_ia import cli, config, rapport, traitement
+from nov_ia.traiteurs import pdf
 
 
 @pytest.fixture
