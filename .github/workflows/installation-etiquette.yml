@@ -48,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -e
-          LIGNE="$(grep -o '`cd /tmp && rm -rf nov-ia-\* && curl[^`]*installer-macos\.command`' docs/guide-utilisateur-macos.md | tr -d '`')"
+          LIGNE="$(grep -o '`cd /tmp && rm -rf nov-ia-\* && curl[^`]*/installation/installer-macos\.command`' docs/guide-utilisateur-macos.md | tr -d '`')"
           [ "$(echo "$LIGNE" | wc -l | tr -d ' ')" = "1" ] || { echo "une seule ligne d'installation attendue dans le guide"; exit 1; }
           echo "ligne du guide : $LIGNE"
           echo "$LIGNE" | grep -q "/tags/$ETIQUETTE.zip" || { echo "le guide ne désigne pas l'étiquette $ETIQUETTE"; exit 1; }
