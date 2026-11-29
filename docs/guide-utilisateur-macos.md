@@ -2,7 +2,7 @@
 
 ocr-md prépare en masse des documents de toute nature (rapports, contrats, factures, comptes rendus, archives .zip, plis de consultation…) pour une IA comme Claude : un Markdown compact, moins coûteux en tokens que les originaux, qui signale ce qui est incertain. Tout se passe sur le Mac : aucun document n'est envoyé ailleurs.
 
-**Installer (une fois).** Ouvrir le Terminal (Applications, puis Utilitaires), coller la ligne transmise par le référent, appuyer sur Entrée et attendre le message « Installation terminée ». Aucun mot de passe administrateur n'est demandé :
+**Installer (une fois).** Ouvrir le Terminal (Cmd + Espace, taper « Terminal », Entrée), coller la ligne transmise par le référent, appuyer sur Entrée et attendre le message « Installation terminée ». Aucun mot de passe administrateur n'est demandé :
 
 `cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/installer-macos.command`
 
@@ -34,3 +34,7 @@ Formats lus : PDF (natifs et scannés, reconnus par l'OCR du Mac), images, Word,
 **Que donner à Claude.** Le Markdown de chaque document utile, et **toujours** `_AVERTISSEMENTS.md` : il dit à Claude quelles pages vérifier.
 
 > **Refaire l'OCR des pages douteuses** (facultatif, si un document important est signalé). Dans le Terminal, taper `ocr-md --refaire-ocr ` (avec l'espace final), glisser le document d'origine dans la fenêtre, puis appuyer sur Entrée.
+
+**Désinstaller.** Coller dans le Terminal la ligne suivante (en cas de doute, répondre « n » ; les dossiers `_MD` restent) :
+
+`cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/desinstaller-macos.command`

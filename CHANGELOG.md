@@ -6,6 +6,7 @@ Identique à la 1.0.0rc4 (recentrage en convertisseur Markdown généraliste), p
 
 ### Documentation
 - Gain en tokens mesuré par l'API Anthropic (`count_tokens`) sur trois PDF réels (natif, scanné, mixte ; 118 pages) : 2,4 fois moins de tokens au total, de 1,9 à 3,6 selon le profil ; part du signalement des incertitudes : 3,7 % du volume Markdown. Section « Gain mesuré » du README et notes de la version v1.0.0 sur GitHub, sans aucun nom de fichier ni de document. Aucun changement de code.
+- Désinstallation décrite dans le README et les guides utilisateur (sous macOS, ligne à coller dans le Terminal, sur le modèle de l'installation) ; façon d'ouvrir le Terminal précisée.
 
 ### Écarts au cahier des charges
 Aucun.

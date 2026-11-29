@@ -32,13 +32,22 @@ Comptage par l'API Anthropic (`count_tokens`, modèle claude-opus-5-5, estimatio
 Dans le profil de l'utilisateur, sans droits d'administrateur.
 
 - **Windows** : télécharger https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip, l'extraire, double-cliquer sur `installation\installer-windows.cmd`.
-- **macOS** : coller dans le Terminal :
+- **macOS** : ouvrir le Terminal (touches Cmd et Espace, taper « Terminal », puis Entrée ; ou, dans le Finder : Applications, puis Utilitaires, puis Terminal), y coller la ligne suivante et appuyer sur Entrée :
 
   ```
   cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/installer-macos.command
   ```
 
 Ensuite : glisser des fichiers ou des dossiers sur l'icône « Convertir en Markdown » du Bureau, ou clic droit, puis « Envoyer vers » (Windows) ou « Actions rapides » (macOS), puis « Convertir en Markdown ».
+
+Désinstaller (les dossiers `_MD` produits ne sont jamais touchés ; la configuration et `uv` ne sont supprimés qu'après confirmation) :
+
+- **Windows** : dans le dossier extrait à l'installation (sinon, retélécharger et extraire la même archive), double-cliquer sur `installation\desinstaller-windows.cmd`.
+- **macOS** : ouvrir le Terminal comme pour l'installation, y coller la ligne suivante, appuyer sur Entrée et répondre aux questions :
+
+  ```
+  cd /tmp && rm -rf ocr-md-* && curl -LsSf https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip -o ocr-md.zip && unzip -oq ocr-md.zip && bash ocr-md-*/installation/desinstaller-macos.command
+  ```
 
 En ligne de commande : `ocr-md DOSSIER` (Markdown seul), `ocr-md --sortie les-deux DOSSIER` (Markdown et PDF consultable), `ocr-md --metadonnees completes DOSSIER` (front matter complet), `ocr-md --aide`.
 

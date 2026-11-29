@@ -606,3 +606,5 @@ Reste à faire : retours d'usage (versions 1.0.x) ; mesure du volume sur le lot 
 Écarts au cahier des charges : aucun.
 
 Gain en tokens (29/11/2026, sans changement de code ni nouvelle version) : mesure fournie par le commanditaire (API Anthropic, `count_tokens`, trois PDF réels de 118 pages au total : 2,4 fois moins de tokens, de 1,9 à 3,6 selon le profil ; signalement des incertitudes : 3,7 % du volume Markdown sur un lot d'environ 4 000 pages). Ajoutée au README (« Gain mesuré »), au CHANGELOG (1.0.0, « Documentation ») et aux notes de la version v1.0.0 sur GitHub, sans aucun nom de fichier ni de document.
+
+Désinstallation (29/11/2026, documentation seule) : README et guides utilisateur décrivent la désinstallation (ligne à coller dans le Terminal sous macOS, double-clic sur `installation\desinstaller-windows.cmd` sous Windows) et la façon d'ouvrir le Terminal sur Mac.

@@ -36,3 +36,5 @@ Formats lus : PDF (natifs et scannés, reconnus par l'OCR de Windows), images, W
 
 > **Refaire l'OCR des pages douteuses** (facultatif, si un document important est signalé). Ouvrir le Terminal Windows et taper, en remplaçant le chemin par celui du document d'origine :
 > `ocr-md --refaire-ocr "C:\chemin\vers\le document.pdf"`
+
+**Désinstaller.** Dans le dossier extrait à l'installation (sinon, retélécharger et extraire l'archive https://github.com/gie-novea/ocr-md/archive/refs/tags/v1.0.0.zip), double-cliquer sur `installation\desinstaller-windows.cmd` et répondre aux questions (configuration, puis `uv` : répondre « n » en cas de doute). Les dossiers `_MD` produits ne sont pas touchés.
