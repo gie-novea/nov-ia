@@ -613,8 +613,10 @@ Désinstallation (29/11/2026, documentation seule) : README et guides utilisateu
 
 Fait : renommage demandé par le commanditaire (nom affiché nov-IA, « préparateur de documents pour l'IA » ; forme technique nov-ia ; module nov_ia) ; migration automatique d'une installation ocr-md par l'installeur et la désinstallation (configuration reprise) ; compatibilité des dossiers `_MD` produits par ocr-md (état des archives, fichiers temporaires) ; schéma JSON tolérant l'ancien nom ; documentation, cahier (nom, EX-69, EX-73) et fiche TM-10 (migration) mis à jour ; contrôle de migration ajouté à l'intégration continue (job « migration depuis ocr-md »). Version des règles inchangée (7).
 
-Reste à faire : renommage du dépôt GitHub, intégration continue verte, étiquette v1.1.0 avec installation réelle et migration vertes, publication, note en tête des versions v1.0.0.
+Reste à faire : recette de la migration sur un vrai poste (fiche TM-10, point 3) ; retours d'usage (versions 1.1.x).
 
 Écarts au cahier des charges : aucun.
 
 Étiquette v1.1.0 : tests complets verts sur les quatre plateformes ; migration depuis ocr-md verte sur Windows, macOS Apple Silicon et macOS Intel ; installation réelle verte sous Windows, en échec sous macOS par un défaut du seul workflow (la ligne de désinstallation ajoutée au guide macOS était lue avec celle d'installation, d'où une désinstallation immédiate). Workflow corrigé sur main et contrôle relancé sur l'étiquette v1.1.0 (déclenchement manuel), sans la déplacer.
+
+Publication (29/11/2026) : dépôt renommé gie-novea/nov-ia (description mise à jour) ; contrôle relancé sur l'étiquette v1.1.0 : installation réelle et migration depuis ocr-md vertes sur Windows, macOS Apple Silicon et macOS Intel ; version v1.1.0 publiée (Latest) ; note « Renommé nov-IA à partir de la 1.1.0 » en tête des versions v1.0.0 et v1.0.0-rc4.
