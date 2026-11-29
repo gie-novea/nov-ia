@@ -120,3 +120,27 @@ def test_mesure_texte_partiel_journalisee(jeu_de_test, tmp_path):
 def test_rendement_encre():
     assert pdf.rendement_encre(600, 0.05, 600) == pytest.approx(20.0)
     assert pdf.rendement_encre(10, 0.0, 600) is None
+
+
+@pytest.mark.exigence("EX-40", "EX-60")
+def test_champ_sans_nom_hors_acroform(tmp_path):
+    """Recette rc3 (29/11/2026) : champ sans nom posé sur une page tournée d'un PDF dont le
+    catalogue n'a pas de dictionnaire AcroForm (`is_form_pdf` faux) : même erreur."""
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.set_rotation(90)
+    m = page.derotation_matrix
+    page.insert_text(pymupdf.Point(72, 100) * m, "Formulaire MOTHORSFORM", fontname="helv", fontsize=12, rotate=90)
+    champ = pymupdf.Widget()
+    champ.field_type = pymupdf.PDF_WIDGET_TYPE_TEXT
+    champ.field_name = "provisoire"
+    champ.field_value = "valeur"
+    champ.rect = pymupdf.Rect(72, 150, 300, 170) * m
+    page.add_widget(champ)
+    doc.xref_set_key(next(page.widgets()).xref, "T", "null")
+    doc.xref_set_key(doc.pdf_catalog(), "AcroForm", "null")
+    chemin = tmp_path / "hors_acroform.pdf"
+    doc.save(chemin)
+    relu = pymupdf.open(chemin)
+    assert not relu.is_form_pdf and not next(relu[0].widgets()).field_name
+    assert "MOTHORSFORM" in markdown_pdf.convertir(str(chemin))

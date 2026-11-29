@@ -121,15 +121,16 @@ def champs_sans_nom_nommes(chemin_pdf: str, pages: list[int]):
     doc = pymupdf.open(chemin_pdf)
     nommes = 0
     try:
-        if doc.is_form_pdf:
-            for index in pages:
-                page = doc[index]
-                if not page.rotation:
-                    continue
-                for champ in page.widgets():
-                    if not champ.field_name:
-                        doc.xref_set_key(champ.xref, "T", pymupdf.get_pdf_str(f"{PREFIXE_CHAMP_SANS_NOM}{champ.xref}"))
-                        nommes += 1
+        # Pas de filtre sur `is_form_pdf` : un champ peut figurer sur la page sans dictionnaire
+        # AcroForm dans le catalogue (cas de la recette rc3 du 29/11/2026).
+        for index in pages:
+            page = doc[index]
+            if not page.rotation:
+                continue
+            for champ in page.widgets():
+                if not champ.field_name:
+                    doc.xref_set_key(champ.xref, "T", pymupdf.get_pdf_str(f"{PREFIXE_CHAMP_SANS_NOM}{champ.xref}"))
+                    nommes += 1
     except Exception:
         nommes = 0  # lecture des champs impossible : conversion du fichier tel quel
     if not nommes:
