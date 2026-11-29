@@ -617,3 +617,4 @@ Reste à faire : renommage du dépôt GitHub, intégration continue verte, étiq
 
 Écarts au cahier des charges : aucun.
 
+Étiquette v1.1.0 : tests complets verts sur les quatre plateformes ; migration depuis ocr-md verte sur Windows, macOS Apple Silicon et macOS Intel ; installation réelle verte sous Windows, en échec sous macOS par un défaut du seul workflow (la ligne de désinstallation ajoutée au guide macOS était lue avec celle d'installation, d'où une désinstallation immédiate). Workflow corrigé sur main et contrôle relancé sur l'étiquette v1.1.0 (déclenchement manuel), sans la déplacer.
