@@ -18,7 +18,7 @@ installer() {
     "$OCRMD" raccourcis --creer || { echo "création des Actions rapides impossible"; return 1; }
     etape 5 "Vérification des prérequis"
     verification "$OCRMD"
-    printf '\nInstallation terminée : %s. Glisser des fichiers ou des dossiers sur l'icône « Convertir en Markdown » du Bureau, ou clic droit dans le Finder, puis « Actions rapides », puis « Convertir en Markdown ».\n' "$(version_ocr_md "$OCRMD")"
+    printf '\nInstallation terminée : %s. Glisser des fichiers ou des dossiers sur l'"'"'icône « Convertir en Markdown » du Bureau, ou clic droit dans le Finder, puis « Actions rapides », puis « Convertir en Markdown ».\n' "$(version_ocr_md "$OCRMD")"
 }
 
 if installer; then CODE=0; else
