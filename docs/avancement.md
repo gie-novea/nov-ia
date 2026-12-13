@@ -651,3 +651,4 @@ Reste à faire : confirmation par l'utilisateur, sur son Mac, après mise à jou
 
 Écarts au cahier des charges : aucun.
 
+Publication (13/12/2026) : intégration continue verte sur 199299f ; étiquette v1.1.2 : tests complets, installation réelle (Actions rapides enregistrées et activées) et migration depuis ocr-md verts sur Windows, macOS Apple Silicon et macOS Intel ; version v1.1.2 publiée (Latest). Passe nocturne sans Poppler lancée à la main le même jour : verte sur les quatre plateformes.
