@@ -2,7 +2,6 @@
 
 import re
 import shutil
-import subprocess
 
 import pymupdf
 import pytest
@@ -102,15 +101,18 @@ def test_page_sans_texte_et_repere_douteux(traite):
 # ------------------------------------------------------------------------------ EX-40, EX-08
 @pytest.mark.exigence("EX-40")
 def test_markdown_fidele_au_pdf_consultable(traite):
-    if not shutil.which("pdftotext"):
-        pytest.skip("pdftotext (Poppler) absent de ce poste")
     copie, m, _ = traite
     for f in m["fichiers"]:
         if not f["chemin"].startswith("pdf/") or f["statut"] == "erreur":
             continue
         pdf = copie / "_MD" / f["chemin"]
-        reference = subprocess.run(["pdftotext", "-enc", "UTF-8", str(pdf), "-"],
-                                   capture_output=True).stdout.decode("utf-8").split("\f")
+        # Texte de référence relu par PyMuPDF depuis le PDF consultable écrit, à la place de
+        # pdftotext (décision du commanditaire du 13/12/2026 : tests sans Poppler). Comme
+        # pdftotext, la référence comprend le texte affiché des champs de formulaire et des
+        # annotations : ils sont intégrés au contenu des pages (copie en mémoire) avant lecture.
+        with pymupdf.open(pdf) as doc:
+            doc.bake()
+            reference = [page.get_text() for page in doc]
         pages = pages_md(md(copie, f["chemin"]))
         for n in range(1, f["pages"] + 1):
             a, b = mots(pages[n]), mots(reference[n - 1])

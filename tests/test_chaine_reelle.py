@@ -1,13 +1,13 @@
 """Chaîne complète avec le moteur OCR réel du système (niveau 2, EX-24 à EX-27, 7.3).
 
 Les PDF consultables produits par l'outil à partir des fichiers 2, 3, 10 et 18 du jeu de
-test sont relus par pdftotext et par PyMuPDF : au moins 95 % des mots de référence de chaque
+test sont relus par l'extraction de texte de PyMuPDF (pdftotext n'est plus requis depuis le
+13/12/2026) : au moins 95 % des mots de référence de chaque
 page doivent y figurer en français (équivalences œ/oe, æ/ae, ’/' admises). En en-US (CI
 Windows hors passe complète), le seuil est réduit (voir test_moteurs_reels.py).
 """
 
 import shutil
-import subprocess
 
 import pymupdf
 import pytest
@@ -28,10 +28,8 @@ def parametres(tmp_path):
 
 
 def texte_pages(chemin):
-    if shutil.which("pdftotext"):
-        sortie = subprocess.run(["pdftotext", "-enc", "UTF-8", str(chemin), "-"], capture_output=True)
-        return sortie.stdout.decode("utf-8").split("\f")
-    return [p.get_text() for p in pymupdf.open(chemin)]
+    with pymupdf.open(chemin) as doc:
+        return [p.get_text() for p in doc]
 
 
 @pytest.mark.windows

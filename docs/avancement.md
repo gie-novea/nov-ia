@@ -630,3 +630,12 @@ Reste à faire : migration sur un vrai Mac (fiche TM-10, point 3).
 Écarts au cahier des charges : aucun.
 
 Publication (29/11/2026) : intégration continue verte sur b2291ac ; étiquette v1.1.1 : tests complets, installation réelle (déblocage compris) et migration depuis ocr-md verts sur Windows, macOS Apple Silicon et macOS Intel ; version v1.1.1 publiée (Latest).
+
+## Tests et CI sans Poppler, Mac Intel non bloquant (13/12/2026)
+
+Contexte : la passe nocturne échouait chaque nuit sur tests (macos-15-intel), à l'installation de Poppler par Homebrew (plus de paquets précompilés pour macOS Intel, recompilation de gobject-introspection en échec). L'outil n'était pas en cause.
+
+Fait : les contrôles de texte des PDF consultables (EX-30 : calque restitué et caractères exigés ; EX-40 : fidélité du Markdown) relisent le fichier écrit par l'extraction de texte de PyMuPDF au lieu de pdftotext ; pour EX-40, les champs de formulaire et les annotations sont d'abord intégrés au contenu des pages (`bake`), comme pdftotext les restitue. Le contrôle facultatif par `pdfinfo` (EX-33) reste sauté quand l'outil est absent. Étapes d'installation de Poppler retirées du workflow (Linux, macOS, Windows). Job macos-15-intel non bloquant (`continue-on-error`), résultat écrit dans le résumé du run ; GitHub retire ces machines en 2027, le job sera alors supprimé. Aucune nouvelle version de l'outil.
+
+Écarts au cahier des charges : les critères d'acceptation de EX-30 et EX-40 citent `pdftotext` ; ils sont contrôlés par l'extraction de PyMuPDF depuis le fichier écrit (décision du commanditaire du 13/12/2026).
+

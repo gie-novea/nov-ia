@@ -59,10 +59,12 @@ def lignes(copie):
     return {l.chemin_relatif: l for l in rapport.lire(copie / "_MD").values()}
 
 
-def pdftotext(chemin):
-    if not shutil.which("pdftotext"):
-        pytest.skip("pdftotext (Poppler) absent de ce poste")
-    return subprocess.run(["pdftotext", "-enc", "UTF-8", str(chemin), "-"], capture_output=True).stdout.decode("utf-8")
+def texte_extrait(chemin):
+    """Texte du PDF relu par l'extraction de PyMuPDF depuis le fichier écrit (pages séparées
+    par un saut de page), à la place de pdftotext : les tests ne dépendent plus de Poppler
+    (décision du commanditaire du 13/12/2026)."""
+    with pymupdf.open(chemin) as doc:
+        return "\f".join(page.get_text() for page in doc)
 
 
 # ------------------------------------------------------------------------------ EX-22, EX-23
@@ -157,7 +159,7 @@ def test_calque_invisible_recherche_et_extraction(jeu, parametres):
     lancer(parametres, m, "--sortie", "pdf", copie / "pdf")
     f = par_chemin(m, "pdf/02_scanne.pdf")
     doc = pymupdf.open(sortie(copie, f["chemin"]))
-    texte = pdftotext(sortie(copie, f["chemin"]))
+    texte = texte_extrait(sortie(copie, f["chemin"]))
     assert all(forme_comparable(c) in forme_comparable(texte) for c in fab.CARACTERES_EXIGES)
     for n, (page, ident) in enumerate(zip(doc, f["id_images"])):
         verite = {}
@@ -189,7 +191,7 @@ def test_calque_restitue_oe_ae_et_apostrophe(tmp_path):
     calque.ecrire_calque(page, r)
     doc.subset_fonts()
     doc.save(tmp_path / "c.pdf")
-    texte = pdftotext(tmp_path / "c.pdf")
+    texte = texte_extrait(tmp_path / "c.pdf")
     assert all(t in texte for t in mots)
 
 
