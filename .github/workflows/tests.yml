@@ -143,7 +143,17 @@ jobs:
           ./installation/installer-macos.command
           ls "$HOME/Library/Services"
           [ "$(compter)" = "4" ] || { echo "deux Actions rapides, l'application de dépôt et son lien attendus"; exit 1; }
-          for w in "$HOME/Library/Services/Convertir en Markdown"*.workflow; do plutil -lint "$w/Contents/document.wflow" "$w/Contents/Info.plist"; done
+          # Actions rapides installées (retour du 13/12/2026) : Info.plist valide avec NSServices,
+          # enregistrées par macOS (pbs -dump) et activées au clic droit (préférences pbs).
+          for w in "$HOME/Library/Services/Convertir en Markdown"*.workflow; do
+            plutil -lint "$w/Contents/document.wflow" "$w/Contents/Info.plist"
+            [ "$(plutil -extract NSServices.0.NSMessage raw -o - "$w/Contents/Info.plist")" = "runWorkflowAsService" ] || { echo "NSServices absent ou NSMessage inattendu : $w"; exit 1; }
+            [ "$(plutil -extract NSServices.0.NSSendFileTypes.0 raw -o - "$w/Contents/Info.plist")" = "public.item" ] || { echo "NSSendFileTypes inattendu : $w"; exit 1; }
+            plutil -extract NSServices.0.NSMenuItem.default raw -o - "$w/Contents/Info.plist"
+          done
+          /System/Library/CoreServices/pbs -dump | grep -q "Convertir en Markdown + PDF consultable.workflow" || { echo "Actions rapides non enregistrées par macOS"; exit 1; }
+          [ "$(defaults read pbs NSServicesStatus | grep -c 'Convertir en Markdown.* - runWorkflowAsService')" = "2" ] || { echo "Actions rapides non activées"; exit 1; }
+          "$HOME/.local/bin/nov-ia" verifier | grep "Raccourcis"
           osadecompile "$HOME/Applications/Convertir en Markdown.app" | grep -q "on open"
           du -sh "$(uv tool dir)" "$(uv python dir)" | sed 's/^/poids : /'
           ./installation/installer-macos.command
@@ -151,6 +161,7 @@ jobs:
           ./installation/mettre-a-jour-macos.command
           ./installation/desinstaller-macos.command oui non
           [ "$(compter)" = "0" ] || { echo "raccourcis restants"; exit 1; }
+          if defaults read pbs NSServicesStatus 2>/dev/null | grep -q "Convertir en Markdown"; then echo "activation des Actions rapides restante"; exit 1; fi
           if uv tool list | grep -q "nov-ia"; then echo "outil encore installé"; exit 1; fi
 
       # Résultat du job Mac Intel dans le résumé du run : il est non bloquant, un échec ne

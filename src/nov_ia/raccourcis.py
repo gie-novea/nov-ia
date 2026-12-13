@@ -29,6 +29,7 @@ ENTREES = (("md", "Convertir en Markdown"), ("les-deux", "Convertir en Markdown 
 LIBELLE_DEPOT = "Convertir en Markdown"  # raccourci du Bureau (Windows), application de dépôt (macOS)
 ANCIENS_LIBELLES = ("OCR - Rendre lisible (PDF)", "OCR - Convertir en Markdown", "OCR - Les deux")
 FICHIER_CIBLE = "nov-ia-cible.txt"  # dans l'application de dépôt : cible et sortie, pour `etat`
+FINDER = "/System/Library/CoreServices/Finder.app"
 
 
 class ErreurRaccourcis(Exception):
@@ -162,9 +163,14 @@ def _document_wflow(cible: pathlib.Path, sortie: str) -> dict:
                                                             "Contents/Resources/Base.lproj/main.nib"},
             "isViewVisible": 1}],
         "connectors": {},
-        "workflowMetaData": {"applicationBundleIDsByPath": {}, "applicationPaths": [], "inputTypeIdentifier":
-                             "com.apple.Automator.fileSystemObject", "outputTypeIdentifier":
+        # Comme une Action rapide enregistrée par Automator et limitée au Finder (« dans :
+        # Finder »), en accord avec le NSRequiredContext de l'Info.plist.
+        "workflowMetaData": {"applicationBundleID": "com.apple.finder",
+                             "applicationBundleIDsByPath": {FINDER: "com.apple.finder"},
+                             "applicationPath": FINDER, "applicationPaths": [FINDER],
+                             "inputTypeIdentifier": "com.apple.Automator.fileSystemObject", "outputTypeIdentifier":
                              "com.apple.Automator.nothing", "presentationMode": 15, "processesInput": False,
+                             "serviceApplicationBundleID": "com.apple.finder", "serviceApplicationPath": FINDER,
                              "serviceInputTypeIdentifier": "com.apple.Automator.fileSystemObject",
                              "serviceOutputTypeIdentifier": "com.apple.Automator.nothing",
                              "serviceProcessesInput": False, "systemImageName": "NSActionTemplate",
@@ -200,10 +206,87 @@ def lire_workflow(chemin: pathlib.Path) -> str | None:
         return None
 
 
+def defaut_info_plist(chemin: pathlib.Path, libelle: str) -> str | None:
+    """Défaut de l'Info.plist d'une Action rapide (retour d'un premier utilisateur du
+    13/12/2026 : Actions rapides absentes du clic droit), ou None s'il est conforme : service
+    NSServices au libellé attendu, message runWorkflowAsService, fichiers et dossiers reçus."""
+    try:
+        with open(chemin / "Contents" / "Info.plist", "rb") as f:
+            services = plistlib.load(f).get("NSServices")
+    except FileNotFoundError:
+        return "Info.plist absent"
+    except (OSError, plistlib.InvalidFileException, AttributeError):
+        return "Info.plist illisible"
+    if not isinstance(services, list) or not services or not isinstance(services[0], dict):
+        return "Info.plist sans NSServices"
+    s = services[0]
+    if (s.get("NSMenuItem") or {}).get("default") != libelle:
+        return "Info.plist : NSMenuItem inattendu"
+    if s.get("NSMessage") != "runWorkflowAsService":
+        return "Info.plist : NSMessage inattendu"
+    if "public.item" not in (s.get("NSSendFileTypes") or []):
+        return "Info.plist : NSSendFileTypes ne couvre pas fichiers et dossiers"
+    return None
+
+
+RAPPEL_ACTIONS_RAPIDES = ("si une Action rapide n'apparaît pas au clic droit : Actions rapides, puis "
+                          "« Personnaliser… », cocher les entrées « Convertir en Markdown », sinon fermer "
+                          "la session puis la rouvrir")
+
+
 def _actualiser_services() -> None:
     pbs = pathlib.Path("/System/Library/CoreServices/pbs")
     if pbs.exists():
         subprocess.run([str(pbs), "-update"], capture_output=True, timeout=60, check=False)
+
+
+# Activation des Actions rapides (13/12/2026). Diagnostic sur macOS 26 : un lot .workflow
+# déposé par un script est enregistré par macOS (`pbs -dump`) mais n'est activé ni au clic
+# droit du Finder ni dans le menu Services tant que l'utilisateur ne le coche pas dans
+# « Personnaliser… ». Automator, lui, inscrit cette activation dans les préférences « pbs »
+# de l'utilisateur (NSServicesStatus, clé « (null) - libellé - runWorkflowAsService ») ; l'outil
+# l'inscrit de même à la création et la retire à la suppression, sans toucher aux autres.
+STATUT_ACTIVE = {"enabled_context_menu": True, "enabled_services_menu": True,
+                 "presentation_modes": {"ContextMenu": True, "FinderPreview": True, "ServicesMenu": True,
+                                        "TouchBar": True}}
+
+
+def cle_statut(libelle: str) -> str:
+    return f"(null) - {libelle} - runWorkflowAsService"
+
+
+def statuts_modifies(preferences: dict, libelles_actifs, libelles_retires) -> dict:
+    """Préférences « pbs » où les Actions rapides de l'outil sont activées (libelles_actifs) ou
+    retirées (libelles_retires) ; les autres entrées sont conservées telles quelles."""
+    nouvelles = dict(preferences)
+    statuts = dict(nouvelles.get("NSServicesStatus") or {})
+    for libelle in libelles_retires:
+        statuts.pop(cle_statut(libelle), None)
+    for libelle in libelles_actifs:
+        statuts[cle_statut(libelle)] = STATUT_ACTIVE
+    nouvelles["NSServicesStatus"] = statuts
+    return nouvelles
+
+
+def _lire_preferences_pbs() -> dict:
+    sortie = subprocess.run(["defaults", "export", "pbs", "-"], capture_output=True, timeout=60, check=False)
+    try:
+        return plistlib.loads(sortie.stdout) if sortie.returncode == 0 and sortie.stdout else {}
+    except plistlib.InvalidFileException:
+        return {}
+
+
+def _ecrire_statuts(libelles_actifs, libelles_retires) -> None:
+    """Inscrit l'activation par `defaults import` (préférences relues par macOS) ; un échec
+    n'empêche pas l'installation : l'utilisateur peut cocher l'Action rapide lui-même."""
+    preferences = statuts_modifies(_lire_preferences_pbs(), libelles_actifs, libelles_retires)
+    subprocess.run(["defaults", "import", "pbs", "-"], input=plistlib.dumps(preferences),
+                   capture_output=True, timeout=60, check=False)
+
+
+def actions_rapides_activees() -> bool:
+    statuts = _lire_preferences_pbs().get("NSServicesStatus") or {}
+    return all((statuts.get(cle_statut(l)) or {}).get("enabled_context_menu") for _, l in ENTREES)
 
 
 # ------------------------------------------------------------------------------ macOS : application de dépôt
@@ -294,6 +377,7 @@ def creer() -> list[pathlib.Path]:
             _creer_lien(r.chemin, application)
         crees.append(r.chemin)
     if sys.platform == "darwin":
+        _ecrire_statuts([l for _, l in ENTREES], ANCIENS_LIBELLES)
         _actualiser_services()
     return crees
 
@@ -302,8 +386,10 @@ def supprimer() -> list[pathlib.Path]:
     """Retire les raccourcis de l'outil (et ceux des versions antérieures), et eux seuls ;
     renvoie les chemins retirés."""
     retires = [p for p in [r.chemin for r in liste()] + _anciens() if _retirer(p)]
-    if sys.platform == "darwin" and retires:
-        _actualiser_services()
+    if sys.platform == "darwin":
+        _ecrire_statuts([], [l for _, l in ENTREES] + list(ANCIENS_LIBELLES))
+        if retires:
+            _actualiser_services()
     return retires
 
 
@@ -324,6 +410,10 @@ def etat() -> tuple[bool, str]:
             lu = lire_lnk(r.chemin)
             bon = lu is not None and pathlib.Path(lu[0]) == cible and lu[1] == f"--sortie {r.sortie}"
         elif r.genre == "menu":
+            defaut = defaut_info_plist(r.chemin, r.libelle)
+            if defaut:
+                return False, (f"Action rapide « {r.libelle} » : {defaut} : relancer le script d'installation ; "
+                               f"{RAPPEL_ACTIONS_RAPIDES}")
             bon = lire_workflow(r.chemin) == script_action(cible, r.sortie)
         elif r.genre == "application":
             bon = lire_application(r.chemin) == (str(cible), f"--sortie {r.sortie}")
@@ -332,4 +422,10 @@ def etat() -> tuple[bool, str]:
         if not bon:
             return False, (f"raccourci « {r.libelle} » ({r.genre}) ne pointe pas vers l'installation courante : "
                            "relancer le script d'installation")
-    return True, f"{len(racs)} raccourcis présents (menu {dossier_raccourcis()}, Bureau {bureau()})"
+    message = f"{len(racs)} raccourcis présents (menu {dossier_raccourcis()}, Bureau {bureau()})"
+    if sys.platform == "darwin" and not actions_rapides_activees():
+        return False, ("Actions rapides présentes mais non activées au clic droit : relancer le script "
+                       f"d'installation ; {RAPPEL_ACTIONS_RAPIDES}")
+    if sys.platform == "darwin":
+        message += f" ; Actions rapides et leur Info.plist conformes ; {RAPPEL_ACTIONS_RAPIDES}"
+    return True, message

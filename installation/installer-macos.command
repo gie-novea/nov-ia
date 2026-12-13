@@ -17,6 +17,7 @@ installer() {
     [ -n "$NOVIA" ] || { echo "la commande nov-ia est introuvable après l'installation"; return 1; }
     etape 5 "Création des Actions rapides et de l'application de dépôt"
     "$NOVIA" raccourcis --creer || { echo "création des Actions rapides impossible"; return 1; }
+    actualiser_actions_rapides
     etape 6 "Vérification des prérequis"
     verification "$NOVIA"
     printf '\nInstallation terminée : %s. Glisser des fichiers ou des dossiers sur l'"'"'icône « Convertir en Markdown » du Bureau, ou clic droit dans le Finder, puis « Actions rapides », puis « Convertir en Markdown ».\n' "$(version_nov_ia "$NOVIA")"

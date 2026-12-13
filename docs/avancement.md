@@ -639,3 +639,15 @@ Fait : les contrôles de texte des PDF consultables (EX-30 : calque restitué et
 
 Écarts au cahier des charges : les critères d'acceptation de EX-30 et EX-40 citent `pdftotext` ; ils sont contrôlés par l'extraction de PyMuPDF depuis le fichier écrit (décision du commanditaire du 13/12/2026).
 
+## Version 1.1.2 : Actions rapides macOS (13/12/2026)
+
+Contexte : premier utilisateur réel sur Mac ; installation et application de dépôt conformes, Actions rapides absentes du clic droit du Finder.
+
+Diagnostic (Mac de l'intégration continue, macOS 26.7, branche jetable supprimée ensuite) : Info.plist et document.wflow conformes ; services enregistrés par macOS (`pbs -dump`) ; préférences `pbs` sans aucune activation pour eux (seules les actions du système y figurent). Cause retenue : activation au clic droit absente, qu'Automator inscrit et qu'un dépôt par script n'inscrit pas.
+
+Fait : activation inscrite par `raccourcis --creer` et retirée par `--supprimer` ; métadonnées de `document.wflow` alignées sur Automator ; `pbs -update` en fin d'installation et de mise à jour ; contrôle dans `verifier` ; rubriques des guides ; contrôles de l'intégration continue (Info.plist, enregistrement, activation, retrait).
+
+Reste à faire : confirmation par l'utilisateur, sur son Mac, après mise à jour en 1.1.2 (l'apparition au clic droit ne se vérifie pas sur une machine d'intégration continue, sans Finder interactif) ; migration sur un vrai Mac (fiche TM-10, point 3).
+
+Écarts au cahier des charges : aucun.
+

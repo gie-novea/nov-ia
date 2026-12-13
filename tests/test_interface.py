@@ -191,6 +191,8 @@ def dossier_raccourcis(tmp_path, monkeypatch):
     monkeypatch.setattr(raccourcis, "lanceur", lambda: cible)
     if sys.platform == "darwin":
         monkeypatch.setattr(raccourcis, "_actualiser_services", lambda: None)
+        monkeypatch.setattr(raccourcis, "_ecrire_statuts", lambda actifs, retires: None)
+        monkeypatch.setattr(raccourcis, "actions_rapides_activees", lambda: True)
     return d, cible
 
 

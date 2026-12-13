@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## [1.1.2] : 13/12/2026, Actions rapides macOS absentes du clic droit
+
+Retour du premier utilisateur réel sur Mac : installation et application de dépôt conformes, mais les Actions rapides n'apparaissaient pas au clic droit dans le Finder. Aucun changement des conversions ni des sorties (version des règles inchangée).
+
+### Corrections
+- Actions rapides activées à l'installation. Diagnostic sur un Mac de l'intégration continue (macOS 26) : les lots `.workflow` étaient conformes (Info.plist avec NSServices, NSMenuItem, NSMessage `runWorkflowAsService`, NSSendFileTypes `public.item` ; `document.wflow` valide) et enregistrés par macOS (`pbs -dump`), mais non activés au clic droit, activation qu'Automator inscrit dans les préférences `pbs` de l'utilisateur. `nov-ia raccourcis --creer` l'inscrit désormais (clé `NSServicesStatus` des deux entrées, sans toucher aux autres services) et `--supprimer` la retire.
+- `document.wflow` aligné sur une Action rapide enregistrée par Automator et limitée au Finder (application désignée dans les métadonnées, en accord avec l'Info.plist).
+
+### Ajouts
+- Fin de l'installation et de la mise à jour macOS : `/System/Library/CoreServices/pbs -update`, pour que macOS prenne en compte les Actions rapides sans nouvelle session.
+- `nov-ia verifier` (macOS) : contrôle des `.workflow`, de leur Info.plist et de leur activation, avec la marche à suivre si une Action rapide n'apparaît pas.
+- Guide macOS : rubrique « L'Action rapide n'apparaît pas » (Actions rapides, puis « Personnaliser… », puis nouvelle session). Guide administrateur : rubrique « Actions rapides (macOS) ».
+- Intégration continue macOS : Info.plist des `.workflow` installés validé (`plutil -lint`, NSServices, NSMessage, NSSendFileTypes), enregistrement par macOS et activation vérifiés, activation retirée à la désinstallation.
+
+### Choix tranchés par Claude Code (option la plus simple pour l'utilisateur)
+- Activation inscrite pour le clic droit, le menu Services, l'aperçu du Finder et la Touch Bar, comme une case cochée dans « Personnaliser… ».
+- Guide macOS ramené sous la limite d'une page (650 mots) : liste d'exemples de documents, rappel sur les dossiers `_OCR` et précisions de la rubrique de secours raccourcis.
+
+### Écarts au cahier des charges
+Aucun.
+
 ## [1.1.1] : 29/11/2026, avertissement de sécurité de Windows à l'installation
 
 Documentation et installeur Windows seulement, après la recette de la migration sur un vrai poste Windows (conforme). Aucun changement de l'outil ni de ses sorties.

@@ -3,7 +3,7 @@
 
 # Étiquette installée : paramètre unique, à changer ici seulement pour passer d'une version
 # candidate à la version finale (guide administrateur, section 4).
-ETIQUETTE="v1.1.1"
+ETIQUETTE="v1.1.2"
 # Source de distribution (EX-69) : archive de l'étiquette publiée sur GitHub, installée par uv
 # sans Git (décision du commanditaire du 27/11/2026).
 # Elle peut être remplacée par le premier argument du script (chemin d'un dossier ou d'un
@@ -96,6 +96,15 @@ retirer_ancien_ocr_md() {
     fi
     if [ -n "$trouve" ]; then echo "Installation d'ocr-md (ancien nom de l'outil) retirée."
     else echo "Aucune installation d'ocr-md."; fi
+}
+
+actualiser_actions_rapides() {
+    # macOS prend en compte les Actions rapides nouvelles ou recréées sans nouvelle session
+    # (retour d'un premier utilisateur du 13/12/2026) ; sans effet si pbs est absent.
+    if [ -x /System/Library/CoreServices/pbs ]; then
+        /System/Library/CoreServices/pbs -update >/dev/null 2>&1 || true
+        echo "Actions rapides signalées à macOS (pbs -update)."
+    fi
 }
 
 verification() {

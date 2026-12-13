@@ -20,6 +20,7 @@ mettre_a_jour() {
     NOVIA="$(chemin_nov_ia)"
     etape 3 "Recréation des Actions rapides"
     "$NOVIA" raccourcis --creer || { echo "création des Actions rapides impossible"; return 1; }
+    actualiser_actions_rapides
     etape 4 "Vérification des prérequis"
     verification "$NOVIA"
     printf '\nMise à jour terminée : %s, puis %s.\n' "$ANCIENNE" "$(version_nov_ia "$NOVIA")"
